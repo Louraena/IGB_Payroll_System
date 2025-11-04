@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee • Announcements & Policies</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        :root{
+            --gold:#D4AF37; --gold-strong:#b99116; --gold-soft:#e7c96f;
+            --silver:#C0C0C0; --silver-soft:#e6e6e6; --charcoal:#1E1E1E; --ink-soft:#4a4a4a;
+        }
+        body{ background: linear-gradient(180deg,#f7f7f7 0%, #ffffff 100%); }
+        .sidebar__nav .nav__item.is-active{ box-shadow: inset 0 -2px 0 var(--gold); }
+        .topbar{ background: linear-gradient(180deg,#f2f2f2,#fafafa); box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+        .topbar__title{ color:var(--gold); font-weight:800; }
+
+        /* Top controls */
+        .top-controls{ margin-top:8px; background: linear-gradient(180deg,#f2f2f2,#fafafa); border:1px solid var(--silver-soft); border-top:3px solid var(--gold); border-radius:10px; padding:10px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .top-controls .search{ flex:1 1 320px; }
+        .top-controls input{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .filters{ display:flex; gap:8px; }
+        .filters select{ padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+
+        /* Sections */
+        .grid{ display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; align-items:start; margin-top:12px; }
+        @media(max-width:1100px){ .grid{ grid-template-columns:1fr; } }
+        .section{ border:1px solid var(--silver-soft); border-radius:12px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); overflow:hidden; }
+        .section__title{ background: linear-gradient(90deg,#f1f1f1,#ffffff); border-top:3px solid var(--gold); padding:10px 12px; font-weight:800; color:var(--charcoal); display:flex; align-items:center; justify-content:space-between; }
+        .section__body{ padding:12px; }
+
+        /* Announcement cards */
+        .ann-card{ border:1px solid var(--gold-soft); border-left:4px solid var(--gold); border-radius:10px; background: linear-gradient(180deg,#fcfcfc,#f6f6f6); padding:12px; margin-bottom:10px; transition: box-shadow .15s ease; position:relative; }
+        .ann-card:hover{ box-shadow:0 6px 16px rgba(212,175,55,0.12); }
+        .ann-card.is-pinned{ border-left-width:6px; background: linear-gradient(180deg,#fffef5,#fffae8); box-shadow:0 4px 12px rgba(212,175,55,0.2); }
+        .ann-card.is-pinned::before{ content:"📌"; position:absolute; top:8px; right:8px; font-size:16px; opacity:0.7; }
+        .ann-meta{ color:var(--ink-soft); font-size:12px; display:flex; gap:12px; }
+        .ann-title{ font-weight:900; color:var(--charcoal); margin:6px 0; }
+        .ann-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+        .pinBtn.is-pinned{ background: linear-gradient(180deg,#e2be52,var(--gold)); color:#222; box-shadow:0 2px 8px rgba(212,175,55,0.35); }
+        .pinBtn.is-pinned::before{ content:"📌 "; }
+        .btn{ display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; border:1px solid transparent; background:#fff; cursor:pointer; font-weight:700; color:var(--charcoal); }
+        .btn--gold{ background: linear-gradient(180deg,#e2be52,var(--gold)); color:#222; box-shadow:0 2px 8px rgba(212,175,55,0.35); }
+        .btn--silver{ background:#fff; border:1px solid var(--silver); color:var(--charcoal); }
+        .btn--outline-gold{ background:transparent; border:1px solid var(--gold); color:var(--gold-strong); }
+
+        /* Calendar */
+        .calendar{ min-height:280px; border:1px solid var(--silver-soft); border-radius:10px; background:#fff; padding:12px; display:flex; flex-direction:column; }
+        .calendar-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:4px 0; flex-shrink:0; }
+        .calendar-nav{ background:transparent; border:none; cursor:pointer; color:var(--gold-strong); font-size:14px; padding:4px 8px; border-radius:6px; transition:background 0.2s; width:32px; height:32px; display:flex; align-items:center; justify-content:center; }
+        .calendar-nav:hover{ background:var(--gold-soft); }
+        .calendar-month{ font-weight:700; font-size:15px; color:var(--charcoal); }
+        .calendar-weekdays{ display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; margin-bottom:8px; flex-shrink:0; }
+        .calendar-weekday{ text-align:center; font-size:11px; font-weight:700; color:var(--gold-strong); padding:6px 0; }
+        .calendar-days{ display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; flex:1; min-height:0; }
+        .calendar-day{ aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; cursor:pointer; border-radius:6px; transition:all 0.2s; color:var(--charcoal); position:relative; min-height:28px; max-height:100%; }
+        .calendar-day:hover:not(.is-selected):not(.is-today):not(.other-month){ background:var(--gold-soft); }
+        .calendar-day.other-month{ color:var(--silver); opacity:0.4; cursor:default; }
+        .calendar-day.other-month:hover{ background:transparent; }
+        .calendar-day.is-today{ background:var(--gold); color:#fff; font-weight:700; }
+        .calendar-day.is-selected{ background:var(--gold-strong); color:#fff; font-weight:700; }
+        .calendar-day.has-event{ position:relative; }
+        .calendar-event-dot{ position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:4px; height:4px; background:var(--gold-strong); border-radius:50%; }
+        .calendar-day.is-selected .calendar-event-dot,
+        .calendar-day.is-today .calendar-event-dot{ background:#fff; }
+        .calendar-events-list{ margin-top:12px; padding-top:12px; border-top:1px solid var(--silver-soft); }
+        .calendar-events-list ul{ margin:0; padding-left:18px; font-size:13px; list-style:none; }
+        .calendar-events-list li{ margin-bottom:6px; padding:6px 10px; border-radius:6px; background:linear-gradient(90deg, rgba(212,175,55,0.15), rgba(212,175,55,0.08)); border-left:3px solid var(--gold); font-weight:600; color:var(--charcoal); }
+        .calendar-events-list li:last-child{ margin-bottom:0; }
+
+        /* Policies table */
+        .table{ width:100%; border-collapse:collapse; }
+        .table thead th{ background:var(--gold); color:#fff; text-align:left; padding:10px; }
+        .table tbody td{ padding:10px; border-bottom:1px solid var(--silver-soft); }
+        .table tbody tr:nth-child(even){ background:#fbfbfb; }
+        .table tbody td:last-child{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+
+        /* Bulletin board */
+        .bulletin{ border:1px solid var(--silver-soft); border-radius:12px; background: linear-gradient(180deg,#ffffff,#f5f5f5); padding:12px; position:relative; overflow:hidden; }
+        .bulletin__slide{ display:none; }
+        .bulletin__slide.is-active{ display:block; }
+        .bulletin__item{ border:1px solid var(--gold-soft); border-left:4px solid var(--gold); border-radius:10px; background:#fff; padding:12px; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+
+        /* Footer meta */
+        .last-updated{ text-align:right; color:var(--ink-soft); font-size:12px; margin-top:8px; }
+
+        /* Modal */
+        .modal{ position:fixed; top:0; left:0; right:0; bottom:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); z-index:50; padding:16px; }
+        .modal.is-open{ display:flex; }
+        .modal__panel{ position:relative; width:100%; max-width:600px; margin:auto; background:#fff; border:1px solid var(--gold); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column; }
+        .modal__title{ background: linear-gradient(180deg, var(--gold), var(--gold-strong)); color:#fff; padding:12px 16px; font-weight:800; flex-shrink:0; display:flex; align-items:center; gap:8px; }
+        .modal__body{ padding:16px; overflow-y:auto; flex:1; }
+        .modal__close{ position:absolute; top:12px; right:12px; background:transparent; border:none; color:#fff; font-size:20px; cursor:pointer; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%; transition:background 0.2s; }
+        .modal__close:hover{ background:rgba(255,255,255,0.2); }
+        .ann-content{ line-height:1.6; color:var(--charcoal); }
+        .ann-content__meta{ display:flex; gap:16px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--silver-soft); }
+        .ann-content__meta-item{ display:flex; align-items:center; gap:6px; color:var(--ink-soft); font-size:14px; }
+        .ann-content__title{ font-size:24px; font-weight:900; color:var(--charcoal); margin-bottom:16px; line-height:1.3; }
+        .ann-content__body{ font-size:16px; line-height:1.7; margin-bottom:20px; }
+        .ann-content__body p{ margin-bottom:12px; }
+        .ann-content__attachments{ margin-top:20px; padding-top:16px; border-top:1px solid var(--silver-soft); }
+        .ann-content__attachments-title{ font-weight:700; margin-bottom:10px; color:var(--charcoal); }
+        .attachment-item{ display:flex; align-items:center; gap:10px; padding:8px; border:1px solid var(--silver-soft); border-radius:8px; margin-bottom:8px; background:#fafafa; }
+        .attachment-item i{ color:var(--gold-strong); }
+        .policy-content{ line-height:1.6; color:var(--charcoal); }
+        .policy-content__meta{ display:flex; gap:16px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--silver-soft); flex-wrap:wrap; }
+        .policy-content__meta-item{ display:flex; align-items:center; gap:6px; color:var(--ink-soft); font-size:14px; }
+        .policy-content__title{ font-size:24px; font-weight:900; color:var(--charcoal); margin-bottom:16px; line-height:1.3; }
+        .policy-content__body{ font-size:15px; line-height:1.8; margin-bottom:20px; max-height:400px; overflow-y:auto; padding-right:8px; }
+        .policy-content__body p{ margin-bottom:12px; }
+        .policy-content__body ol, .policy-content__body ul{ margin-left:20px; margin-bottom:12px; }
+        .policy-content__body li{ margin-bottom:8px; }
+        .download-confirm{ text-align:center; padding:20px; }
+        .download-confirm__icon{ font-size:48px; color:var(--gold); margin-bottom:16px; }
+        .download-confirm__message{ font-size:16px; color:var(--charcoal); margin-bottom:20px; line-height:1.6; }
+        .download-confirm__details{ background:#fafafa; border:1px solid var(--silver-soft); border-radius:8px; padding:12px; margin-bottom:20px; }
+        .download-confirm__details-item{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--silver-soft); }
+        .download-confirm__details-item:last-child{ border-bottom:none; }
+        .download-confirm__details-label{ font-weight:700; color:var(--charcoal); }
+        .download-confirm__details-value{ color:var(--ink-soft); }
+        .field{ margin-bottom:16px; }
+        .field label{ display:block; font-size:14px; font-weight:700; color:var(--charcoal); margin-bottom:8px; }
+        .notification-item{ display:flex; align-items:center; justify-content:space-between; padding:12px; border:1px solid var(--silver-soft); border-radius:10px; margin-bottom:10px; background:#fafafa; }
+        .notification-item label{ margin:0; flex:1; cursor:pointer; display:flex; align-items:center; gap:10px; }
+        .notification-item input[type="checkbox"]{ width:20px; height:20px; cursor:pointer; accent-color:var(--gold); }
+        .notification-desc{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
+        .notification-toggle{ display:flex; align-items:center; gap:8px; }
+        .switch{ position:relative; display:inline-block; width:48px; height:24px; }
+        .switch input{ opacity:0; width:0; height:0; }
+        .slider{ position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#ccc; transition:0.3s; border-radius:24px; }
+        .slider:before{ position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background-color:white; transition:0.3s; border-radius:50%; }
+        input:checked + .slider{ background-color:var(--gold); }
+        input:checked + .slider:before{ transform:translateX(24px); }
+        
+        @media (max-width: 768px) {
+            .modal { padding:12px; }
+            .modal__panel { max-width:100%; max-height:95vh; }
+            .modal__title { padding:10px 12px; }
+            .modal__body { padding:12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item is-active" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee • Announcements & Policies</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">📢 Announcements & Policies</h2>
+                        <div class="top-controls" aria-label="Top controls">
+                            <div class="search"><input id="annSearch" type="text" placeholder="Search news, memos, or policies..." aria-label="Search"></div>
+                            <div class="filters">
+                                <select id="annFilter"><option value="all">All</option><option value="news">News Only</option><option value="holidays">Holidays</option><option value="policies">Policies</option></select>
+                            </div>
+                            <button class="btn btn--silver" id="notifyBtn"><i class="fa-solid fa-bell" style="color:var(--gold-strong);"></i> Notify</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid">
+                    <div>
+                        <!-- 1. Company Announcements -->
+                        <section class="section" aria-labelledby="ann-title">
+                            <div class="section__title" id="ann-title">📰 Company Announcements</div>
+                            <div class="section__body" id="annList">
+                                <article class="ann-card" data-type="news" data-id="ann-001" data-date="Oct 30, 2025" data-department="Accounting" 
+                                    data-full-content="We are thrilled to announce that Maria Santos from the Accounting Department has been selected as Employee of the Month for September 2025!&#10;&#10;Maria has demonstrated exceptional dedication, professionalism, and teamwork throughout the month. Her attention to detail and commitment to excellence have significantly contributed to the department's success.&#10;&#10;In recognition of her outstanding performance, Maria will receive a certificate of recognition, a special gift, and her photo will be displayed on our company's honor board.&#10;&#10;Please join us in congratulating Maria on this well-deserved achievement! We encourage everyone to continue striving for excellence in their work."
+                                    data-author="HR Department">
+                                    <div class="ann-meta"><span>📅 Oct 30, 2025</span><span>🏢 Accounting</span></div>
+                                    <div class="ann-title">🏆 Employee of the Month – September</div>
+                                    <div class="muted">Congratulations to Maria Santos from the Accounting Department!</div>
+                                    <div class="ann-actions" style="margin-top:8px;">
+                                        <button class="btn btn--outline-gold readMore">Read More</button>
+                                        <button class="btn btn--silver pinBtn">Pin</button>
+                                    </div>
+                                </article>
+                                <article class="ann-card" data-type="news" data-id="ann-002" data-date="Oct 20, 2025" data-department="HR"
+                                    data-full-content="Join us for our Quarterly Town Hall meeting on Friday, November 5th, 2025, from 2:00 PM to 4:00 PM in the Main Conference Hall.&#10;&#10;This is an excellent opportunity to:&#10;• Get updates on company performance and goals&#10;• Learn about upcoming initiatives and projects&#10;• Ask questions directly to our leadership team&#10;• Network with colleagues from different departments&#10;&#10;Agenda includes:&#10;- Q3 Financial Results&#10;- New Policies and Benefits Updates&#10;- Q&A Session with CEO and Department Heads&#10;- Recognition Awards Ceremony&#10;&#10;Light refreshments will be served. All employees are encouraged to attend. Please RSVP by November 1st to ensure we have enough seating and refreshments."
+                                    data-author="Leadership Team">
+                                    <div class="ann-meta"><span>📅 Oct 20, 2025</span><span>🏢 HR</span></div>
+                                    <div class="ann-title">📣 Quarterly Town Hall</div>
+                                    <div class="muted">Join us for company updates and Q&A with leadership.</div>
+                                    <div class="ann-actions" style="margin-top:8px;">
+                                        <button class="btn btn--outline-gold readMore">Read More</button>
+                                        <button class="btn btn--silver pinBtn">Pin</button>
+                                    </div>
+                                </article>
+                            </div>
+                        </section>
+
+                        <!-- 3. HR Policies & Guidelines -->
+                        <section class="section" aria-labelledby="pol-title" style="margin-top:12px;">
+                            <div class="section__title" id="pol-title">📘 HR Policies & Guidelines</div>
+                            <div class="section__body">
+                                <table class="table" id="polTable">
+                                    <thead><tr><th>Policy Title</th><th>Category</th><th>Effective Date</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        <tr data-type="policies" 
+                                            data-title="Attendance and Leave Policy" 
+                                            data-category="HR" 
+                                            data-date="Jan 1, 2025"
+                                            data-filename="Attendance_and_Leave_Policy.pdf"
+                                            data-content="1. PURPOSE&#10;This policy establishes the guidelines and procedures for employee attendance and leave management. All employees are expected to maintain regular attendance and follow proper leave request procedures.&#10;&#10;2. ATTENDANCE REQUIREMENTS&#10;• Employees must report to work on time as specified in their work schedule&#10;• Late arrivals must be reported to the immediate supervisor within 30 minutes&#10;• Absences must be communicated to supervisors as soon as possible&#10;• Excessive absenteeism may result in disciplinary action&#10;&#10;3. LEAVE TYPES&#10;• Vacation Leave: Accrued based on years of service (10-15 days annually)&#10;• Sick Leave: Up to 12 days per year with medical certificate for 3+ consecutive days&#10;• Emergency Leave: Up to 5 days per year for family emergencies&#10;• Maternity/Paternity Leave: As per legal requirements&#10;• Bereavement Leave: Up to 5 days for immediate family members&#10;&#10;4. LEAVE REQUEST PROCEDURE&#10;• Submit leave request at least 7 days in advance (14 days for vacation leave)&#10;• Use the online leave management system or submit written request to supervisor&#10;• Include reason, dates, and any supporting documentation&#10;• Await supervisor approval before making travel arrangements&#10;&#10;5. APPROVAL PROCESS&#10;• Immediate supervisor reviews and approves/denies within 2 business days&#10;• HR department maintains leave records&#10;• Conflicts between multiple employees requesting the same dates will be resolved by seniority&#10;&#10;6. COMPLIANCE&#10;All employees are required to comply with this policy. Failure to follow these procedures may result in denial of leave or disciplinary action.">
+                                            <td>Attendance and Leave Policy</td>
+                                            <td>HR</td>
+                                            <td>Jan 1, 2025</td>
+                                            <td>
+                                                <button class="btn btn--silver viewPolicyBtn">🔍 View</button>
+                                                <button class="btn btn--outline-gold downloadPolicyBtn">⬇️ Download</button>
+                                            </td>
+                                        </tr>
+                                        <tr data-type="policies" 
+                                            data-title="Data Privacy Agreement" 
+                                            data-category="Legal" 
+                                            data-date="Feb 15, 2025"
+                                            data-filename="Data_Privacy_Agreement.pdf"
+                                            data-content="1. SCOPE&#10;This Data Privacy Agreement outlines the company's commitment to protecting employee and client data in compliance with applicable privacy laws and regulations.&#10;&#10;2. DATA COLLECTION&#10;• Personal information collected includes: name, address, contact details, employment history, financial information, and health records&#10;• Data is collected only for legitimate business purposes&#10;• Employees will be informed about what data is collected and how it is used&#10;&#10;3. DATA USE AND PROTECTION&#10;• Personal data will only be used for employment-related purposes&#10;• Access to personal data is restricted to authorized personnel only&#10;• Technical and organizational measures are implemented to protect data from unauthorized access, loss, or destruction&#10;• Regular security audits and updates are performed&#10;&#10;4. DATA SHARING&#10;• Employee data will not be sold or shared with third parties except:&#10;  - With employee consent&#10;  - As required by law&#10;  - With service providers bound by confidentiality agreements&#10;&#10;5. EMPLOYEE RIGHTS&#10;Employees have the right to:&#10;• Access their personal data held by the company&#10;• Request correction of inaccurate data&#10;• Request deletion of data (subject to legal requirements)&#10;• File a complaint with the data protection authority&#10;&#10;6. DATA RETENTION&#10;• Employee data is retained for the duration of employment plus 7 years after termination&#10;• After retention period, data is securely deleted or anonymized&#10;&#10;7. BREACH PROCEDURES&#10;In case of a data breach:&#10;• The company will notify affected individuals within 72 hours&#10;• Regulatory authorities will be informed as required by law&#10;• Immediate steps will be taken to mitigate the breach&#10;&#10;8. ACKNOWLEDGMENT&#10;By signing this agreement, employees acknowledge that they have read, understood, and agree to comply with the data privacy policies and procedures outlined herein.">
+                                            <td>Data Privacy Agreement</td>
+                                            <td>Legal</td>
+                                            <td>Feb 15, 2025</td>
+                                            <td>
+                                                <button class="btn btn--silver viewPolicyBtn">🔍 View</button>
+                                                <button class="btn btn--outline-gold downloadPolicyBtn">⬇️ Download</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div>
+                        <!-- 2. Upcoming Holidays & Events -->
+                        <section class="section" aria-labelledby="hol-title">
+                            <div class="section__title" id="hol-title">📅 Upcoming Holidays & Events</div>
+                            <div class="section__body">
+                                <div class="calendar" id="calendar">
+                                    <div class="calendar-header">
+                                        <button class="calendar-nav" id="prevMonth" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                                        <div class="calendar-month" id="currentMonth"></div>
+                                        <button class="calendar-nav" id="nextMonth" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+                                    </div>
+                                    <div class="calendar-weekdays">
+                                        <div class="calendar-weekday">Sun</div>
+                                        <div class="calendar-weekday">Mon</div>
+                                        <div class="calendar-weekday">Tue</div>
+                                        <div class="calendar-weekday">Wed</div>
+                                        <div class="calendar-weekday">Thu</div>
+                                        <div class="calendar-weekday">Fri</div>
+                                        <div class="calendar-weekday">Sat</div>
+                                    </div>
+                                    <div class="calendar-days" id="calendarDays"></div>
+                                </div>
+                                <div class="calendar-events-list">
+                                    <ul>
+                                        <li>Nov 1 – All Saints' Day (Holiday)</li>
+                                        <li>Nov 15 – Team Building Activity</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 4. Bulletin Board -->
+                        <section class="section" aria-labelledby="bul-title" style="margin-top:12px;">
+                            <div class="section__title" id="bul-title">🧭 Bulletin Board</div>
+                            <div class="section__body">
+                                <div class="bulletin" id="bulletin">
+                                    <div class="bulletin__slide is-active"><div class="bulletin__item">⚠️ Emergency Drill on Nov 10, 10:00 AM</div></div>
+                                    <div class="bulletin__slide"><div class="bulletin__item">⏳ Deadline: HMO Enrollment – Nov 20</div></div>
+                                    <div class="bulletin__slide"><div class="bulletin__item">👏 Shoutout: IT Team for system upgrades!</div></div>
+                                </div>
+                                <div class="last-updated" id="lastUpdated">Last Updated: just now</div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Policy View Modal -->
+    <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="policyModalTitle">
+                <i class="fa-solid fa-file-lines"></i> <span>Policy Details</span>
+            </div>
+            <button class="modal__close" id="closePolicyModal" aria-label="Close modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="modal__body">
+                <div class="policy-content">
+                    <div class="policy-content__meta" id="modalPolicyMeta">
+                        <div class="policy-content__meta-item">
+                            <i class="fa-solid fa-folder"></i>
+                            <span id="modalPolicyCategory"></span>
+                        </div>
+                        <div class="policy-content__meta-item">
+                            <i class="fa-solid fa-calendar"></i>
+                            <span id="modalPolicyDate"></span>
+                        </div>
+                    </div>
+                    <div class="policy-content__title" id="modalPolicyTitle"></div>
+                    <div class="policy-content__body" id="modalPolicyBody"></div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:20px; padding-top:20px; border-top:1px solid var(--silver-soft);">
+                        <button class="btn btn--silver" id="closePolicyModalBtn">Close</button>
+                        <button class="btn btn--gold" id="downloadFromViewBtn">
+                            <i class="fa-solid fa-download"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Confirmation Modal -->
+    <div class="modal" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="downloadModalTitle">
+                <i class="fa-solid fa-download"></i> <span>Download Policy</span>
+            </div>
+            <button class="modal__close" id="closeDownloadModal" aria-label="Close modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="modal__body">
+                <div class="download-confirm">
+                    <div class="download-confirm__icon">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div class="download-confirm__message" id="downloadMessage">
+                        You are about to download the following policy document:
+                    </div>
+                    <div class="download-confirm__details">
+                        <div class="download-confirm__details-item">
+                            <span class="download-confirm__details-label">Policy:</span>
+                            <span class="download-confirm__details-value" id="downloadPolicyName"></span>
+                        </div>
+                        <div class="download-confirm__details-item">
+                            <span class="download-confirm__details-label">Category:</span>
+                            <span class="download-confirm__details-value" id="downloadPolicyCategory"></span>
+                        </div>
+                        <div class="download-confirm__details-item">
+                            <span class="download-confirm__details-label">Effective Date:</span>
+                            <span class="download-confirm__details-value" id="downloadPolicyDate"></span>
+                        </div>
+                        <div class="download-confirm__details-item">
+                            <span class="download-confirm__details-label">File:</span>
+                            <span class="download-confirm__details-value" id="downloadFilename"></span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; justify-content:center;">
+                        <button class="btn btn--silver" id="cancelDownloadBtn">Cancel</button>
+                        <button class="btn btn--gold" id="confirmDownloadBtn">
+                            <i class="fa-solid fa-download"></i> Download Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Detail Modal -->
+    <div class="modal" id="announcementModal" role="dialog" aria-modal="true" aria-labelledby="announcementModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="announcementModalTitle">
+                <i class="fa-solid fa-bullhorn"></i> <span>Announcement Details</span>
+            </div>
+            <button class="modal__close" id="closeAnnouncementModal" aria-label="Close modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="modal__body">
+                <div class="ann-content">
+                    <div class="ann-content__meta" id="modalAnnMeta">
+                        <div class="ann-content__meta-item">
+                            <i class="fa-solid fa-calendar"></i>
+                            <span id="modalAnnDate"></span>
+                        </div>
+                        <div class="ann-content__meta-item">
+                            <i class="fa-solid fa-building"></i>
+                            <span id="modalAnnDepartment"></span>
+                        </div>
+                        <div class="ann-content__meta-item">
+                            <i class="fa-solid fa-user"></i>
+                            <span id="modalAnnAuthor"></span>
+                        </div>
+                    </div>
+                    <div class="ann-content__title" id="modalAnnTitleText"></div>
+                    <div class="ann-content__body" id="modalAnnBody"></div>
+                    <div class="ann-content__attachments" id="modalAnnAttachments" style="display:none;">
+                        <div class="ann-content__attachments-title">Attachments</div>
+                        <div id="modalAnnAttachmentsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Preferences Modal -->
+    <div class="modal" id="notificationModal" role="dialog" aria-modal="true" aria-labelledby="notificationModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="notificationModalTitle">
+                <i class="fa-solid fa-bell"></i> Notification Preferences
+            </div>
+            <div class="modal__body">
+                <div class="field">
+                    <label style="font-size:16px; margin-bottom:12px;">Email Notifications</label>
+                    <div class="notification-item">
+                        <label>
+                            <input type="checkbox" id="notifyNews" checked>
+                            <div>
+                                <div style="font-weight:700; color:var(--charcoal);">Company News & Announcements</div>
+                                <div class="notification-desc">Receive emails for company-wide announcements and news</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="notification-item">
+                        <label>
+                            <input type="checkbox" id="notifyHolidays" checked>
+                            <div>
+                                <div style="font-weight:700; color:var(--charcoal);">Holidays & Events</div>
+                                <div class="notification-desc">Get notified about upcoming holidays and company events</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="notification-item">
+                        <label>
+                            <input type="checkbox" id="notifyPolicies">
+                            <div>
+                                <div style="font-weight:700; color:var(--charcoal);">Policy Updates</div>
+                                <div class="notification-desc">Notifications when HR policies are updated or new ones are published</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="notification-item">
+                        <label>
+                            <input type="checkbox" id="notifyEmergency" checked>
+                            <div>
+                                <div style="font-weight:700; color:var(--charcoal);">Emergency Alerts</div>
+                                <div class="notification-desc">Critical and emergency announcements (always recommended)</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:20px; padding-top:20px; border-top:1px solid var(--silver-soft);">
+                    <label style="font-size:16px; margin-bottom:12px;">Push Notifications</label>
+                    <div class="notification-item">
+                        <div style="flex:1;">
+                            <div style="font-weight:700; color:var(--charcoal); margin-bottom:4px;">Enable Browser Notifications</div>
+                            <div class="notification-desc">Allow this site to send you push notifications</div>
+                        </div>
+                        <div class="notification-toggle">
+                            <label class="switch">
+                                <input type="checkbox" id="pushNotifications">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:20px; padding-top:20px; border-top:1px solid var(--silver-soft);">
+                    <label style="font-size:16px; margin-bottom:12px;">Frequency</label>
+                    <select id="notificationFrequency" style="width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; font-size:14px;">
+                        <option value="instant">Instant - Receive notifications immediately</option>
+                        <option value="daily">Daily Digest - Receive a summary once per day</option>
+                        <option value="weekly">Weekly Digest - Receive a summary once per week</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:20px;">
+                    <button class="btn btn--silver" id="closeNotificationModal">Cancel</button>
+                    <button class="btn btn--gold" id="saveNotificationSettings">
+                        <i class="fa-solid fa-save"></i> Save Preferences
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // Search & filter (basic)
+            const search = document.getElementById('annSearch');
+            const filter = document.getElementById('annFilter');
+            function applyFilter(){
+                const q = (search?.value || '').toLowerCase();
+                const f = filter?.value || 'all';
+                document.querySelectorAll('#annList .ann-card').forEach(card=>{
+                    const text = card.textContent.toLowerCase();
+                    const type = card.getAttribute('data-type');
+                    const matchQ = !q || text.includes(q);
+                    const matchF = f==='all' || (f==='news' && type==='news');
+                    card.style.display = (matchQ && matchF) ? '' : 'none';
+                });
+                document.querySelectorAll('#polTable tbody tr').forEach(row=>{
+                    const text = row.textContent.toLowerCase();
+                    const type = row.getAttribute('data-type');
+                    const matchQ = !q || text.includes(q);
+                    const matchF = f==='all' || (f==='policies' && type==='policies');
+                    row.style.display = (matchQ && matchF) ? '' : 'none';
+                });
+            }
+            if (search) search.addEventListener('input', applyFilter);
+            if (filter) filter.addEventListener('change', applyFilter);
+
+            // Pin functionality with localStorage
+            function loadPinnedState() {
+                const pinnedIds = JSON.parse(localStorage.getItem('pinnedAnnouncements') || '[]');
+                const annList = document.getElementById('annList');
+                if (!annList) return;
+
+                // Sort cards: pinned first, then by date
+                const cards = Array.from(annList.querySelectorAll('.ann-card'));
+                cards.forEach(card => {
+                    const id = card.getAttribute('data-id');
+                    const isPinned = pinnedIds.includes(id);
+                    
+                    if (isPinned) {
+                        card.classList.add('is-pinned');
+                        const pinBtn = card.querySelector('.pinBtn');
+                        if (pinBtn) {
+                            pinBtn.classList.add('is-pinned');
+                            pinBtn.innerHTML = '<i class="fa-solid fa-thumbtack"></i> Pinned';
+                        }
+                    } else {
+                        card.classList.remove('is-pinned');
+                        const pinBtn = card.querySelector('.pinBtn');
+                        if (pinBtn) {
+                            pinBtn.classList.remove('is-pinned');
+                            pinBtn.innerHTML = 'Pin';
+                        }
+                    }
+                });
+
+                // Reorder: pinned items first
+                cards.sort((a, b) => {
+                    const aId = a.getAttribute('data-id');
+                    const bId = b.getAttribute('data-id');
+                    const aPinned = pinnedIds.includes(aId);
+                    const bPinned = pinnedIds.includes(bId);
+                    
+                    if (aPinned && !bPinned) return -1;
+                    if (!aPinned && bPinned) return 1;
+                    return 0;
+                });
+
+                cards.forEach(card => annList.appendChild(card));
+            }
+
+            function togglePin(card) {
+                const id = card.getAttribute('data-id');
+                const pinnedIds = JSON.parse(localStorage.getItem('pinnedAnnouncements') || '[]');
+                const index = pinnedIds.indexOf(id);
+                const isPinned = index > -1;
+                
+                if (isPinned) {
+                    pinnedIds.splice(index, 1);
+                    card.classList.remove('is-pinned');
+                } else {
+                    pinnedIds.push(id);
+                    card.classList.add('is-pinned');
+                }
+                
+                localStorage.setItem('pinnedAnnouncements', JSON.stringify(pinnedIds));
+                loadPinnedState();
+            }
+
+            // Pin button event listeners
+            document.querySelectorAll('.pinBtn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = e.currentTarget.closest('.ann-card');
+                    if (card) {
+                        togglePin(card);
+                    }
+                });
+            });
+
+            // Read More Modal functionality
+            const announcementModal = document.getElementById('announcementModal');
+            const closeAnnouncementModal = document.getElementById('closeAnnouncementModal');
+
+            function openAnnouncementModal(card) {
+                const title = card.querySelector('.ann-title').textContent;
+                const date = card.getAttribute('data-date');
+                const department = card.getAttribute('data-department');
+                const author = card.getAttribute('data-author') || 'Company';
+                let fullContent = card.getAttribute('data-full-content') || card.querySelector('.muted')?.textContent || 'No additional content available.';
+
+                // Decode HTML entities and convert to regular text
+                const textarea = document.createElement('textarea');
+                textarea.innerHTML = fullContent;
+                fullContent = textarea.value;
+
+                document.getElementById('modalAnnTitleText').textContent = title;
+                document.getElementById('modalAnnDate').textContent = date;
+                document.getElementById('modalAnnDepartment').textContent = department;
+                document.getElementById('modalAnnAuthor').textContent = author;
+                
+                // Format full content (replace \n with <p> tags)
+                const formattedContent = fullContent.split('\n').filter(line => line.trim()).map(line => {
+                    const trimmed = line.trim();
+                    if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
+                        return `<p style="margin-left:20px; margin-bottom:8px;">${trimmed}</p>`;
+                    }
+                    return `<p>${trimmed}</p>`;
+                }).join('');
+                
+                document.getElementById('modalAnnBody').innerHTML = formattedContent || '<p>No additional content available.</p>';
+                
+                announcementModal.classList.add('is-open');
+            }
+
+            // Read More button event listeners
+            document.querySelectorAll('.readMore').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                const card = e.currentTarget.closest('.ann-card');
+                    if (card) {
+                        openAnnouncementModal(card);
+                    }
+                });
+            });
+
+            // Close announcement modal
+            if (closeAnnouncementModal) {
+                closeAnnouncementModal.addEventListener('click', () => {
+                    announcementModal.classList.remove('is-open');
+                });
+            }
+
+            // Close announcement modal when clicking outside
+            if (announcementModal) {
+                announcementModal.addEventListener('click', (e) => {
+                    if (e.target === announcementModal) {
+                        announcementModal.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Close modal with ESC key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (announcementModal.classList.contains('is-open')) {
+                        announcementModal.classList.remove('is-open');
+                    }
+                    if (policyModal.classList.contains('is-open')) {
+                        policyModal.classList.remove('is-open');
+                    }
+                    if (downloadModal.classList.contains('is-open')) {
+                        downloadModal.classList.remove('is-open');
+                    }
+                }
+            });
+
+            // Policy View Modal functionality
+            const policyModal = document.getElementById('policyModal');
+            const closePolicyModal = document.getElementById('closePolicyModal');
+            const closePolicyModalBtn = document.getElementById('closePolicyModalBtn');
+            let currentPolicyRow = null;
+
+            function openPolicyModal(row) {
+                currentPolicyRow = row;
+                const title = row.getAttribute('data-title');
+                const category = row.getAttribute('data-category');
+                const date = row.getAttribute('data-date');
+                let content = row.getAttribute('data-content') || 'No content available.';
+
+                // Decode HTML entities
+                const textarea = document.createElement('textarea');
+                textarea.innerHTML = content;
+                content = textarea.value;
+
+                document.getElementById('modalPolicyTitle').textContent = title;
+                document.getElementById('modalPolicyCategory').textContent = category;
+                document.getElementById('modalPolicyDate').textContent = date;
+                
+                // Format policy content
+                const formattedContent = content.split('\n').filter(line => line.trim()).map(line => {
+                    const trimmed = line.trim();
+                    // Handle numbered lists
+                    if (/^\d+\./.test(trimmed)) {
+                        return `<p style="font-weight:700; margin-top:16px; margin-bottom:8px; color:var(--charcoal);">${trimmed}</p>`;
+                    }
+                    // Handle bullet points
+                    if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
+                        return `<p style="margin-left:20px; margin-bottom:6px;">${trimmed}</p>`;
+                    }
+                    return `<p>${trimmed}</p>`;
+                }).join('');
+                
+                document.getElementById('modalPolicyBody').innerHTML = formattedContent || '<p>No content available.</p>';
+                
+                policyModal.classList.add('is-open');
+            }
+
+            // View Policy button event listeners
+            document.querySelectorAll('.viewPolicyBtn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const row = e.currentTarget.closest('tr');
+                    if (row) {
+                        openPolicyModal(row);
+                    }
+                });
+            });
+
+            // Close policy modal
+            if (closePolicyModal) {
+                closePolicyModal.addEventListener('click', () => {
+                    policyModal.classList.remove('is-open');
+                });
+            }
+
+            if (closePolicyModalBtn) {
+                closePolicyModalBtn.addEventListener('click', () => {
+                    policyModal.classList.remove('is-open');
+                });
+            }
+
+            // Close policy modal when clicking outside
+            if (policyModal) {
+                policyModal.addEventListener('click', (e) => {
+                    if (e.target === policyModal) {
+                        policyModal.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Download Confirmation Modal functionality
+            const downloadModal = document.getElementById('downloadModal');
+            const closeDownloadModal = document.getElementById('closeDownloadModal');
+            const cancelDownloadBtn = document.getElementById('cancelDownloadBtn');
+            const confirmDownloadBtn = document.getElementById('confirmDownloadBtn');
+            const downloadFromViewBtn = document.getElementById('downloadFromViewBtn');
+
+            function openDownloadModal(row) {
+                const title = row.getAttribute('data-title');
+                const category = row.getAttribute('data-category');
+                const date = row.getAttribute('data-date');
+                const filename = row.getAttribute('data-filename') || `${title.replace(/\s+/g, '_')}.pdf`;
+
+                document.getElementById('downloadPolicyName').textContent = title;
+                document.getElementById('downloadPolicyCategory').textContent = category;
+                document.getElementById('downloadPolicyDate').textContent = date;
+                document.getElementById('downloadFilename').textContent = filename;
+
+                // Store current row for download
+                downloadModal.setAttribute('data-download-row-id', row.getAttribute('data-id'));
+                downloadModal.setAttribute('data-download-filename', filename);
+
+                downloadModal.classList.add('is-open');
+            }
+
+            function simulateDownload(filename) {
+                // Create a mock download
+                const blob = new Blob(['Mock PDF content for ' + filename], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // Show success message
+                alert(`✅ ${filename} downloaded successfully!`);
+            }
+
+            // Download button event listeners
+            document.querySelectorAll('.downloadPolicyBtn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const row = e.currentTarget.closest('tr');
+                    if (row) {
+                        openDownloadModal(row);
+                    }
+                });
+            });
+
+            // Download from view modal button
+            if (downloadFromViewBtn) {
+                downloadFromViewBtn.addEventListener('click', () => {
+                    if (currentPolicyRow) {
+                        policyModal.classList.remove('is-open');
+                        openDownloadModal(currentPolicyRow);
+                    }
+                });
+            }
+
+            // Confirm download
+            if (confirmDownloadBtn) {
+                confirmDownloadBtn.addEventListener('click', () => {
+                    const filename = downloadModal.getAttribute('data-download-filename');
+                    if (filename) {
+                        simulateDownload(filename);
+                        downloadModal.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Close download modal
+            if (closeDownloadModal) {
+                closeDownloadModal.addEventListener('click', () => {
+                    downloadModal.classList.remove('is-open');
+                });
+            }
+
+            if (cancelDownloadBtn) {
+                cancelDownloadBtn.addEventListener('click', () => {
+                    downloadModal.classList.remove('is-open');
+                });
+            }
+
+            // Close download modal when clicking outside
+            if (downloadModal) {
+                downloadModal.addEventListener('click', (e) => {
+                    if (e.target === downloadModal) {
+                        downloadModal.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Load pinned state on page load
+            loadPinnedState();
+
+            // Calendar functionality
+            const calendarEvents = {
+                '2025-11-01': { type: 'holiday', title: "All Saints' Day" },
+                '2025-11-15': { type: 'event', title: 'Team Building Activity' }
+            };
+
+            // Initialize calendar to November 2025 to match the design
+            let currentCalendarDate = new Date(2025, 10, 1); // November 2025
+            const calendarDaysEl = document.getElementById('calendarDays');
+            const currentMonthEl = document.getElementById('currentMonth');
+            const prevMonthBtn = document.getElementById('prevMonth');
+            const nextMonthBtn = document.getElementById('nextMonth');
+
+            function formatDateKey(date) {
+                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            }
+
+            function renderCalendar() {
+                const year = currentCalendarDate.getFullYear();
+                const month = currentCalendarDate.getMonth();
+                const today = new Date();
+                const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+
+                // Set month/year header
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                currentMonthEl.textContent = `${monthNames[month]} ${year}`;
+
+                // Get first day of month and number of days
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startingDayOfWeek = firstDay.getDay();
+
+                // Clear previous calendar
+                calendarDaysEl.innerHTML = '';
+
+                // Add empty cells for days before month starts
+                const prevMonth = new Date(year, month, 0);
+                const daysInPrevMonth = prevMonth.getDate();
+                for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'calendar-day other-month';
+                    dayEl.textContent = daysInPrevMonth - i;
+                    calendarDaysEl.appendChild(dayEl);
+                }
+
+                // Add days of current month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayEl = document.createElement('div');
+                    const date = new Date(year, month, day);
+                    const dateKey = formatDateKey(date);
+                    const event = calendarEvents[dateKey];
+                    const isToday = isCurrentMonth && day === today.getDate();
+                    // Explicitly mark Nov 1, 2025 as selected when viewing November 2025
+                    const isSelected = (year === 2025 && month === 10 && day === 1);
+
+                    dayEl.className = 'calendar-day';
+                    
+                    // Apply is-today class for the actual current day (only if it's not already selected)
+                    if (isToday && !isSelected) {
+                        dayEl.classList.add('is-today');
+                    }
+                    
+                    // Mark Nov 1, 2025 as selected to match the design
+                    if (isSelected) {
+                        dayEl.classList.add('is-selected');
+                    }
+
+                    dayEl.textContent = day;
+                    dayEl.setAttribute('data-date', dateKey);
+                    
+                    // Add event dot if there's an event
+                    if (event) {
+                        dayEl.classList.add('has-event');
+                        const eventDot = document.createElement('div');
+                        eventDot.className = 'calendar-event-dot';
+                        dayEl.appendChild(eventDot);
+                        dayEl.setAttribute('title', event.title);
+                    }
+
+                    dayEl.addEventListener('click', () => {
+                        // Remove selected class from all days
+                        document.querySelectorAll('.calendar-day.is-selected').forEach(el => el.classList.remove('is-selected'));
+                        // Add selected class to clicked day
+                        dayEl.classList.add('is-selected');
+                        if (event) {
+                            alert(`${event.title}\nDate: ${date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`);
+                        }
+                    });
+
+                    calendarDaysEl.appendChild(dayEl);
+                }
+
+                // Add empty cells for days after month ends
+                const totalCells = startingDayOfWeek + daysInMonth;
+                const remainingCells = 42 - totalCells; // Fill to 6 rows (42 cells)
+                if (remainingCells > 0 && remainingCells < 14) {
+                    for (let i = 1; i <= remainingCells; i++) {
+                        const dayEl = document.createElement('div');
+                        dayEl.className = 'calendar-day other-month';
+                        dayEl.textContent = i;
+                        calendarDaysEl.appendChild(dayEl);
+                    }
+                }
+            }
+
+            if (prevMonthBtn && nextMonthBtn && calendarDaysEl && currentMonthEl) {
+                prevMonthBtn.addEventListener('click', () => {
+                    currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+                    renderCalendar();
+                });
+
+                nextMonthBtn.addEventListener('click', () => {
+                    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+                    renderCalendar();
+                });
+
+                // Initialize calendar
+                renderCalendar();
+            }
+
+            // Bulletin auto-rotate
+            const slides = Array.from(document.querySelectorAll('#bulletin .bulletin__slide'));
+            let idx = 0; setInterval(()=>{
+                if (slides.length === 0) return; slides[idx].classList.remove('is-active'); idx = (idx+1)%slides.length; slides[idx].classList.add('is-active');
+                const ts = new Date().toLocaleString(); const lu = document.getElementById('lastUpdated'); if (lu) lu.textContent = `Last Updated: ${ts}`;
+            }, 5000);
+
+            // Notification Preferences Modal
+            const notificationModal = document.getElementById('notificationModal');
+            const notifyBtn = document.getElementById('notifyBtn');
+            const closeNotificationModal = document.getElementById('closeNotificationModal');
+            const saveNotificationSettings = document.getElementById('saveNotificationSettings');
+
+            // Load saved preferences from localStorage (or would come from backend)
+            function loadNotificationPreferences() {
+                const saved = JSON.parse(localStorage.getItem('notificationPreferences') || '{}');
+                if (saved.news !== undefined) document.getElementById('notifyNews').checked = saved.news;
+                if (saved.holidays !== undefined) document.getElementById('notifyHolidays').checked = saved.holidays;
+                if (saved.policies !== undefined) document.getElementById('notifyPolicies').checked = saved.policies;
+                if (saved.emergency !== undefined) document.getElementById('notifyEmergency').checked = saved.emergency;
+                if (saved.push !== undefined) document.getElementById('pushNotifications').checked = saved.push;
+                if (saved.frequency) document.getElementById('notificationFrequency').value = saved.frequency;
+            }
+
+            // Save preferences to localStorage (or would send to backend)
+            function saveNotificationPreferences() {
+                const preferences = {
+                    news: document.getElementById('notifyNews').checked,
+                    holidays: document.getElementById('notifyHolidays').checked,
+                    policies: document.getElementById('notifyPolicies').checked,
+                    emergency: document.getElementById('notifyEmergency').checked,
+                    push: document.getElementById('pushNotifications').checked,
+                    frequency: document.getElementById('notificationFrequency').value
+                };
+                localStorage.setItem('notificationPreferences', JSON.stringify(preferences));
+                return preferences;
+            }
+
+            // Open Notification Modal
+            if (notifyBtn) {
+                notifyBtn.addEventListener('click', () => {
+                    loadNotificationPreferences();
+                    notificationModal.classList.add('is-open');
+                    
+                    // Request browser notification permission if push notifications are enabled
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        Notification.requestPermission();
+                    }
+                });
+            }
+
+            // Close Notification Modal
+            if (closeNotificationModal) {
+                closeNotificationModal.addEventListener('click', () => {
+                    notificationModal.classList.remove('is-open');
+                });
+            }
+
+            // Save Notification Settings
+            if (saveNotificationSettings) {
+                saveNotificationSettings.addEventListener('click', () => {
+                    const prefs = saveNotificationPreferences();
+                    
+                    // Handle push notification permission if enabled
+                    if (prefs.push && 'Notification' in window) {
+                        if (Notification.permission === 'granted') {
+                            new Notification('Notification Preferences Saved', {
+                                body: 'Your notification preferences have been updated successfully.',
+                                icon: '/favicon.ico'
+                            });
+                        } else if (Notification.permission === 'default') {
+                            Notification.requestPermission().then(permission => {
+                                if (permission === 'granted') {
+                                    alert('✅ Notification preferences saved! Browser notifications are now enabled.');
+                                } else {
+                                    alert('⚠️ Notification preferences saved, but browser notifications are blocked. Please enable them in your browser settings.');
+                                }
+                            });
+                        } else {
+                            alert('⚠️ Notification preferences saved, but browser notifications are blocked. Please enable them in your browser settings.');
+                        }
+                    } else {
+                        alert('✅ Notification preferences saved successfully!');
+                    }
+                    
+                    notificationModal.classList.remove('is-open');
+                });
+            }
+
+            // Close modal when clicking outside
+            if (notificationModal) {
+                notificationModal.addEventListener('click', (e) => {
+                    if (e.target === notificationModal) {
+                        notificationModal.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Load preferences on page load
+            loadNotificationPreferences();
+        })();
+    </script>
+</body>
+</html>
+
+

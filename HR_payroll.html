@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Payroll Processing</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        :root {
+            --gold: #c9a227;
+            --gold-strong: #b89200;
+            --gold-soft: #e6c55a;
+            --silver: #cfcfcf;
+            --silver-soft: #e9e9e9;
+            --silver-bg-start: #e4e4e4;
+            --silver-bg-end: #f9f9f9;
+            --ink: #1f1f1f;
+            --ink-soft: #4a4a4a;
+            --success: #1f8f3a;
+            --warning: #8a8a8a;
+            --card-bg: #ffffff;
+        }
+
+        /* Page background */
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: auto;
+            min-height: auto;
+        }
+        
+        body {
+            background: linear-gradient(180deg, #f3f3f3 0%, #ffffff 100%);
+            overflow: hidden !important;
+            max-width: 100vw;
+            height: 100vh !important;
+            position: relative !important;
+        }
+        
+        html {
+            overflow: hidden !important;
+            height: 100% !important;
+        }
+        
+        /* Remove any white space from dialogs */
+        dialog {
+            box-sizing: border-box;
+        }
+        dialog:not([open]),
+        dialog[aria-hidden="true"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            position: fixed !important;
+            top: -9999px !important;
+            left: -9999px !important;
+            width: 0 !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            overflow: hidden !important;
+            z-index: -9999 !important;
+        }
+
+        /* Page and cards */
+        .page__title { color: var(--ink); }
+        .card { border: 1px solid var(--silver-soft); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+        .card__title { border-bottom: 1px solid var(--silver-soft); }
+
+        /* Layout grid */
+        .payroll-layout { 
+            display: grid; 
+            grid-template-columns: 1fr 360px; 
+            gap: 16px; 
+            align-items: start;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        @media (max-width: 1100px) {
+            .payroll-layout { 
+                grid-template-columns: minmax(0, 1fr); 
+            }
+        }
+        
+        /* Responsive breakpoints */
+        @media (max-width: 768px) {
+            .payroll-layout { gap: 12px; }
+        }
+
+        /* Controls panel */
+        .controls-panel { 
+            background: linear-gradient(180deg, var(--silver-bg-start), var(--silver-bg-end)); 
+            border: 1px solid var(--silver-soft); 
+            border-top: 3px solid var(--gold); 
+            border-radius: 8px; 
+            padding: 16px; 
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .controls-panel__row { 
+            display: grid; 
+            grid-template-columns: repeat(4, minmax(0, 1fr)); 
+            gap: 12px; 
+            width: 100%;
+            max-width: 100%;
+        }
+        .controls-panel__row + .controls-panel__row { margin-top: 12px; }
+        .controls-panel__row > div {
+            min-width: 0;
+            overflow: hidden;
+        }
+        .controls-panel label { font-weight: 600; color: var(--ink); font-size: 12px; display: block; margin-bottom: 6px; }
+        .controls-panel .sub { color: var(--ink-soft); font-weight: 500; }
+        .controls-panel select, .controls-panel input[type="text"], .controls-panel input[type="date"] { 
+            width: 100%; 
+            max-width: 100%;
+            padding: 10px 12px; 
+            border: 1px solid var(--silver); 
+            border-radius: 6px; 
+            background: #fff; 
+            color: var(--ink);
+            box-sizing: border-box;
+        }
+        .controls-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; width: 100%; }
+        
+        @media (max-width: 1024px) {
+            .controls-panel__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .controls-panel { padding: 12px; }
+            .controls-panel__row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+            .controls-actions { gap: 6px; }
+            .controls-actions .btn { flex: 1 1 auto; min-width: 120px; font-size: 13px; padding: 8px 10px; }
+            .controls-actions .btn i { font-size: 14px; }
+        }
+        .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 10px 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; background: #fff; color: var(--ink); white-space: nowrap; }
+        .btn--gold { background: var(--gold); color: #fff; box-shadow: 0 2px 6px rgba(201,162,39,0.3); }
+        .btn--gold:hover { background: var(--gold-strong); }
+        .btn--silver { background: #fff; border: 1px solid var(--silver); color: var(--ink); }
+        .btn--outline-gold { background: transparent; border: 1px solid var(--gold); color: var(--gold-strong); }
+        .btn i { color: currentColor; }
+        .controls-progress { margin-top: 10px; display: none; }
+        .progress-wrap { display: flex; align-items: center; gap: 10px; }
+        .progress-bar { flex: 1; height: 10px; background: #eee; border-radius: 999px; overflow: hidden; border: 1px solid var(--silver); min-width: 0; }
+        .progress-bar__fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-soft), var(--gold)); transition: width 0.3s ease; }
+        .progress-text { font-weight: 600; color: var(--ink-soft); font-size: 13px; }
+        
+        @media (max-width: 640px) {
+            .btn { padding: 8px 10px; font-size: 13px; gap: 6px; }
+            .btn i { font-size: 14px; }
+            .progress-text { font-size: 12px; }
+            .progress-wrap { flex-wrap: wrap; }
+        }
+
+        /* Table */
+        .table-card { 
+            background: var(--card-bg); 
+            border: 1px solid var(--silver-soft); 
+            border-radius: 8px; 
+            overflow: hidden;
+            width: 100%;
+            max-width: 100%;
+        }
+        .table-tools { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 8px; 
+            padding: 12px; 
+            border-bottom: 1px solid var(--silver-soft); 
+            background: #fff;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .table-tools .search { flex: 1 1 240px; display: flex; min-width: 0; }
+        .table-tools .search input { width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid var(--silver); border-radius: 6px; box-sizing: border-box; }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 100%; }
+        .table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        .table thead th { background: var(--gold); color: #fff; text-align: left; padding: 12px; font-weight: 700; font-size: 13px; }
+        .table tbody td { padding: 12px; border-bottom: 1px solid var(--silver-soft); color: var(--ink); font-size: 13px; }
+        .table tbody tr:nth-child(odd) { background: #fff; }
+        .table tbody tr:nth-child(even) { background: #f7f7f7; }
+        .table tbody tr:hover { box-shadow: inset 0 -2px 0 0 var(--gold-soft); }
+        .status--computed { color: var(--success); font-weight: 700; }
+        
+        @media (max-width: 768px) {
+            .table-tools { padding: 10px; gap: 6px; }
+            .table-tools .search { flex: 1 1 100%; min-width: 0; }
+            .table-tools .btn { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 8px 10px; white-space: normal !important; }
+            .table thead th { padding: 10px 8px; font-size: 12px; }
+            .table tbody td { padding: 10px 8px; font-size: 12px; }
+        }
+        @media (max-width: 640px) {
+            .table-tools .btn { font-size: 11px; padding: 6px 8px; }
+            .table-tools .btn i { font-size: 13px; }
+            .table { min-width: 700px; }
+            .table thead th, .table tbody td { padding: 8px 6px; font-size: 11px; }
+        }
+
+        /* Right sidebar */
+        .side-panel { 
+            background: linear-gradient(180deg, #fdfdfd, #f7f7f7); 
+            border: 1px solid var(--silver-soft); 
+            border-radius: 8px; 
+            padding: 12px; 
+            position: sticky; 
+            top: 12px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .side-section { 
+            border: 1px solid var(--silver-soft); 
+            border-radius: 8px; 
+            overflow: hidden; 
+            background: #fff;
+            width: 100%;
+            max-width: 100%;
+        }
+        .side-section + .side-section { margin-top: 12px; }
+        .side-section__header { background: linear-gradient(90deg, var(--gold-soft), var(--gold)); color: #fff; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+        .side-section__body { padding: 12px; width: 100%; max-width: 100%; overflow: hidden; }
+        .field { margin-bottom: 10px; width: 100%; max-width: 100%; overflow: hidden; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+        .field input[type="text"], .field input[type="number"] { 
+            width: 100%; 
+            max-width: 100%;
+            padding: 10px 12px; 
+            border: 1px solid var(--silver); 
+            border-radius: 6px; 
+            box-sizing: border-box;
+        }
+        .toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); font-size: 13px; }
+        .side-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; width: 100%; }
+        
+        @media (max-width: 768px) {
+            .side-panel { position: relative; top: auto; padding: 10px; }
+            .side-section__header { padding: 8px 10px; font-size: 13px; }
+            .side-section__body { padding: 10px; }
+        }
+        @media (max-width: 640px) {
+            .side-panel { padding: 8px; }
+            .side-section__header { padding: 8px; font-size: 12px; }
+            .side-section__body { padding: 8px; }
+            .field { margin-bottom: 8px; }
+            .field label { font-size: 11px; }
+            .field input[type="text"], .field input[type="number"] { padding: 8px 10px; font-size: 13px; }
+            .toggle { font-size: 12px; }
+            .side-actions .btn { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 8px 10px; }
+        }
+
+        /* Finalization */
+        .finalization { 
+            margin-top: 16px; 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 12px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .finalization__title { color: var(--gold-strong); font-weight: 800; font-size: 18px; }
+        .final-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px;
+            width: 100%;
+            max-width: 100%;
+        }
+        @media (max-width: 900px) { 
+            .final-grid { 
+                grid-template-columns: minmax(0, 1fr); 
+            } 
+        }
+        .summary-card { 
+            border: 1px solid var(--silver-soft); 
+            border-radius: 8px; 
+            background: #fff; 
+            padding: 12px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .summary-card h4 { margin: 0 0 8px 0; font-size: 14px; color: var(--ink); }
+        .summary-list { list-style: none; padding: 0; margin: 0; width: 100%; }
+        .summary-list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--silver-soft); font-size: 13px; }
+        .checklist { 
+            border: 1px solid var(--silver-soft); 
+            border-radius: 8px; 
+            background: #fff; 
+            padding: 12px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .checklist label { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+        .final-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 100%; }
+        
+        @media (max-width: 768px) {
+            .finalization { margin-top: 12px; gap: 10px; }
+            .finalization__title { font-size: 16px; }
+            .summary-card, .checklist { padding: 10px; }
+            .summary-card h4 { font-size: 13px; }
+            .summary-list li { font-size: 12px; padding: 5px 0; }
+            .checklist label { font-size: 12px; }
+            .final-actions { gap: 6px; }
+            .final-actions .btn { flex: 1 1 auto; min-width: 140px; }
+        }
+        @media (max-width: 640px) {
+            .finalization__title { font-size: 14px; }
+            .summary-card, .checklist { padding: 8px; }
+            .summary-card h4 { font-size: 12px; margin-bottom: 6px; }
+            .summary-list li { font-size: 11px; flex-wrap: wrap; }
+            .final-actions .btn { flex: 1 1 100%; min-width: 0; font-size: 12px; padding: 8px 10px; }
+        }
+
+        /* Optional quick metrics */
+        .metrics { 
+            margin-top: 12px; 
+            display: grid; 
+            grid-template-columns: repeat(2, minmax(0, 1fr)); 
+            gap: 8px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .metric { 
+            background: #fff; 
+            border: 1px solid var(--gold-soft); 
+            border-left: 4px solid var(--gold); 
+            border-radius: 8px; 
+            padding: 10px 12px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .metric__label { color: var(--ink-soft); font-weight: 600; font-size: 12px; }
+        .metric__value { font-weight: 800; color: var(--ink); font-size: 18px; }
+        
+        @media (max-width: 640px) {
+            .metrics { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
+            .metric { padding: 8px 10px; }
+            .metric__label { font-size: 11px; }
+            .metric__value { font-size: 16px; }
+        }
+
+        /* Page title */
+        .page__title { font-size: 24px; }
+        @media (max-width: 768px) {
+            .page__title { font-size: 20px; }
+        }
+        @media (max-width: 640px) {
+            .page__title { font-size: 18px; }
+        }
+
+        /* Notification Modal */
+        .notification-modal {
+            max-width: 500px;
+            width: 90%;
+            border-radius: 12px;
+            border: 1px solid var(--silver-soft);
+            padding: 0;
+            background: #fff;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .notification-modal::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+        }
+        dialog:not([open]) {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            height: 0 !important;
+            width: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+        dialog:not([open])::backdrop {
+            display: none !important;
+        }
+        /* Prevent body scroll when modal is open and fix white space */
+        body:has(dialog[open]) {
+            overflow: hidden;
+        }
+        dialog[open] {
+            display: block;
+        }
+        /* Ensure dialogs don't affect layout when closed */
+        dialog {
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+        }
+        .notification-modal__header {
+            background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+            padding: 16px 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification-modal__header.success {
+            background: linear-gradient(90deg, #d4edda, #28a745);
+        }
+        .notification-modal__header.warning {
+            background: linear-gradient(90deg, #fff3cd, #ffc107);
+        }
+        .notification-modal__header.error {
+            background: linear-gradient(90deg, #f8d7da, #dc3545);
+        }
+        .notification-modal__title {
+            margin: 0;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .notification-modal__close {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        .notification-modal__close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .notification-modal__body {
+            padding: 24px;
+            text-align: center;
+        }
+        .notification-modal__message {
+            font-size: 16px;
+            color: var(--ink);
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+        /* Confirmation modal specific styles */
+        #confirmModal {
+            max-width: 480px;
+        }
+        #confirmModal .notification-modal__header {
+            padding: 18px 24px;
+        }
+        #confirmModal .notification-modal__title {
+            font-size: 17px;
+        }
+        #confirmModal .notification-modal__body {
+            text-align: left;
+            padding: 28px 32px;
+        }
+        #confirmModal .notification-modal__message {
+            font-size: 15px;
+            line-height: 1.9;
+            margin: 0;
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        #confirmModal .notification-modal__footer {
+            padding: 20px 32px;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        #confirmModal .notification-modal__footer .btn {
+            min-width: 100px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+        .notification-modal__footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--silver-soft);
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Content spacing */
+        .content { 
+            padding: 16px; 
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto !important;
+            min-height: auto;
+            height: auto !important;
+            max-height: none !important;
+            display: block !important;
+            visibility: visible !important;
+        }
+        /* Fix any white space issues */
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            height: auto;
+            min-height: 100vh;
+        }
+        body {
+            position: relative;
+            height: 100vh !important;
+        }
+        .main {
+            height: 100vh !important;
+            overflow: visible !important;
+        }
+        @media (max-width: 768px) {
+            .content { padding: 12px; }
+        }
+        @media (max-width: 640px) {
+            .content { padding: 10px; }
+        }
+        
+        /* Page section */
+        .page {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        /* Nav highlight */
+        .sidebar__nav .nav__item.is-active { box-shadow: inset 0 -2px 0 var(--gold); }
+        
+        /* Fixed sidebar - stays on side, doesn't scroll */
+        .sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            height: 100vh !important;
+            width: 280px !important;
+            overflow-y: auto !important;
+            z-index: 1000 !important;
+        }
+        
+        /* Fixed topbar - stays at top, doesn't scroll */
+        .topbar {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 999 !important;
+        }
+        
+        /* Adjust main content to account for fixed sidebar */
+        .main {
+            margin-left: 280px !important;
+            width: calc(100% - 280px) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+        }
+        
+        /* Only content area scrolls */
+        .content {
+            flex: 1 !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+        
+        /* Remove grid layout for app-shell since sidebar is fixed */
+        .app-shell {
+            display: block !important;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -280px !important;
+                transition: left 0.3s ease;
+            }
+            .sidebar.is-open {
+                left: 0 !important;
+            }
+            .main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item is-active" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Payroll Processing</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">💰 Payroll Processing</h2>
+                    </div>
+                </section>
+
+                <!-- 1. Payroll Period Selection & Controls -->
+                <section class="controls-panel" aria-labelledby="controls-title">
+                    <div id="controls-title" class="sr-only">Payroll Period Selection & Controls</div>
+                    <div class="controls-panel__row">
+                        <div>
+                            <label>📅 Select Cutoff Period <span class="sub">(e.g., Oct 16–31, 2025)</span></label>
+                            <input type="text" id="cutoffInput" placeholder="Oct 16–31, 2025" aria-label="Cutoff Period">
+                        </div>
+                        <div>
+                            <label>🏢 Department</label>
+                            <select id="departmentFilter" aria-label="Department">
+                                <option value="all">All Departments</option>
+                                <option>HR</option>
+                                <option>Finance</option>
+                                <option>Operations</option>
+                                <option>IT</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>💼 Payroll Type</label>
+                            <select id="payrollType" aria-label="Payroll Type">
+                                <option>Regular</option>
+                                <option>Contractual</option>
+                                <option>Bonus</option>
+                                <option>13th Month</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>🔢 Computation Mode</label>
+                            <select id="computationMode" aria-label="Computation Mode">
+                                <option>Automatic</option>
+                                <option>Manual Adjust</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="controls-panel__row">
+                        <div class="controls-actions" role="group" aria-label="Controls">
+                            <button class="btn btn--gold" id="computeBtn"><i class="fa-solid fa-gears"></i>Compute Payroll</button>
+                            <button class="btn btn--silver" id="viewSummaryBtn"><i class="fa-solid fa-receipt"></i>View Summary</button>
+                            <button class="btn btn--outline-gold" id="recalcAllBtn"><i class="fa-solid fa-rotate"></i>Recalculate All</button>
+                            <button class="btn btn--silver" id="viewArchivesBtn"><i class="fa-regular fa-clock"></i>View Previous Payrolls</button>
+                        </div>
+                    </div>
+                    <div class="controls-progress" id="computeProgress" aria-live="polite">
+                        <div class="progress-wrap">
+                            <div class="progress-bar" aria-hidden="true"><div class="progress-bar__fill" id="progressFill"></div></div>
+                            <div class="progress-text" id="progressText">Computing payroll…</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manual Deductions & Related Cards -->
+                <section class="side-panel" aria-label="Deductions & Contributions" style="margin-top: 16px; position: relative; top: auto;">
+                    <div class="side-section">
+                        <div class="side-section__header">💸 Manual Deductions</div>
+                        <div class="side-section__body">
+                            <div class="field">
+                                <label>Cash Advance</label>
+                                <input type="number" id="cashAdvanceInput" min="0" step="0.01" placeholder="₱0.00" value="">
+                            </div>
+                            <div class="field">
+                                <label>Loan Repayment</label>
+                                <input type="number" id="loanRepaymentInput" min="0" step="0.01" placeholder="₱0.00" value="">
+                            </div>
+                            <div id="customDeductionsList" style="margin-bottom: 12px;"></div>
+                            <div class="field" style="margin-bottom: 12px;">
+                                <label>Add Custom Deduction</label>
+                                <input type="text" id="deductionLabelInput" placeholder="Label (e.g., Uniform)" style="margin-bottom: 6px;">
+                                <input type="number" id="deductionAmountInput" min="0" step="0.01" placeholder="Amount (₱0.00)">
+                            </div>
+                            <div class="side-actions">
+                                <button class="btn btn--silver" id="addDeductionBtn"><i class="fa-solid fa-plus"></i>Add Deduction</button>
+                                <button class="btn btn--outline-gold" id="clearAllDeductionsBtn"><i class="fa-solid fa-trash"></i>Clear All</button>
+                            </div>
+                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--silver-soft);">
+                                <div style="font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;">Total Manual Deductions:</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--ink);" id="totalManualDeductionsDisplay">₱0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="side-section">
+                        <div class="side-section__header">🏛️ Government Contributions (Auto-Computed)</div>
+                        <div class="side-section__body">
+                            <ul class="summary-list" style="margin-bottom:8px;">
+                                <li><span>SSS</span><strong>₱900.00</strong></li>
+                                <li><span>PhilHealth</span><strong>₱400.00</strong></li>
+                                <li><span>Pag-IBIG</span><strong>₱200.00</strong></li>
+                                <li><span>Withholding Tax</span><strong>₱1,250.00</strong></li>
+                            </ul>
+                            <label class="toggle"><input type="checkbox" id="overrideToggle"> <span>Enable Manual Override</span></label>
+                        </div>
+                    </div>
+
+                    <div class="side-section">
+                        <div class="side-section__header">🎁 13th Month & Bonuses</div>
+                        <div class="side-section__body">
+                            <label class="toggle"><input type="checkbox" id="includeBonus"> <span>Include in Current Payroll</span></label>
+                            <div class="side-actions" style="margin-top:8px;">
+                                <button class="btn btn--silver" id="genBonusBtn">💰 Generate Bonus Sheet</button>
+                            </div>
+                            <div class="muted" style="margin-top:8px; color: var(--ink-soft); font-size:12px;">Average computation follows DOLE guidelines; eligibility based on tenure.</div>
+                        </div>
+                    </div>
+
+                    <!-- Optional quick metrics -->
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric__label">💼 Employees Processed</div>
+                            <div class="metric__value">32</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric__label">💰 Average Net Pay</div>
+                            <div class="metric__value">₱23,350</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric__label">🧾 Total Gov Remittance</div>
+                            <div class="metric__value">₱72,000</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric__label">📅 Next Cutoff</div>
+                            <div class="metric__value">Nov 1–15, 2025</div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="payroll-layout">
+                    <!-- Left: Table and Finalization -->
+                    <div>
+                        <!-- 2. Computation & Review Table -->
+                        <section class="table-card" aria-labelledby="table-title">
+                            <div class="table-tools">
+                                <div class="search">
+                                    <input id="employeeSearch" type="text" placeholder="🔍 Search Employee / ID" aria-label="Search Employee">
+                                </div>
+                                <button class="btn btn--silver" id="exportBtn"><i class="fa-solid fa-file-export"></i>Export (Excel/PDF)</button>
+                                <button class="btn btn--silver" id="previewPayslipBtn"><i class="fa-regular fa-file-lines"></i>Preview Payslip</button>
+                                <select id="statusFilter" aria-label="Filter by Status" class="btn btn--silver">
+                                    <option>Filter: All</option>
+                                    <option>Computed</option>
+                                    <option>Pending</option>
+                                </select>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="table" aria-describedby="table-caption">
+                                    <caption id="table-caption" class="sr-only">Employee payroll breakdown for the selected cutoff</caption>
+                                    <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th>Basic Pay</th>
+                                        <th>OT</th>
+                                        <th>Late</th>
+                                        <th>Deductions</th>
+                                        <th>Net Pay</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payrollTbody">
+                                    <tr>
+                                        <td>Santos, Maria</td>
+                                        <td>HR</td>
+                                        <td>₱25,000</td>
+                                        <td>₱1,250</td>
+                                        <td>₱300</td>
+                                        <td>₱1,000</td>
+                                        <td>₱24,950</td>
+                                        <td class="status--computed">✅ Computed</td>
+                                        <td><button class="btn btn--silver"><i class="fa-solid fa-pen"></i>Edit</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cruz, Jose</td>
+                                        <td>Finance</td>
+                                        <td>₱28,000</td>
+                                        <td>₱800</td>
+                                        <td>₱0</td>
+                                        <td>₱1,200</td>
+                                        <td>₱27,600</td>
+                                        <td>Pending</td>
+                                        <td><button class="btn btn--silver"><i class="fa-solid fa-pen"></i>Edit</button></td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- Review Section - Scroll Here After Computation -->
+                        <section class="finalization" id="payrollReviewSection" aria-labelledby="finalization-title">
+                            <div class="finalization__title" id="finalization-title">📊 Payroll Review & Finalization</div>
+                            <div class="final-grid">
+                                <div class="summary-card">
+                                    <h4>🧾 Payroll Summary Preview</h4>
+                                    <ul class="summary-list">
+                                        <li><span>Total Gross Pay</span><strong>₱812,500</strong></li>
+                                        <li><span>Total Deductions</span><strong>₱65,300</strong></li>
+                                        <li><span>Net Pay</span><strong>₱747,200</strong></li>
+                                        <li><span>Employees</span><strong>32</strong></li>
+                                    </ul>
+                                </div>
+                                <div class="checklist">
+                                    <h4>🗂️ Validation Checklist</h4>
+                                    <label><input type="checkbox" checked> Attendance data verified</label>
+                                    <label><input type="checkbox" checked> Deductions reviewed</label>
+                                    <label><input type="checkbox" checked> Government contributions computed</label>
+                                </div>
+                            </div>
+                            <div class="final-actions">
+                                <button class="btn btn--gold" id="approveBtn">🟡 Approve Payroll</button>
+                                <button class="btn btn--silver" id="releaseBtn">🪙 Release to Bank / Cash List</button>
+                                <button class="btn btn--silver" id="exportSummaryBtn">📦 Export Bank File / Summary</button>
+                                <button class="btn btn--outline-gold" id="returnRecalcBtn">🔁 Return for Recalculation</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <dialog id="notificationModal" class="notification-modal">
+        <div class="notification-modal__header" id="notificationHeader">
+            <h3 class="notification-modal__title" id="notificationTitle">Notification</h3>
+            <button class="notification-modal__close" id="notificationClose">&times;</button>
+        </div>
+        <div class="notification-modal__body">
+            <p class="notification-modal__message" id="notificationMessage"></p>
+        </div>
+        <div class="notification-modal__footer">
+            <button class="btn btn--gold" id="notificationOk">OK</button>
+        </div>
+    </dialog>
+
+    <!-- Confirmation Modal -->
+    <dialog id="confirmModal" class="notification-modal">
+        <div class="notification-modal__header warning" id="confirmHeader">
+            <h3 class="notification-modal__title" id="confirmTitle">Confirm Action</h3>
+            <button class="notification-modal__close" id="confirmClose">&times;</button>
+        </div>
+        <div class="notification-modal__body">
+            <p class="notification-modal__message" id="confirmMessage"></p>
+        </div>
+        <div class="notification-modal__footer">
+            <button class="btn btn--silver" id="confirmCancel">Cancel</button>
+            <button class="btn btn--gold" id="confirmOk">Confirm</button>
+        </div>
+    </dialog>
+
+    <!-- Previous Payrolls Archive Modal -->
+    <dialog id="archivesModal" style="max-width: 900px; width: 90%; border-radius: 12px; border: 1px solid var(--silver-soft); padding: 0; background: #fff;">
+        <div style="background: linear-gradient(90deg, var(--gold-soft), var(--gold)); padding: 16px; border-radius: 12px 12px 0 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #fff; font-size: 18px;">📚 Previous Payroll Records</h3>
+                <button id="closeArchivesModal" style="background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">&times;</button>
+            </div>
+        </div>
+        <div style="padding: 20px; max-height: 70vh; overflow-y: auto;">
+            <div id="archivesModalContent">
+                <p style="text-align: center; color: var(--ink-soft);">Loading previous payrolls...</p>
+            </div>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid var(--silver-soft); display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="btn btn--silver" id="closeArchivesBtn">Close</button>
+        </div>
+    </dialog>
+
+    <!-- Summary Review Modal -->
+    <dialog id="summaryModal" style="max-width: 800px; width: 90%; border-radius: 12px; border: 1px solid var(--silver-soft); padding: 0; background: #fff;">
+        <div style="background: linear-gradient(90deg, var(--gold-soft), var(--gold)); padding: 16px; border-radius: 12px 12px 0 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #fff; font-size: 18px;">📊 Payroll Summary Review</h3>
+                <button id="closeSummaryModal" style="background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">&times;</button>
+            </div>
+        </div>
+        <div style="padding: 20px; max-height: 70vh; overflow-y: auto;">
+            <div id="summaryModalContent">
+                <p style="text-align: center; color: var(--ink-soft);">No payroll computed yet. Please compute payroll first.</p>
+            </div>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid var(--silver-soft); display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="btn btn--silver" id="closeSummaryBtn">Close</button>
+            <button class="btn btn--gold" id="exportFromSummaryBtn">📥 Export Summary</button>
+        </div>
+    </dialog>
+
+    <!-- Payslip Preview Modal -->
+    <dialog id="payslipPreviewModal" style="max-width: 800px; width: 90%; border-radius: 12px; border: 1px solid var(--silver-soft); padding: 0; background: #fff;">
+        <div style="background: linear-gradient(90deg, var(--gold-soft), var(--gold)); padding: 16px; border-radius: 12px 12px 0 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #fff; font-size: 18px;">🧾 Payslip Preview</h3>
+                <button id="closePayslipPreviewModal" style="background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">&times;</button>
+            </div>
+        </div>
+        <div style="padding: 20px; max-height: 75vh; overflow-y: auto;">
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 14px;">Select Employee</label>
+                <select id="payslipEmployeeSelect" class="form__input" style="width: 100%;">
+                    <option value="">-- Select Employee --</option>
+                </select>
+            </div>
+            <div id="payslipPreviewContent" style="background: #fff; border: 1px solid var(--silver-soft); border-radius: 8px; padding: 20px;">
+                <p style="text-align: center; color: var(--ink-soft);">Select an employee to preview their payslip</p>
+            </div>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid var(--silver-soft); display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="btn btn--silver" id="closePayslipPreviewBtn">Close</button>
+            <button class="btn btn--gold" id="downloadPayslipBtn" style="display: none;">📥 Download Payslip (PDF)</button>
+        </div>
+    </dialog>
+
+    <!-- Bonus Sheet Modal -->
+    <dialog id="bonusSheetModal" style="max-width: 1000px; width: 95%; border-radius: 12px; border: 1px solid var(--silver-soft); padding: 0; background: #fff;">
+        <div style="background: linear-gradient(90deg, var(--gold-soft), var(--gold)); padding: 16px; border-radius: 12px 12px 0 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #fff; font-size: 18px;">💰 Generate Bonus Sheet</h3>
+                <button id="closeBonusSheetModal" style="background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">&times;</button>
+            </div>
+        </div>
+        <div style="padding: 20px; max-height: 75vh; overflow-y: auto;">
+            <!-- Configuration Section -->
+            <div id="bonusConfigSection" style="margin-bottom: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 14px;">Bonus Type</label>
+                        <select id="bonusType" class="form__input" style="width: 100%;">
+                            <option value="13th-month">13th Month Pay</option>
+                            <option value="bonus">Year-end Bonus</option>
+                            <option value="performance">Performance Bonus</option>
+                            <option value="incentive">Incentive Bonus</option>
+                            <option value="special">Special Bonus</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 14px;">Year</label>
+                        <input type="number" id="bonusYear" class="form__input" style="width: 100%;" min="2020" max="2030" value="2025">
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 14px;">Computation Basis</label>
+                        <select id="bonusBasis" class="form__input" style="width: 100%;">
+                            <option value="full-monthly">Full Monthly Salary</option>
+                            <option value="average-salary">Average Salary (Year)</option>
+                            <option value="basic-only">Basic Salary Only</option>
+                            <option value="fixed-amount">Fixed Amount</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 14px;">Fixed Amount (if applicable)</label>
+                        <input type="number" id="bonusFixedAmount" class="form__input" style="width: 100%;" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                </div>
+                
+                <div style="background: #f7f7f7; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); margin-bottom: 8px;">
+                        <input type="checkbox" id="bonusRequireTenure" checked> 
+                        <span>Require Minimum Tenure</span>
+                    </label>
+                    <div style="margin-left: 28px;">
+                        <label style="display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 13px;">Minimum Months</label>
+                        <input type="number" id="bonusMinMonths" class="form__input" style="width: 200px;" min="0" value="6">
+                    </div>
+                </div>
+
+                <div style="background: #f7f7f7; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); margin-bottom: 8px;">
+                        <input type="checkbox" id="bonusActiveOnly" checked> 
+                        <span>Active Employees Only</span>
+                    </label>
+                </div>
+
+                <div style="background: #f7f7f7; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink);">
+                        <input type="checkbox" id="bonusIncludeInPayroll"> 
+                        <span>Include in Current Payroll</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-top: 16px;">
+                    <button class="btn btn--gold" id="generateBonusBtn">🧮 Generate Bonus Sheet</button>
+                    <button class="btn btn--silver" id="clearBonusConfigBtn">Clear</button>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div id="bonusPreviewSection" style="display: none;">
+                <div style="border: 1px solid var(--silver-soft); border-radius: 8px; overflow: hidden;">
+                    <div style="background: linear-gradient(90deg, var(--gold-soft), var(--gold)); padding: 12px; font-weight: 600; color: #fff;">
+                        Bonus Sheet Preview
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f7f7f7;">
+                                    <th style="padding: 10px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--silver-soft);">Employee</th>
+                                    <th style="padding: 10px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--silver-soft);">Department</th>
+                                    <th style="padding: 10px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--silver-soft);">Monthly Salary</th>
+                                    <th style="padding: 10px; text-align: right; font-weight: 600; border-bottom: 2px solid var(--silver-soft);">Bonus Amount</th>
+                                    <th style="padding: 10px; text-align: center; font-weight: 600; border-bottom: 2px solid var(--silver-soft);">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bonusSheetTbody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                            <tfoot style="background: #f7f7f7; font-weight: 700;">
+                                <tr>
+                                    <td colspan="3" style="padding: 12px; text-align: right;">Total:</td>
+                                    <td id="bonusTotalAmount" style="padding: 12px; text-align: right; color: var(--gold-600);">₱0.00</td>
+                                    <td style="padding: 12px; text-align: center;" id="bonusTotalCount">0 employees</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="padding: 16px; border-top: 1px solid var(--silver-soft); display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="btn btn--silver" id="closeBonusSheetBtn">Close</button>
+            <button class="btn btn--gold" id="exportBonusSheetBtn" style="display: none;">📥 Export Bonus Sheet</button>
+            <button class="btn btn--gold" id="saveBonusSheetBtn" style="display: none;">💾 Save Bonus Sheet</button>
+        </div>
+    </dialog>
+
+    <script>
+        (function() {
+            // Helper function to properly close any modal and restore page state
+            function closeModalProperly(modal) {
+                if (!modal) return;
+                
+                // Close modal first
+                modal.close();
+                modal.removeAttribute('open');
+                
+                // Reset modal inline styles
+                modal.style.display = '';
+                modal.style.visibility = '';
+                modal.style.position = '';
+                modal.style.top = '';
+                modal.style.left = '';
+                modal.style.zIndex = '';
+                
+                // Explicitly restore body overflow (this ensures it overrides the CSS rule)
+                document.body.style.overflow = '';
+                document.body.style.overflowX = '';
+                document.body.style.overflowY = '';
+                document.body.style.position = '';
+                document.body.style.height = '';
+                document.body.style.width = '';
+                
+                // Reset content and main styles
+                const content = document.querySelector('.content');
+                const main = document.querySelector('.main');
+                if (content) {
+                    content.style.height = '';
+                    content.style.maxHeight = '';
+                    content.style.minHeight = '';
+                    content.style.overflow = '';
+                    content.style.overflowX = '';
+                    content.style.overflowY = '';
+                    content.style.visibility = '';
+                    content.style.display = '';
+                    content.style.position = '';
+                }
+                if (main) {
+                    main.style.height = '';
+                    main.style.overflow = '';
+                    main.style.overflowX = '';
+                    main.style.overflowY = '';
+                    main.style.position = '';
+                }
+                
+                // Force reflow to ensure styles are applied
+                requestAnimationFrame(() => {
+                    void document.body.offsetHeight;
+                    if (content) void content.offsetHeight;
+                    if (main) void main.offsetHeight;
+                });
+            }
+            
+            // Modal notification function
+            function showNotification(message, type = 'success', title = null) {
+                const modal = document.getElementById('notificationModal');
+                const header = document.getElementById('notificationHeader');
+                const titleEl = document.getElementById('notificationTitle');
+                const messageEl = document.getElementById('notificationMessage');
+                const closeBtn = document.getElementById('notificationClose');
+                const okBtn = document.getElementById('notificationOk');
+                
+                if (!modal || !messageEl) return;
+                
+                // Set header color based on type
+                header.className = `notification-modal__header ${type}`;
+                
+                // Set title based on type
+                if (!title) {
+                    if (type === 'success') title = 'Success';
+                    else if (type === 'warning') title = 'Warning';
+                    else if (type === 'error') title = 'Error';
+                    else title = 'Notification';
+                }
+                titleEl.textContent = title;
+                
+                // Set message
+                messageEl.textContent = message;
+                
+                // Prevent body scroll
+                document.body.style.overflow = 'hidden';
+                
+                // Show modal
+                modal.showModal();
+                
+                // Close handlers
+                const closeModal = () => {
+                    closeModalProperly(modal);
+                };
+                
+                if (closeBtn) closeBtn.onclick = closeModal;
+                if (okBtn) okBtn.onclick = closeModal;
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+
+            // Confirmation modal function
+            let confirmResolve = null;
+            let confirmModalInitialized = false;
+            
+            function initializeConfirmModal() {
+                if (confirmModalInitialized) return;
+                
+                const confirmModal = document.getElementById('confirmModal');
+                const confirmCloseBtn = document.getElementById('confirmClose');
+                const confirmCancelBtn = document.getElementById('confirmCancel');
+                const confirmOkBtn = document.getElementById('confirmOk');
+                
+                if (!confirmModal || !confirmCloseBtn || !confirmCancelBtn || !confirmOkBtn) {
+                    return;
+                }
+                
+                const handleConfirmClose = () => {
+                    if (confirmResolve) {
+                        confirmResolve(false);
+                        confirmResolve = null;
+                    }
+                    closeModalProperly(confirmModal);
+                };
+                
+                const handleConfirmOk = () => {
+                    if (confirmResolve) {
+                        confirmResolve(true);
+                        confirmResolve = null;
+                    }
+                    closeModalProperly(confirmModal);
+                };
+                
+                confirmCloseBtn.onclick = handleConfirmClose;
+                confirmCancelBtn.onclick = handleConfirmClose;
+                confirmOkBtn.onclick = handleConfirmOk;
+                
+                confirmModal.addEventListener('click', (e) => {
+                    if (e.target === confirmModal) handleConfirmClose();
+                });
+                
+                confirmModalInitialized = true;
+            }
+            
+            function showConfirm(message, title = 'Confirm Action') {
+                return new Promise((resolve) => {
+                    // Ensure modal is initialized
+                    initializeConfirmModal();
+                    
+                    const modal = document.getElementById('confirmModal');
+                    const titleEl = document.getElementById('confirmTitle');
+                    const messageEl = document.getElementById('confirmMessage');
+                    
+                    if (!modal || !messageEl) {
+                        resolve(false);
+                        return;
+                    }
+                    
+                    titleEl.textContent = title;
+                    messageEl.textContent = message;
+                    confirmResolve = resolve;
+                    
+                    // Prevent body scroll
+                    document.body.style.overflow = 'hidden';
+                    
+                    modal.showModal();
+                });
+            }
+            
+            // Initialize on DOM ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeConfirmModal);
+            } else {
+                initializeConfirmModal();
+            }
+
+            // Storage helpers
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function setStore(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            // Format currency
+            function peso(n) {
+                return `₱${Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+
+            // Manual Deductions Management
+            let customDeductions = [];
+
+            // Load custom deductions from storage
+            function loadCustomDeductions() {
+                const stored = getStore('customDeductions', []);
+                customDeductions = stored;
+                renderCustomDeductions();
+                updateTotalManualDeductions();
+            }
+
+            // Save custom deductions to storage
+            function saveCustomDeductions() {
+                setStore('customDeductions', customDeductions);
+                updateTotalManualDeductions();
+            }
+
+            // Render custom deductions list
+            function renderCustomDeductions() {
+                const listContainer = document.getElementById('customDeductionsList');
+                if (!listContainer) return;
+
+                if (customDeductions.length === 0) {
+                    listContainer.innerHTML = '';
+                    return;
+                }
+
+                listContainer.innerHTML = customDeductions.map((deduction) => {
+                    return `
+                        <div class="field" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px; background: #f9f9f9; border-radius: 6px; border: 1px solid var(--silver-soft);">
+                            <div style="flex: 1;">
+                                <div style="font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 2px;">${deduction.label}</div>
+                                <div style="font-size: 13px; color: var(--ink-soft);">${peso(deduction.amount)}</div>
+                            </div>
+                            <button class="btn btn--silver" style="padding: 6px 10px; font-size: 12px;" onclick="removeCustomDeductionById('${deduction.id}')" title="Remove deduction">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Remove custom deduction by ID
+            window.removeCustomDeductionById = function(id) {
+                const index = customDeductions.findIndex(d => d.id === id);
+                if (index >= 0) {
+                    const removed = customDeductions.splice(index, 1)[0];
+                    saveCustomDeductions();
+                    renderCustomDeductions();
+                    updateTotalManualDeductions();
+                    showNotification(`Removed deduction: ${removed.label}`, 'success');
+                }
+            };
+
+            // Add custom deduction
+            function addCustomDeduction() {
+                const labelInput = document.getElementById('deductionLabelInput');
+                const amountInput = document.getElementById('deductionAmountInput');
+
+                if (!labelInput || !amountInput) return;
+
+                const label = labelInput.value.trim();
+                const amount = parseFloat(amountInput.value) || 0;
+
+                if (!label) {
+                    showNotification('Please enter a deduction label.', 'warning');
+                    labelInput.focus();
+                    return;
+                }
+
+                if (amount <= 0) {
+                    showNotification('Please enter a valid deduction amount.', 'warning');
+                    amountInput.focus();
+                    return;
+                }
+
+                // Add deduction
+                customDeductions.push({
+                    id: crypto.randomUUID(),
+                    label: label,
+                    amount: amount
+                });
+
+                saveCustomDeductions();
+                renderCustomDeductions();
+
+                // Clear inputs
+                labelInput.value = '';
+                amountInput.value = '';
+                labelInput.focus();
+
+                showNotification(`Added deduction: ${label} - ${peso(amount)}`, 'success');
+            }
+
+            // Calculate total manual deductions
+            function calculateTotalManualDeductions() {
+                const cashAdvance = parseFloat(document.getElementById('cashAdvanceInput')?.value || 0);
+                const loanRepayment = parseFloat(document.getElementById('loanRepaymentInput')?.value || 0);
+                const customTotal = customDeductions.reduce((sum, deduction) => sum + (deduction.amount || 0), 0);
+                
+                return cashAdvance + loanRepayment + customTotal;
+            }
+
+            // Update total manual deductions display
+            function updateTotalManualDeductions() {
+                const totalDisplay = document.getElementById('totalManualDeductionsDisplay');
+                if (totalDisplay) {
+                    const total = calculateTotalManualDeductions();
+                    totalDisplay.textContent = peso(total);
+                }
+            }
+
+            // Clear all deductions
+            function clearAllDeductions() {
+                showConfirm(
+                    'Are you sure you want to clear all manual deductions?\n\nThis will reset:\n• Cash Advance\n• Loan Repayment\n• All custom deductions',
+                    'Clear All Deductions'
+                ).then((confirmed) => {
+                    if (confirmed) {
+                        // Clear inputs
+                        const cashAdvanceInput = document.getElementById('cashAdvanceInput');
+                        const loanRepaymentInput = document.getElementById('loanRepaymentInput');
+                        const labelInput = document.getElementById('deductionLabelInput');
+                        const amountInput = document.getElementById('deductionAmountInput');
+
+                        if (cashAdvanceInput) cashAdvanceInput.value = '';
+                        if (loanRepaymentInput) loanRepaymentInput.value = '';
+                        if (labelInput) labelInput.value = '';
+                        if (amountInput) amountInput.value = '';
+
+                        // Clear custom deductions
+                        customDeductions = [];
+                        saveCustomDeductions();
+                        renderCustomDeductions();
+                        updateTotalManualDeductions();
+
+                        showNotification('All manual deductions cleared.', 'success');
+                    }
+                });
+            }
+
+            // Get all manual deductions for payroll computation
+            function getAllManualDeductions() {
+                const cashAdvance = parseFloat(document.getElementById('cashAdvanceInput')?.value || 0);
+                const loanRepayment = parseFloat(document.getElementById('loanRepaymentInput')?.value || 0);
+                const customTotal = customDeductions.reduce((sum, deduction) => sum + (deduction.amount || 0), 0);
+                const otherDeductions = customTotal; // Store custom deductions as otherDeductions for compatibility
+
+                return {
+                    cashAdvance: cashAdvance,
+                    loanRepayment: loanRepayment,
+                    otherDeductions: otherDeductions,
+                    customDeductions: customDeductions,
+                    total: cashAdvance + loanRepayment + otherDeductions
+                };
+            }
+
+            // Initialize manual deductions on page load
+            function initializeManualDeductions() {
+                loadCustomDeductions();
+                updateTotalManualDeductions();
+
+                // Add event listeners for input changes
+                const cashAdvanceInput = document.getElementById('cashAdvanceInput');
+                const loanRepaymentInput = document.getElementById('loanRepaymentInput');
+
+                if (cashAdvanceInput) {
+                    cashAdvanceInput.addEventListener('input', updateTotalManualDeductions);
+                    cashAdvanceInput.addEventListener('change', updateTotalManualDeductions);
+                }
+                if (loanRepaymentInput) {
+                    loanRepaymentInput.addEventListener('input', updateTotalManualDeductions);
+                    loanRepaymentInput.addEventListener('change', updateTotalManualDeductions);
+                }
+
+                // Add deduction button
+                const addDeductionBtn = document.getElementById('addDeductionBtn');
+                if (addDeductionBtn) {
+                    addDeductionBtn.addEventListener('click', addCustomDeduction);
+                }
+
+                // Clear all button
+                const clearAllBtn = document.getElementById('clearAllDeductionsBtn');
+                if (clearAllBtn) {
+                    clearAllBtn.addEventListener('click', clearAllDeductions);
+                }
+
+                // Allow Enter key to add deduction
+                const labelInput = document.getElementById('deductionLabelInput');
+                const amountInput = document.getElementById('deductionAmountInput');
+                if (labelInput) {
+                    labelInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            amountInput.focus();
+                        }
+                    });
+                }
+                if (amountInput) {
+                    amountInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            addCustomDeduction();
+                        }
+                    });
+                }
+            }
+
+            // Calculate government contributions
+            function calculateGovernmentContributions(salary) {
+                // SSS Contribution (based on salary bracket - simplified calculation)
+                let sss = 900;
+                if (salary < 3250) sss = 135;
+                else if (salary >= 3250 && salary < 3750) sss = 157.50;
+                else if (salary >= 3750 && salary < 4250) sss = 180;
+                else if (salary >= 4250 && salary < 4750) sss = 202.50;
+                else if (salary >= 4750 && salary < 5250) sss = 225;
+                else if (salary >= 5250 && salary < 5750) sss = 247.50;
+                else if (salary >= 5750 && salary < 6250) sss = 270;
+                else if (salary >= 6250 && salary < 6750) sss = 292.50;
+                else if (salary >= 6750 && salary < 7250) sss = 315;
+                else if (salary >= 7250 && salary < 7750) sss = 337.50;
+                else if (salary >= 7750 && salary < 8250) sss = 360;
+                else if (salary >= 8250 && salary < 8750) sss = 382.50;
+                else if (salary >= 8750 && salary < 9250) sss = 405;
+                else if (salary >= 9250 && salary < 9750) sss = 427.50;
+                else if (salary >= 9750 && salary < 10250) sss = 450;
+                else if (salary >= 10250 && salary < 10750) sss = 472.50;
+                else if (salary >= 10750 && salary < 11250) sss = 495;
+                else if (salary >= 11250 && salary < 11750) sss = 517.50;
+                else if (salary >= 11750 && salary < 12250) sss = 540;
+                else if (salary >= 12250 && salary < 12750) sss = 562.50;
+                else if (salary >= 12750 && salary < 13250) sss = 585;
+                else if (salary >= 13250 && salary < 13750) sss = 607.50;
+                else if (salary >= 13750 && salary < 14250) sss = 630;
+                else if (salary >= 14250 && salary < 14750) sss = 652.50;
+                else if (salary >= 14750 && salary < 15250) sss = 675;
+                else if (salary >= 15250 && salary < 15750) sss = 697.50;
+                else if (salary >= 15750 && salary < 16250) sss = 720;
+                else if (salary >= 16250 && salary < 16750) sss = 742.50;
+                else if (salary >= 16750 && salary < 17250) sss = 765;
+                else if (salary >= 17250 && salary < 17750) sss = 787.50;
+                else if (salary >= 17750 && salary < 18250) sss = 810;
+                else if (salary >= 18250 && salary < 18750) sss = 832.50;
+                else if (salary >= 18750 && salary < 19250) sss = 855;
+                else if (salary >= 19250 && salary < 19750) sss = 877.50;
+                else if (salary >= 19750 && salary < 20250) sss = 900;
+                else if (salary >= 20250 && salary < 20750) sss = 922.50;
+                else if (salary >= 20750 && salary < 21250) sss = 945;
+                else if (salary >= 21250 && salary < 21750) sss = 967.50;
+                else if (salary >= 21750 && salary < 22250) sss = 990;
+                else if (salary >= 22250 && salary < 22750) sss = 1012.50;
+                else if (salary >= 22750 && salary < 23250) sss = 1035;
+                else if (salary >= 23250 && salary < 23750) sss = 1057.50;
+                else if (salary >= 23750 && salary < 24250) sss = 1080;
+                else if (salary >= 24250 && salary < 24750) sss = 1102.50;
+                else if (salary >= 24750) sss = 1125;
+
+                // PhilHealth (3% of salary, but with minimum and maximum)
+                const philHealth = Math.min(Math.max(salary * 0.03, 300), 1800);
+
+                // Pag-IBIG (1-2% of salary, capped)
+                const pagIbig = Math.min(Math.max(salary * 0.02, 100), 100);
+
+                // Withholding Tax (simplified - based on BIR tax table)
+                let withholdingTax = 0;
+                const monthlyTaxable = salary - sss - philHealth - pagIbig;
+                if (monthlyTaxable > 20833) {
+                    const annualTaxable = monthlyTaxable * 12;
+                    if (annualTaxable <= 250000) {
+                        withholdingTax = 0;
+                    } else if (annualTaxable <= 400000) {
+                        withholdingTax = ((annualTaxable - 250000) * 0.20) / 12;
+                    } else if (annualTaxable <= 800000) {
+                        withholdingTax = (30000 + (annualTaxable - 400000) * 0.25) / 12;
+                    } else if (annualTaxable <= 2000000) {
+                        withholdingTax = (130000 + (annualTaxable - 800000) * 0.30) / 12;
+                    } else if (annualTaxable <= 8000000) {
+                        withholdingTax = (490000 + (annualTaxable - 2000000) * 0.32) / 12;
+                    } else {
+                        withholdingTax = (2410000 + (annualTaxable - 8000000) * 0.35) / 12;
+                    }
+                }
+
+                return {
+                    sss: Math.round(sss * 100) / 100,
+                    philHealth: Math.round(philHealth * 100) / 100,
+                    pagIbig: Math.round(pagIbig * 100) / 100,
+                    withholdingTax: Math.round(withholdingTax * 100) / 100,
+                    total: Math.round((sss + philHealth + pagIbig + withholdingTax) * 100) / 100
+                };
+            }
+
+            // Calculate late deduction (per minute late)
+            function calculateLateDeduction(salary, lateMinutes) {
+                if (!lateMinutes || lateMinutes <= 0) return 0;
+                const dailyRate = salary / 26; // Assuming 26 working days per month
+                const hourlyRate = dailyRate / 8;
+                const minuteRate = hourlyRate / 60;
+                return Math.round(minuteRate * lateMinutes * 100) / 100;
+            }
+
+            // Calculate overtime pay
+            function calculateOvertimePay(salary, overtimeHours) {
+                if (!overtimeHours || overtimeHours <= 0) return 0;
+                const dailyRate = salary / 26; // Assuming 26 working days per month
+                const hourlyRate = dailyRate / 8;
+                // OT is typically 1.25x regular rate (may vary by company policy)
+                const otRate = hourlyRate * 1.25;
+                return Math.round(otRate * overtimeHours * 100) / 100;
+            }
+
+            // Get attendance data for period
+            function getAttendanceForPeriod(employeeId, cutoffPeriod) {
+                const attendanceRecords = getStore('attendanceRecords', []);
+                const timeAdjustments = getStore('timeAdjustments', []);
+                
+                // Filter by employee and period
+                const periodRecords = attendanceRecords.filter(record => {
+                    if (record.employeeId !== employeeId && record.employee !== employeeId) return false;
+                    if (!cutoffPeriod) return true;
+                    // Simple date matching (can be improved)
+                    return true; // For now, return all records
+                });
+
+                let totalLateMinutes = 0;
+                let totalOvertimeHours = 0;
+                let presentDays = 0;
+
+                periodRecords.forEach(record => {
+                    if (record.status === 'present' || record.status === 'late') {
+                        presentDays++;
+                        // Calculate late minutes
+                        if (record.status === 'late' && record.timeIn) {
+                            const [hours, mins] = record.timeIn.split(':').map(Number);
+                            const shiftStart = 8 * 60; // 8:00 AM in minutes
+                            const timeInMinutes = hours * 60 + mins;
+                            const gracePeriod = 10; // 10 minutes grace period
+                            const lateMins = Math.max(0, timeInMinutes - shiftStart - gracePeriod);
+                            totalLateMinutes += lateMins;
+                        }
+                    }
+                    // Calculate overtime
+                    if (record.overtimeHours) {
+                        totalOvertimeHours += parseFloat(record.overtimeHours) || 0;
+                    } else if (record.hours && parseFloat(record.hours) > 8) {
+                        totalOvertimeHours += parseFloat(record.hours) - 8;
+                    }
+                });
+
+                // Check approved overtime requests
+                const overtimeRequests = getStore('overtimeRequests', []);
+                const approvedOT = overtimeRequests
+                    .filter(req => (req.employeeId === employeeId || req.employee === employeeId) && req.status === 'approved')
+                    .reduce((sum, req) => sum + (parseFloat(req.hours) || 0), 0);
+                totalOvertimeHours += approvedOT;
+
+                return {
+                    lateMinutes: totalLateMinutes,
+                    overtimeHours: totalOvertimeHours,
+                    presentDays: presentDays
+                };
+            }
+
+            // Compute payroll for all employees
+            function computePayroll() {
+                const cutoffPeriod = document.getElementById('cutoffInput')?.value || '';
+                const department = document.getElementById('departmentFilter')?.value || 'all';
+                const payrollType = document.getElementById('payrollType')?.value || 'Regular';
+                const computationMode = document.getElementById('computationMode')?.value || 'Automatic';
+
+                // Get all employees
+                const employees = getStore('employees', []);
+                
+                // Filter by department and status
+                let filteredEmployees = employees.filter(emp => {
+                    if (emp.status && emp.status.toLowerCase() !== 'active') return false;
+                    if (department !== 'all' && emp.department !== department) return false;
+                    return true;
+                });
+
+                if (filteredEmployees.length === 0) {
+                    showNotification('No active employees found for the selected criteria.', 'warning');
+                    return;
+                }
+
+            const progressWrap = document.getElementById('computeProgress');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+                const payrollTbody = document.getElementById('payrollTbody');
+
+                // Show progress
+                progressWrap.style.display = 'block';
+                let processed = 0;
+                const total = filteredEmployees.length;
+
+                // Store computed payroll data
+                const computedPayroll = [];
+
+                // Process each employee
+                filteredEmployees.forEach((employee, index) => {
+                        setTimeout(() => {
+                        const salary = parseFloat(employee.salary || employee.rate || 0);
+                        const basicPay = salary / 2; // Semi-monthly (assuming monthly salary)
+
+                        // Get attendance data
+                        const attendance = getAttendanceForPeriod(employee.id, cutoffPeriod);
+
+                        // Calculate components
+                        const overtimePay = calculateOvertimePay(salary, attendance.overtimeHours);
+                        const lateDeduction = calculateLateDeduction(salary, attendance.lateMinutes);
+                        const govContributions = calculateGovernmentContributions(salary);
+                        const govTotal = govContributions.total;
+
+                        // Get manual deductions from UI (applies to all employees)
+                        const manualDeductionsData = getAllManualDeductions();
+                        const manualDeductions = manualDeductionsData.total;
+
+                        // Calculate totals
+                        const grossPay = basicPay + overtimePay;
+                        const totalDeductions = govTotal + lateDeduction + manualDeductions;
+                        const netPay = grossPay - totalDeductions;
+
+                        // Store computed data
+                        computedPayroll.push({
+                            employeeId: employee.id,
+                            employeeName: employee.name,
+                            department: employee.department,
+                            basicPay: basicPay,
+                            overtimePay: overtimePay,
+                            lateDeduction: lateDeduction,
+                            govContributions: govContributions,
+                            manualDeductions: manualDeductions,
+                            grossPay: grossPay,
+                            totalDeductions: totalDeductions,
+                            netPay: netPay,
+                            status: 'Computed',
+                            cutoffPeriod: cutoffPeriod,
+                            payrollType: payrollType,
+                            computedAt: new Date().toISOString()
+                        });
+
+                        processed++;
+                        const progress = Math.floor((processed / total) * 100);
+                        progressFill.style.width = progress + '%';
+                        progressText.textContent = `Computing payroll for ${total} employees… ${progress}% complete`;
+
+                        // Update table when all processed
+                        if (processed === total) {
+                            updatePayrollTable(computedPayroll);
+                            updateSummary(computedPayroll);
+                            updateMetrics(computedPayroll);
+
+                            // Save to localStorage
+                            const allPayrollData = getStore('computedPayrolls', []);
+                            allPayrollData.push({
+                                id: crypto.randomUUID(),
+                                cutoffPeriod: cutoffPeriod,
+                                department: department,
+                                payrollType: payrollType,
+                                employees: computedPayroll,
+                                computedAt: new Date().toISOString()
+                            });
+                            setStore('computedPayrolls', allPayrollData);
+
+                            progressText.textContent = `✅ Payroll computation completed for ${total} employees`;
+
+                            setTimeout(() => {
+                                showNotification(`Payroll computation finished for ${total} employees.\n\nReview the results:\n• Check the table above for individual employee breakdown\n• Scroll down to "Payroll Review & Finalization" for summary\n• Click "View Summary" button for detailed review`, 'success');
+                        }, 250);
+                    }
+                    }, index * 100); // Stagger processing for visual effect
+                });
+            }
+
+            // Update payroll table
+            function updatePayrollTable(computedPayroll) {
+                const tbody = document.getElementById('payrollTbody');
+                if (!tbody) return;
+
+                tbody.innerHTML = computedPayroll.map(item => {
+                    const statusClass = item.status === 'Computed' ? 'status--computed' : '';
+                    return `
+                        <tr>
+                            <td>${item.employeeName}</td>
+                            <td>${item.department}</td>
+                            <td>${peso(item.basicPay)}</td>
+                            <td>${peso(item.overtimePay)}</td>
+                            <td>${peso(item.lateDeduction)}</td>
+                            <td>${peso(item.totalDeductions)}</td>
+                            <td>${peso(item.netPay)}</td>
+                            <td class="${statusClass}">✅ ${item.status}</td>
+                            <td><button class="btn btn--silver" onclick="editPayroll('${item.employeeId}')"><i class="fa-solid fa-pen"></i>Edit</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Update summary cards
+            function updateSummary(computedPayroll) {
+                const totalGross = computedPayroll.reduce((sum, item) => sum + item.grossPay, 0);
+                const totalDeductions = computedPayroll.reduce((sum, item) => sum + item.totalDeductions, 0);
+                const totalNet = computedPayroll.reduce((sum, item) => sum + item.netPay, 0);
+                const employeeCount = computedPayroll.length;
+
+                // Update summary if elements exist
+                const summaryList = document.querySelector('.summary-list');
+                if (summaryList) {
+                    summaryList.innerHTML = `
+                        <li><span>Total Gross Pay</span><strong>${peso(totalGross)}</strong></li>
+                        <li><span>Total Deductions</span><strong>${peso(totalDeductions)}</strong></li>
+                        <li><span>Net Pay</span><strong>${peso(totalNet)}</strong></li>
+                        <li><span>Employees</span><strong>${employeeCount}</strong></li>
+                    `;
+                }
+            }
+
+            // Update metrics
+            function updateMetrics(computedPayroll) {
+                const employeeCount = computedPayroll.length;
+                const avgNetPay = computedPayroll.length > 0 
+                    ? computedPayroll.reduce((sum, item) => sum + item.netPay, 0) / computedPayroll.length 
+                    : 0;
+                const totalGovRemittance = computedPayroll.reduce((sum, item) => 
+                    sum + item.govContributions.total, 0);
+
+                // Update metrics if they exist
+                const metrics = document.querySelectorAll('.metric__value');
+                if (metrics.length >= 4) {
+                    metrics[0].textContent = employeeCount;
+                    metrics[1].textContent = peso(avgNetPay);
+                    metrics[2].textContent = peso(totalGovRemittance);
+                }
+            }
+
+            // Show detailed summary in modal
+            function showSummaryModal(computedPayroll) {
+                const modal = document.getElementById('summaryModal');
+                const content = document.getElementById('summaryModalContent');
+                
+                if (!computedPayroll || computedPayroll.length === 0) {
+                    content.innerHTML = '<p style="text-align: center; color: var(--ink-soft);">No payroll computed yet. Please compute payroll first.</p>';
+                    modal.showModal();
+                    return;
+                }
+
+                const totals = {
+                    basicPay: computedPayroll.reduce((sum, item) => sum + item.basicPay, 0),
+                    overtimePay: computedPayroll.reduce((sum, item) => sum + item.overtimePay, 0),
+                    lateDeduction: computedPayroll.reduce((sum, item) => sum + item.lateDeduction, 0),
+                    grossPay: computedPayroll.reduce((sum, item) => sum + item.grossPay, 0),
+                    sss: computedPayroll.reduce((sum, item) => sum + item.govContributions.sss, 0),
+                    philHealth: computedPayroll.reduce((sum, item) => sum + item.govContributions.philHealth, 0),
+                    pagIbig: computedPayroll.reduce((sum, item) => sum + item.govContributions.pagIbig, 0),
+                    withholdingTax: computedPayroll.reduce((sum, item) => sum + item.govContributions.withholdingTax, 0),
+                    manualDeductions: computedPayroll.reduce((sum, item) => sum + item.manualDeductions, 0),
+                    totalDeductions: computedPayroll.reduce((sum, item) => sum + item.totalDeductions, 0),
+                    netPay: computedPayroll.reduce((sum, item) => sum + item.netPay, 0)
+                };
+
+                const cutoffPeriod = computedPayroll[0]?.cutoffPeriod || 'Not specified';
+                const payrollType = computedPayroll[0]?.payrollType || 'Regular';
+                const department = computedPayroll[0]?.department || 'All Departments';
+
+                content.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--gold-strong); margin-bottom: 12px;">📅 Payroll Period Information</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px;">
+                            <div><strong>Cutoff Period:</strong> ${cutoffPeriod || 'Not specified'}</div>
+                            <div><strong>Payroll Type:</strong> ${payrollType}</div>
+                            <div><strong>Department:</strong> ${department}</div>
+                            <div><strong>Total Employees:</strong> ${computedPayroll.length}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--gold-strong); margin-bottom: 12px;">💰 Earnings Breakdown</h4>
+                        <ul class="summary-list" style="margin: 0;">
+                            <li><span>Basic Pay (Semi-monthly)</span><strong>${peso(totals.basicPay)}</strong></li>
+                            <li><span>Overtime Pay</span><strong>${peso(totals.overtimePay)}</strong></li>
+                            <li><span>Total Gross Pay</span><strong style="color: var(--success);">${peso(totals.grossPay)}</strong></li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--gold-strong); margin-bottom: 12px;">🏛️ Government Contributions</h4>
+                        <ul class="summary-list" style="margin: 0;">
+                            <li><span>SSS Contributions</span><strong>${peso(totals.sss)}</strong></li>
+                            <li><span>PhilHealth Contributions</span><strong>${peso(totals.philHealth)}</strong></li>
+                            <li><span>Pag-IBIG Contributions</span><strong>${peso(totals.pagIbig)}</strong></li>
+                            <li><span>Withholding Tax</span><strong>${peso(totals.withholdingTax)}</strong></li>
+                            <li><span>Total Gov Contributions</span><strong>${peso(totals.sss + totals.philHealth + totals.pagIbig + totals.withholdingTax)}</strong></li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--gold-strong); margin-bottom: 12px;">💸 Deductions Breakdown</h4>
+                        <ul class="summary-list" style="margin: 0;">
+                            <li><span>Late Deductions</span><strong>${peso(totals.lateDeduction)}</strong></li>
+                            <li><span>Manual Deductions</span><strong>${peso(totals.manualDeductions)}</strong></li>
+                            <li><span>Total Deductions</span><strong style="color: var(--warning);">${peso(totals.totalDeductions)}</strong></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #f7f7f7, #ffffff); border: 2px solid var(--gold-soft); border-radius: 8px; padding: 16px; margin-top: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 18px; font-weight: 700; color: var(--ink);">Total Net Pay:</span>
+                            <strong style="font-size: 24px; color: var(--success);">${peso(totals.netPay)}</strong>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: var(--ink-soft);">
+                            Average per employee: ${peso(totals.netPay / computedPayroll.length)}
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--silver-soft);">
+                        <h4 style="color: var(--gold-strong); margin-bottom: 12px;">👥 Department Breakdown</h4>
+                        <div style="display: grid; gap: 8px;">
+                            ${Object.entries(computedPayroll.reduce((acc, item) => {
+                                if (!acc[item.department]) {
+                                    acc[item.department] = { count: 0, netPay: 0 };
+                                }
+                                acc[item.department].count++;
+                                acc[item.department].netPay += item.netPay;
+                                return acc;
+                            }, {})).map(([dept, data]) => `
+                                <div style="display: flex; justify-content: space-between; padding: 8px; background: #f9f9f9; border-radius: 6px;">
+                                    <span><strong>${dept}</strong> (${data.count} employees)</span>
+                                    <strong>${peso(data.netPay)}</strong>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                modal.showModal();
+            }
+
+            // Export Payroll to Excel/PDF
+            function exportPayroll(format = 'excel') {
+                const tbody = document.getElementById('payrollTbody');
+                if (!tbody || tbody.rows.length === 0) {
+                    showNotification('No payroll data to export. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                // Get payroll data from table
+                const payrollData = [];
+                const headers = ['Employee', 'Department', 'Basic Pay', 'OT', 'Late', 'Deductions', 'Net Pay', 'Status'];
+
+                Array.from(tbody.rows).forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 8) {
+                        payrollData.push({
+                            employee: cells[0].textContent.trim(),
+                            department: cells[1].textContent.trim(),
+                            basicPay: parseFloat(cells[2].textContent.replace(/[₱,]/g, '')) || 0,
+                            overtime: parseFloat(cells[3].textContent.replace(/[₱,]/g, '')) || 0,
+                            late: parseFloat(cells[4].textContent.replace(/[₱,]/g, '')) || 0,
+                            deductions: parseFloat(cells[5].textContent.replace(/[₱,]/g, '')) || 0,
+                            netPay: parseFloat(cells[6].textContent.replace(/[₱,]/g, '')) || 0,
+                            status: cells[7].textContent.trim()
+                        });
+                    }
+                });
+
+                if (payrollData.length === 0) {
+                    showNotification('No valid payroll data found to export.', 'warning');
+                    return;
+                }
+
+                if (format === 'excel') {
+                    exportToExcel(payrollData, headers);
+                } else if (format === 'pdf') {
+                    exportToPDF(payrollData, headers);
+                }
+            }
+
+            function exportToExcel(data, headers) {
+                // Create CSV content
+                const escapeCSV = (value) => {
+                    if (value === null || value === undefined) return '';
+                    const str = String(value);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                const rows = data.map(item => [
+                    escapeCSV(item.employee),
+                    escapeCSV(item.department),
+                    item.basicPay.toFixed(2),
+                    item.overtime.toFixed(2),
+                    item.late.toFixed(2),
+                    item.deductions.toFixed(2),
+                    item.netPay.toFixed(2),
+                    escapeCSV(item.status)
+                ]);
+
+                let csvContent = [
+                    headers.map(escapeCSV).join(','),
+                    ...rows.map(row => row.join(','))
+                ].join('\n');
+
+                // Add summary
+                const totals = data.reduce((acc, item) => ({
+                    basicPay: acc.basicPay + item.basicPay,
+                    overtime: acc.overtime + item.overtime,
+                    late: acc.late + item.late,
+                    deductions: acc.deductions + item.deductions,
+                    netPay: acc.netPay + item.netPay
+                }), { basicPay: 0, overtime: 0, late: 0, deductions: 0, netPay: 0 });
+
+                const cutoffPeriod = document.getElementById('cutoffInput')?.value || new Date().toISOString().split('T')[0];
+                csvContent += `\n\nTOTALS,,${totals.basicPay.toFixed(2)},${totals.overtime.toFixed(2)},${totals.late.toFixed(2)},${totals.deductions.toFixed(2)},${totals.netPay.toFixed(2)},`;
+                csvContent += `\nPeriod:,${cutoffPeriod}`;
+                csvContent += `\nEmployees:,${data.length}`;
+
+                // Download as CSV (Excel-compatible)
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `Payroll_Export_${cutoffPeriod}_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showNotification('Payroll exported to Excel successfully!', 'success');
+            }
+
+            function exportToPDF(data, headers) {
+                // Create HTML content for PDF
+                const cutoffPeriod = document.getElementById('cutoffInput')?.value || new Date().toISOString().split('T')[0];
+                const totals = data.reduce((acc, item) => ({
+                    basicPay: acc.basicPay + item.basicPay,
+                    overtime: acc.overtime + item.overtime,
+                    late: acc.late + item.late,
+                    deductions: acc.deductions + item.deductions,
+                    netPay: acc.netPay + item.netPay
+                }), { basicPay: 0, overtime: 0, late: 0, deductions: 0, netPay: 0 });
+
+                const htmlContent = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Payroll Report - ${cutoffPeriod}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h1 { color: #b88900; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background-color: #D4AF37; color: white; }
+                            tr:nth-child(even) { background-color: #f2f2f2; }
+                            .totals { font-weight: bold; background-color: #f7f7f7; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Payroll Report</h1>
+                        <p><strong>Period:</strong> ${cutoffPeriod}</p>
+                        <p><strong>Total Employees:</strong> ${data.length}</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    ${headers.map(h => `<th>${h}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(item => `
+                                    <tr>
+                                        <td>${item.employee}</td>
+                                        <td>${item.department}</td>
+                                        <td>₱${item.basicPay.toFixed(2)}</td>
+                                        <td>₱${item.overtime.toFixed(2)}</td>
+                                        <td>₱${item.late.toFixed(2)}</td>
+                                        <td>₱${item.deductions.toFixed(2)}</td>
+                                        <td>₱${item.netPay.toFixed(2)}</td>
+                                        <td>${item.status}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="totals">
+                                    <td colspan="2"><strong>TOTALS</strong></td>
+                                    <td>₱${totals.basicPay.toFixed(2)}</td>
+                                    <td>₱${totals.overtime.toFixed(2)}</td>
+                                    <td>₱${totals.late.toFixed(2)}</td>
+                                    <td>₱${totals.deductions.toFixed(2)}</td>
+                                    <td><strong>₱${totals.netPay.toFixed(2)}</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top: 20px; font-size: 12px; color: #666;">
+                            Generated on: ${new Date().toLocaleString()}
+                        </p>
+                    </body>
+                    </html>
+                `;
+
+                // Open print dialog (user can save as PDF)
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(htmlContent);
+                printWindow.document.close();
+                printWindow.focus();
+                
+                // Wait for content to load, then trigger print
+                setTimeout(() => {
+                    printWindow.print();
+                    showNotification('Payroll PDF opened. Use browser print dialog to save as PDF.', 'success');
+                }, 250);
+            }
+
+            // Preview Payslip Function
+            function openPayslipPreview() {
+                const modal = document.getElementById('payslipPreviewModal');
+                const employeeSelect = document.getElementById('payslipEmployeeSelect');
+                const previewContent = document.getElementById('payslipPreviewContent');
+                const tbody = document.getElementById('payrollTbody');
+
+                if (!tbody || tbody.rows.length === 0) {
+                    showNotification('No payroll data available. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                // Populate employee select
+                employeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+                const employees = [];
+                Array.from(tbody.rows).forEach((row, index) => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 8) {
+                        const employeeName = cells[0].textContent.trim();
+                        employees.push({
+                            index: index,
+                            name: employeeName,
+                            row: row
+                        });
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = employeeName;
+                        employeeSelect.appendChild(option);
+                    }
+                });
+
+                // Employee selection handler
+                employeeSelect.onchange = () => {
+                    const selectedIndex = parseInt(employeeSelect.value);
+                    if (isNaN(selectedIndex) || !employees[selectedIndex]) {
+                        previewContent.innerHTML = '<p style="text-align: center; color: var(--ink-soft);">Select an employee to preview their payslip</p>';
+                        document.getElementById('downloadPayslipBtn').style.display = 'none';
+                        return;
+                    }
+
+                    const selected = employees[selectedIndex];
+                    const cells = selected.row.querySelectorAll('td');
+                    
+                    // Extract payslip data
+                    const payslipData = {
+                        employee: cells[0].textContent.trim(),
+                        department: cells[1].textContent.trim(),
+                        basicPay: parseFloat(cells[2].textContent.replace(/[₱,]/g, '')) || 0,
+                        overtime: parseFloat(cells[3].textContent.replace(/[₱,]/g, '')) || 0,
+                        late: parseFloat(cells[4].textContent.replace(/[₱,]/g, '')) || 0,
+                        deductions: parseFloat(cells[5].textContent.replace(/[₱,]/g, '')) || 0,
+                        netPay: parseFloat(cells[6].textContent.replace(/[₱,]/g, '')) || 0,
+                        status: cells[7].textContent.trim()
+                    };
+
+                    // Calculate gross pay
+                    const grossPay = payslipData.basicPay + payslipData.overtime;
+
+                    // Display payslip preview
+                    previewContent.innerHTML = `
+                        <div style="border: 2px solid var(--gold-soft); border-radius: 8px; padding: 20px; background: linear-gradient(180deg, #ffffff, #f7f7f7);">
+                            <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--gold-soft); padding-bottom: 15px;">
+                                <h2 style="color: var(--gold-600); margin: 0; font-size: 24px;">IGB Accounting & Business Consultancy</h2>
+                                <p style="color: var(--ink-soft); margin: 5px 0 0 0;">Payroll System</p>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                <div>
+                                    <strong style="color: var(--ink);">Employee:</strong>
+                                    <p style="margin: 5px 0; font-size: 16px;">${payslipData.employee}</p>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--ink);">Department:</strong>
+                                    <p style="margin: 5px 0; font-size: 16px;">${payslipData.department}</p>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--ink);">Pay Period:</strong>
+                                    <p style="margin: 5px 0;">${document.getElementById('cutoffInput')?.value || new Date().toISOString().split('T')[0]}</p>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--ink);">Status:</strong>
+                                    <p style="margin: 5px 0;">${payslipData.status}</p>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--silver-soft);">
+                                    <h3 style="color: var(--gold-600); margin: 0 0 12px 0; font-size: 16px;">💰 Earnings</h3>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Basic Pay:</span>
+                                        <strong>${peso(payslipData.basicPay)}</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Overtime:</span>
+                                        <strong>${peso(payslipData.overtime)}</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 2px solid var(--gold-soft); margin-top: 8px; font-weight: 700;">
+                                        <span>Gross Pay:</span>
+                                        <strong style="color: var(--gold-600);">${peso(grossPay)}</strong>
+                                    </div>
+                                </div>
+
+                                <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--silver-soft);">
+                                    <h3 style="color: var(--gold-600); margin: 0 0 12px 0; font-size: 16px;">💸 Deductions</h3>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Late Deduction:</span>
+                                        <strong>${peso(payslipData.late)}</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Other Deductions:</span>
+                                        <strong>${peso(payslipData.deductions - payslipData.late)}</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 2px solid var(--gold-soft); margin-top: 8px; font-weight: 700;">
+                                        <span>Total Deductions:</span>
+                                        <strong style="color: #d14;">${peso(payslipData.deductions)}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="background: linear-gradient(135deg, var(--gold-soft), #fff); padding: 20px; border-radius: 8px; border: 2px solid var(--gold-soft); text-align: center;">
+                                <div style="font-size: 14px; color: var(--ink); margin-bottom: 8px;">NET PAY</div>
+                                <div style="font-size: 32px; font-weight: 700; color: var(--gold-600);">${peso(payslipData.netPay)}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('downloadPayslipBtn').style.display = 'inline-block';
+                    
+                    // Store selected employee data for download
+                    window.selectedPayslipData = payslipData;
+                };
+
+                // Open modal
+                document.body.style.overflow = 'hidden';
+                modal.showModal();
+            }
+
+            // Filter Payroll Table
+            function filterPayrollTable() {
+                const filterValue = document.getElementById('statusFilter').value.toLowerCase();
+                const tbody = document.getElementById('payrollTbody');
+                const searchInput = document.getElementById('employeeSearch');
+                const searchTerm = (searchInput?.value || '').toLowerCase();
+
+                if (!tbody) return;
+
+                Array.from(tbody.rows).forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    let showRow = true;
+
+                    // Filter by status
+                    if (filterValue !== 'filter: all' && filterValue !== 'all') {
+                        const statusCell = cells[7];
+                        if (statusCell) {
+                            const status = statusCell.textContent.toLowerCase();
+                            if (filterValue === 'computed' && !status.includes('computed')) {
+                                showRow = false;
+                            } else if (filterValue === 'pending' && !status.includes('pending')) {
+                                showRow = false;
+                            }
+                        }
+                    }
+
+                    // Filter by search term
+                    if (showRow && searchTerm) {
+                        const employeeName = cells[0]?.textContent.toLowerCase() || '';
+                        const department = cells[1]?.textContent.toLowerCase() || '';
+                        if (!employeeName.includes(searchTerm) && !department.includes(searchTerm)) {
+                            showRow = false;
+                        }
+                    }
+
+                    row.style.display = showRow ? '' : 'none';
+                });
+
+                // Update row count or show message
+                const visibleRows = Array.from(tbody.rows).filter(row => row.style.display !== 'none');
+                if (visibleRows.length === 0 && (filterValue !== 'filter: all' || searchTerm)) {
+                    showNotification('No employees match the current filter criteria.', 'info');
+                }
+            }
+
+            // Initialize Export/Preview/Filter functions
+            function initializeTableTools() {
+                // Export button - show dropdown menu
+                const exportBtn = document.getElementById('exportBtn');
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', (e) => {
+                        // Create dropdown menu
+                        const menu = document.createElement('div');
+                        menu.style.cssText = 'position: absolute; background: white; border: 1px solid var(--silver-soft); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; min-width: 180px;';
+                        menu.innerHTML = `
+                            <button style="width: 100%; padding: 12px; text-align: left; border: none; background: none; cursor: pointer; border-radius: 8px 8px 0 0;" 
+                                    onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='none'"
+                                    onclick="window.exportPayroll('excel'); this.closest('div').remove();">
+                                📊 Export to Excel
+                            </button>
+                            <button style="width: 100%; padding: 12px; text-align: left; border: none; background: none; cursor: pointer; border-radius: 0 0 8px 8px; border-top: 1px solid var(--silver-soft);" 
+                                    onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='none'"
+                                    onclick="window.exportPayroll('pdf'); this.closest('div').remove();">
+                                📄 Export to PDF
+                            </button>
+                        `;
+                        
+                        const rect = exportBtn.getBoundingClientRect();
+                        menu.style.position = 'fixed';
+                        menu.style.top = (rect.bottom + 5) + 'px';
+                        menu.style.left = rect.left + 'px';
+                        document.body.appendChild(menu);
+
+                        // Close menu when clicking outside
+                        const closeMenu = (e) => {
+                            if (!menu.contains(e.target) && e.target !== exportBtn) {
+                                menu.remove();
+                                document.removeEventListener('click', closeMenu);
+                            }
+                        };
+                        setTimeout(() => document.addEventListener('click', closeMenu), 100);
+                    });
+                }
+
+                // Preview Payslip button
+                const previewBtn = document.getElementById('previewPayslipBtn');
+                if (previewBtn) {
+                    previewBtn.addEventListener('click', openPayslipPreview);
+                }
+
+                // Filter dropdown
+                const statusFilter = document.getElementById('statusFilter');
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', filterPayrollTable);
+                }
+
+                // Search input
+                const searchInput = document.getElementById('employeeSearch');
+                if (searchInput) {
+                    searchInput.addEventListener('input', filterPayrollTable);
+                }
+
+                // Payslip Preview Modal close handlers
+                const payslipModal = document.getElementById('payslipPreviewModal');
+                const closePayslipBtn = document.getElementById('closePayslipPreviewBtn');
+                const closePayslipXBtn = document.getElementById('closePayslipPreviewModal');
+                const downloadPayslipBtn = document.getElementById('downloadPayslipBtn');
+
+                const closePayslipModal = () => {
+                    closeModalProperly(payslipModal);
+                };
+
+                if (closePayslipBtn) closePayslipBtn.addEventListener('click', closePayslipModal);
+                if (closePayslipXBtn) closePayslipXBtn.addEventListener('click', closePayslipModal);
+                if (payslipModal) {
+                    payslipModal.addEventListener('click', (e) => {
+                        if (e.target === payslipModal) closePayslipModal();
+                    });
+                }
+
+                // Download payslip
+                if (downloadPayslipBtn) {
+                    downloadPayslipBtn.addEventListener('click', () => {
+                        if (window.selectedPayslipData) {
+                            exportToPDF([window.selectedPayslipData], ['Employee', 'Department', 'Basic Pay', 'OT', 'Late', 'Deductions', 'Net Pay', 'Status']);
+                        }
+                    });
+                }
+            }
+
+            // Bonus Sheet Generation Function
+            function generateBonusSheet() {
+                const bonusType = document.getElementById('bonusType').value;
+                const bonusYear = parseInt(document.getElementById('bonusYear').value) || new Date().getFullYear();
+                const bonusBasis = document.getElementById('bonusBasis').value;
+                const bonusFixedAmount = parseFloat(document.getElementById('bonusFixedAmount').value) || 0;
+                const requireTenure = document.getElementById('bonusRequireTenure').checked;
+                const minMonths = parseInt(document.getElementById('bonusMinMonths').value) || 6;
+                const activeOnly = document.getElementById('bonusActiveOnly').checked;
+                const includeInPayroll = document.getElementById('bonusIncludeInPayroll').checked;
+
+                // Get all employees
+                const employees = getStore('employees', []);
+
+                // Filter employees based on criteria
+                let eligibleEmployees = employees.filter(emp => {
+                    // Check active status
+                    if (activeOnly && emp.status && emp.status.toLowerCase() !== 'active') {
+                        return false;
+                    }
+
+                    // Check tenure requirement
+                    if (requireTenure && emp.hireDate) {
+                        const hireDate = new Date(emp.hireDate);
+                        const today = new Date();
+                        const monthsWorked = (today.getFullYear() - hireDate.getFullYear()) * 12 + 
+                                          (today.getMonth() - hireDate.getMonth());
+                        if (monthsWorked < minMonths) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                });
+
+                if (eligibleEmployees.length === 0) {
+                    showNotification('No eligible employees found based on the selected criteria.', 'warning');
+                    return;
+                }
+
+                // Calculate bonus for each employee
+                const bonusSheet = eligibleEmployees.map(emp => {
+                    const salary = parseFloat(emp.salary || emp.rate || 0);
+                    let bonusAmount = 0;
+
+                    // Calculate bonus based on selected basis
+                    switch (bonusBasis) {
+                        case 'full-monthly':
+                            // 13th month = 1/12 of annual salary = monthly salary
+                            bonusAmount = salary;
+                            break;
+                        case 'average-salary':
+                            // Average salary for the year (simplified - using current salary)
+                            bonusAmount = salary;
+                            break;
+                        case 'basic-only':
+                            // Basic salary only (assuming 80% of total salary is basic)
+                            bonusAmount = salary * 0.8;
+                            break;
+                        case 'fixed-amount':
+                            bonusAmount = bonusFixedAmount;
+                            break;
+                        default:
+                            bonusAmount = salary;
+                    }
+
+                    // Calculate prorated amount if tenure is less than 12 months
+                    if (requireTenure && emp.hireDate && bonusBasis !== 'fixed-amount') {
+                        const hireDate = new Date(emp.hireDate);
+                        const yearEnd = new Date(bonusYear, 11, 31); // December 31
+                        const monthsInYear = Math.min(12, Math.max(0, 
+                            (yearEnd.getFullYear() - hireDate.getFullYear()) * 12 + 
+                            (yearEnd.getMonth() - hireDate.getMonth()) + 1
+                        ));
+                        if (monthsInYear < 12) {
+                            bonusAmount = (bonusAmount / 12) * monthsInYear;
+                        }
+                    }
+
+                    return {
+                        employeeId: emp.id,
+                        employeeName: emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim(),
+                        department: emp.department || 'N/A',
+                        monthlySalary: salary,
+                        bonusAmount: Math.round(bonusAmount * 100) / 100,
+                        status: 'Eligible'
+                    };
+                });
+
+                // Display preview
+                displayBonusSheetPreview(bonusSheet, bonusType, bonusYear);
+            }
+
+            function displayBonusSheetPreview(bonusSheet, bonusType, bonusYear) {
+                const tbody = document.getElementById('bonusSheetTbody');
+                const totalAmountEl = document.getElementById('bonusTotalAmount');
+                const totalCountEl = document.getElementById('bonusTotalCount');
+                const previewSection = document.getElementById('bonusPreviewSection');
+                const exportBtn = document.getElementById('exportBonusSheetBtn');
+                const saveBtn = document.getElementById('saveBonusSheetBtn');
+
+                // Clear previous data
+                tbody.innerHTML = '';
+
+                let totalAmount = 0;
+                bonusSheet.forEach(item => {
+                    totalAmount += item.bonusAmount;
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid #e0e0e0';
+                    row.innerHTML = `
+                        <td style="padding: 10px;">${item.employeeName}</td>
+                        <td style="padding: 10px;">${item.department}</td>
+                        <td style="padding: 10px;">${peso(item.monthlySalary)}</td>
+                        <td style="padding: 10px; text-align: right; font-weight: 600; color: var(--gold-600);">${peso(item.bonusAmount)}</td>
+                        <td style="padding: 10px; text-align: center;">
+                            <span style="padding: 4px 8px; background: #e6f6ef; color: #0a6b43; border-radius: 4px; font-size: 12px; font-weight: 600;">${item.status}</span>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // Update totals
+                totalAmountEl.textContent = peso(totalAmount);
+                totalCountEl.textContent = `${bonusSheet.length} employee${bonusSheet.length !== 1 ? 's' : ''}`;
+
+                // Show preview section and action buttons
+                previewSection.style.display = 'block';
+                exportBtn.style.display = 'inline-block';
+                saveBtn.style.display = 'inline-block';
+
+                // Store bonus sheet data for export/save
+                window.currentBonusSheet = {
+                    type: bonusType,
+                    year: bonusYear,
+                    data: bonusSheet,
+                    totalAmount: totalAmount,
+                    generatedAt: new Date().toISOString()
+                };
+
+                showNotification(`Bonus sheet generated for ${bonusSheet.length} eligible employees.`, 'success');
+            }
+
+            function exportBonusSheet() {
+                if (!window.currentBonusSheet) {
+                    showNotification('No bonus sheet to export. Please generate one first.', 'warning');
+                    return;
+                }
+
+                const sheet = window.currentBonusSheet;
+                
+                // Create CSV content
+                const headers = ['Employee Name', 'Department', 'Monthly Salary', 'Bonus Amount', 'Status'];
+                const escapeCSV = (value) => {
+                    if (value === null || value === undefined) return '';
+                    const str = String(value);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+                const rows = sheet.data.map(item => [
+                    escapeCSV(item.employeeName),
+                    escapeCSV(item.department),
+                    item.monthlySalary.toFixed(2),
+                    item.bonusAmount.toFixed(2),
+                    escapeCSV(item.status)
+                ]);
+
+                let csvContent = [
+                    headers.map(escapeCSV).join(','),
+                    ...rows.map(row => row.join(','))
+                ].join('\n');
+
+                // Add summary row
+                csvContent += `\n\nTotal,${sheet.data.length} employees,"${sheet.totalAmount.toFixed(2)}"`;
+
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `Bonus_Sheet_${sheet.type}_${sheet.year}_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showNotification('Bonus sheet exported successfully!', 'success');
+            }
+
+            function saveBonusSheet() {
+                if (!window.currentBonusSheet) {
+                    showNotification('No bonus sheet to save. Please generate one first.', 'warning');
+                    return;
+                }
+
+                const sheet = window.currentBonusSheet;
+                const includeInPayroll = document.getElementById('bonusIncludeInPayroll').checked;
+
+                // Save to localStorage
+                const savedBonusSheets = getStore('bonusSheets', []);
+                savedBonusSheets.push(sheet);
+                setStore('bonusSheets', savedBonusSheets);
+
+                if (includeInPayroll) {
+                    // Store bonus data to be included in payroll computation
+                    const payrollBonuses = getStore('payrollBonuses', []);
+                    sheet.data.forEach(item => {
+                        payrollBonuses.push({
+                            employeeId: item.employeeId,
+                            amount: item.bonusAmount,
+                            type: sheet.type,
+                            year: sheet.year
+                        });
+                    });
+                    setStore('payrollBonuses', payrollBonuses);
+                    showNotification(`Bonus sheet saved and ${sheet.data.length} bonuses added to payroll computation.`, 'success');
+                } else {
+                    showNotification('Bonus sheet saved successfully!', 'success');
+                }
+            }
+
+            // Initialize bonus sheet modal
+            function initializeBonusSheetModal() {
+                const modal = document.getElementById('bonusSheetModal');
+                const openBtn = document.getElementById('genBonusBtn');
+                const closeBtn = document.getElementById('closeBonusSheetBtn');
+                const closeXBtn = document.getElementById('closeBonusSheetModal');
+                const generateBtn = document.getElementById('generateBonusBtn');
+                const clearBtn = document.getElementById('clearBonusConfigBtn');
+                const exportBtn = document.getElementById('exportBonusSheetBtn');
+                const saveBtn = document.getElementById('saveBonusSheetBtn');
+                const bonusBasis = document.getElementById('bonusBasis');
+                const bonusFixedAmount = document.getElementById('bonusFixedAmount');
+
+                // Open modal
+                if (openBtn) {
+                    openBtn.addEventListener('click', () => {
+                        document.body.style.overflow = 'hidden';
+                        modal.showModal();
+                    });
+                }
+
+                // Close modal
+                const closeModal = () => {
+                    closeModalProperly(modal);
+                };
+
+                if (closeBtn) closeBtn.addEventListener('click', closeModal);
+                if (closeXBtn) closeXBtn.addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                // Generate bonus sheet
+                if (generateBtn) {
+                    generateBtn.addEventListener('click', generateBonusSheet);
+                }
+
+                // Clear configuration
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        document.getElementById('bonusType').value = '13th-month';
+                        document.getElementById('bonusYear').value = new Date().getFullYear();
+                        document.getElementById('bonusBasis').value = 'full-monthly';
+                        document.getElementById('bonusFixedAmount').value = '';
+                        document.getElementById('bonusRequireTenure').checked = true;
+                        document.getElementById('bonusMinMonths').value = 6;
+                        document.getElementById('bonusActiveOnly').checked = true;
+                        document.getElementById('bonusIncludeInPayroll').checked = false;
+                        document.getElementById('bonusPreviewSection').style.display = 'none';
+                        document.getElementById('exportBonusSheetBtn').style.display = 'none';
+                        document.getElementById('saveBonusSheetBtn').style.display = 'none';
+                        showNotification('Configuration cleared.', 'success');
+                    });
+                }
+
+                // Export bonus sheet
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', exportBonusSheet);
+                }
+
+                // Save bonus sheet
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', saveBonusSheet);
+                }
+
+                // Enable/disable fixed amount input based on basis selection
+                if (bonusBasis && bonusFixedAmount) {
+                    bonusBasis.addEventListener('change', () => {
+                        if (bonusBasis.value === 'fixed-amount') {
+                            bonusFixedAmount.disabled = false;
+                            bonusFixedAmount.focus();
+                        } else {
+                            bonusFixedAmount.disabled = true;
+                            bonusFixedAmount.value = '';
+                        }
+                    });
+                }
+            }
+
+            // Event listeners
+            const computeBtn = document.getElementById('computeBtn');
+            if (computeBtn) {
+                computeBtn.addEventListener('click', () => {
+                    computePayroll();
+                });
+            }
+
+            // View Summary button
+            const viewSummaryBtn = document.getElementById('viewSummaryBtn');
+            if (viewSummaryBtn) {
+                viewSummaryBtn.addEventListener('click', () => {
+                    const computedPayrolls = getStore('computedPayrolls', []);
+                    if (computedPayrolls.length > 0) {
+                        const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                        showSummaryModal(latestPayroll.employees || []);
+                    } else {
+                        showSummaryModal([]);
+                    }
+                });
+            }
+
+            // Close modal buttons
+            const summaryModal = document.getElementById('summaryModal');
+            const closeSummaryBtn = document.getElementById('closeSummaryBtn');
+            const closeSummaryModal = document.getElementById('closeSummaryModal');
+            
+            if (closeSummaryBtn) {
+                closeSummaryBtn.addEventListener('click', () => closeModalProperly(summaryModal));
+            }
+            if (closeSummaryModal) {
+                closeSummaryModal.addEventListener('click', () => closeModalProperly(summaryModal));
+            }
+            if (summaryModal) {
+                summaryModal.addEventListener('click', (e) => {
+                    if (e.target === summaryModal) closeModalProperly(summaryModal);
+                });
+            }
+
+            // Approve Payroll Function
+            function approvePayroll() {
+                const tbody = document.getElementById('payrollTbody');
+                if (!tbody || tbody.rows.length === 0) {
+                    showNotification('No payroll data to approve. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                // Get payroll data
+                const computedPayrolls = getStore('computedPayrolls', []);
+                if (computedPayrolls.length === 0) {
+                    showNotification('No computed payroll found. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                showConfirm(
+                    'Are you sure you want to approve this payroll?\n\nOnce approved:\n• Payroll will be locked and cannot be edited\n• All calculations will be finalized\n• Payroll will be marked as approved',
+                    'Approve Payroll'
+                ).then((confirmed) => {
+                    if (confirmed) {
+                        const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                        latestPayroll.approved = true;
+                        latestPayroll.approvedAt = new Date().toISOString();
+                        latestPayroll.approvedBy = 'HR'; // In real system, get from logged-in user
+                        setStore('computedPayrolls', computedPayrolls);
+
+                        // Disable edit buttons in table
+                        const editButtons = document.querySelectorAll('#payrollTbody button');
+                        editButtons.forEach(btn => {
+                            btn.disabled = true;
+                            btn.style.opacity = '0.5';
+                            btn.style.cursor = 'not-allowed';
+                        });
+
+                        // Update approve button state
+                        const approveBtn = document.getElementById('approveBtn');
+                        if (approveBtn) {
+                            approveBtn.disabled = true;
+                            approveBtn.textContent = '✅ Payroll Approved';
+                            approveBtn.style.opacity = '0.7';
+                            approveBtn.style.cursor = 'not-allowed';
+                        }
+
+                        // Enable return button
+                        const returnBtn = document.getElementById('returnRecalcBtn');
+                        if (returnBtn) {
+                            returnBtn.disabled = false;
+                        }
+
+                        showNotification('Payroll successfully approved and locked.', 'success');
+                    }
+                });
+            }
+
+            // Release to Bank / Cash List Function
+            function releaseToBank() {
+                const tbody = document.getElementById('payrollTbody');
+                if (!tbody || tbody.rows.length === 0) {
+                    showNotification('No payroll data to release. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                const computedPayrolls = getStore('computedPayrolls', []);
+                if (computedPayrolls.length === 0) {
+                    showNotification('No computed payroll found.', 'warning');
+                    return;
+                }
+
+                const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                
+                showConfirm(
+                    'Release payroll to bank/cash list?\n\nThis will:\n• Generate bank remittance file\n• Create cash list for manual distribution\n• Mark payroll as released',
+                    'Release to Bank / Cash List'
+                ).then((confirmed) => {
+                    if (confirmed) {
+                        // Get payroll data
+                        const payrollData = [];
+                        Array.from(tbody.rows).forEach(row => {
+                            const cells = row.querySelectorAll('td');
+                            if (cells.length >= 8) {
+                                const employeeName = cells[0].textContent.trim();
+                                const netPay = parseFloat(cells[6].textContent.replace(/[₱,]/g, '')) || 0;
+                                
+                                // Extract account number if available (would be from employee data)
+                                const employees = getStore('employees', []);
+                                const employee = employees.find(emp => 
+                                    emp.name === employeeName || 
+                                    `${emp.firstName || ''} ${emp.lastName || ''}`.trim() === employeeName
+                                );
+                                
+                                payrollData.push({
+                                    employeeName: employeeName,
+                                    accountNumber: employee?.accountNumber || '',
+                                    netPay: netPay,
+                                    paymentMethod: employee?.paymentMethod || 'Bank'
+                                });
+                            }
+                        });
+
+                        // Generate bank file (CSV format)
+                        const cutoffPeriod = document.getElementById('cutoffInput')?.value || new Date().toISOString().split('T')[0];
+                        const bankFileContent = generateBankFile(payrollData, cutoffPeriod);
+                        
+                        // Download bank file
+                        const blob = new Blob([bankFileContent], { type: 'text/csv;charset=utf-8;' });
+                        const link = document.createElement('a');
+                        const url = URL.createObjectURL(blob);
+                        link.setAttribute('href', url);
+                        link.setAttribute('download', `Bank_Remittance_${cutoffPeriod}_${new Date().toISOString().split('T')[0]}.csv`);
+                        link.style.visibility = 'hidden';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+
+                        // Generate cash list
+                        const cashListContent = generateCashList(payrollData, cutoffPeriod);
+                        const cashBlob = new Blob([cashListContent], { type: 'text/csv;charset=utf-8;' });
+                        const cashLink = document.createElement('a');
+                        const cashUrl = URL.createObjectURL(cashBlob);
+                        cashLink.setAttribute('href', cashUrl);
+                        cashLink.setAttribute('download', `Cash_List_${cutoffPeriod}_${new Date().toISOString().split('T')[0]}.csv`);
+                        cashLink.style.visibility = 'hidden';
+                        document.body.appendChild(cashLink);
+                        cashLink.click();
+                        document.body.removeChild(cashLink);
+
+                        // Mark as released
+                        latestPayroll.released = true;
+                        latestPayroll.releasedAt = new Date().toISOString();
+                        setStore('computedPayrolls', computedPayrolls);
+
+                        showNotification('Payroll released! Bank file and cash list generated.', 'success');
+                    }
+                });
+            }
+
+            function generateBankFile(data, period) {
+                const escapeCSV = (value) => {
+                    if (value === null || value === undefined) return '';
+                    const str = String(value);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                // Bank file format (can be customized based on bank requirements)
+                const headers = ['Account Number', 'Employee Name', 'Amount', 'Reference'];
+                const rows = data
+                    .filter(item => item.paymentMethod === 'Bank' && item.accountNumber)
+                    .map(item => [
+                        escapeCSV(item.accountNumber),
+                        escapeCSV(item.employeeName),
+                        item.netPay.toFixed(2),
+                        escapeCSV(`PAYROLL-${period}`)
+                    ]);
+
+                const total = data
+                    .filter(item => item.paymentMethod === 'Bank')
+                    .reduce((sum, item) => sum + item.netPay, 0);
+
+                return [
+                    headers.join(','),
+                    ...rows.map(row => row.join(',')),
+                    '',
+                    `Total,${data.filter(item => item.paymentMethod === 'Bank').length} employees,${total.toFixed(2)}`
+                ].join('\n');
+            }
+
+            function generateCashList(data, period) {
+                const escapeCSV = (value) => {
+                    if (value === null || value === undefined) return '';
+                    const str = String(value);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                const headers = ['Employee Name', 'Amount', 'Signature', 'Date'];
+                const rows = data
+                    .filter(item => item.paymentMethod === 'Cash')
+                    .map(item => [
+                        escapeCSV(item.employeeName),
+                        item.netPay.toFixed(2),
+                        '', // Signature column
+                        ''  // Date column
+                    ]);
+
+                const total = data
+                    .filter(item => item.paymentMethod === 'Cash')
+                    .reduce((sum, item) => sum + item.netPay, 0);
+
+                return [
+                    `Cash Payroll List - ${period}`,
+                    '',
+                    headers.join(','),
+                    ...rows.map(row => row.join(',')),
+                    '',
+                    `Total,${total.toFixed(2)},${data.filter(item => item.paymentMethod === 'Cash').length} employees`
+                ].join('\n');
+            }
+
+            // Export Bank File / Summary Function
+            function exportBankFileSummary() {
+                const tbody = document.getElementById('payrollTbody');
+                if (!tbody || tbody.rows.length === 0) {
+                    showNotification('No payroll data to export. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                // Get payroll data
+                const payrollData = [];
+                Array.from(tbody.rows).forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 8) {
+                        payrollData.push({
+                            employee: cells[0].textContent.trim(),
+                            department: cells[1].textContent.trim(),
+                            basicPay: parseFloat(cells[2].textContent.replace(/[₱,]/g, '')) || 0,
+                            overtime: parseFloat(cells[3].textContent.replace(/[₱,]/g, '')) || 0,
+                            late: parseFloat(cells[4].textContent.replace(/[₱,]/g, '')) || 0,
+                            deductions: parseFloat(cells[5].textContent.replace(/[₱,]/g, '')) || 0,
+                            netPay: parseFloat(cells[6].textContent.replace(/[₱,]/g, '')) || 0,
+                            status: cells[7].textContent.trim()
+                        });
+                    }
+                });
+
+                if (payrollData.length === 0) {
+                    showNotification('No valid payroll data found.', 'warning');
+                    return;
+                }
+
+                const cutoffPeriod = document.getElementById('cutoffInput')?.value || new Date().toISOString().split('T')[0];
+                
+                // Generate bank file
+                const employees = getStore('employees', []);
+                const bankData = payrollData.map(item => {
+                    const emp = employees.find(e => 
+                        e.name === item.employee || 
+                        `${e.firstName || ''} ${e.lastName || ''}`.trim() === item.employee
+                    );
+                    return {
+                        ...item,
+                        accountNumber: emp?.accountNumber || '',
+                        paymentMethod: emp?.paymentMethod || 'Bank'
+                    };
+                });
+
+                const bankFile = generateBankFile(bankData, cutoffPeriod);
+                
+                // Generate summary report
+                const totals = payrollData.reduce((acc, item) => ({
+                    basicPay: acc.basicPay + item.basicPay,
+                    overtime: acc.overtime + item.overtime,
+                    late: acc.late + item.late,
+                    deductions: acc.deductions + item.deductions,
+                    netPay: acc.netPay + item.netPay
+                }), { basicPay: 0, overtime: 0, late: 0, deductions: 0, netPay: 0 });
+
+                const summaryContent = `
+Payroll Summary Report
+Period: ${cutoffPeriod}
+Generated: ${new Date().toLocaleString()}
+
+Total Employees: ${payrollData.length}
+
+EARNINGS:
+Basic Pay: ₱${totals.basicPay.toFixed(2)}
+Overtime: ₱${totals.overtime.toFixed(2)}
+Total Gross Pay: ₱${(totals.basicPay + totals.overtime).toFixed(2)}
+
+DEDUCTIONS:
+Late Deductions: ₱${totals.late.toFixed(2)}
+Other Deductions: ₱${(totals.deductions - totals.late).toFixed(2)}
+Total Deductions: ₱${totals.deductions.toFixed(2)}
+
+NET PAY: ₱${totals.netPay.toFixed(2)}
+                `.trim();
+
+                // Download bank file
+                const bankBlob = new Blob([bankFile], { type: 'text/csv;charset=utf-8;' });
+                const bankLink = document.createElement('a');
+                const bankUrl = URL.createObjectURL(bankBlob);
+                bankLink.setAttribute('href', bankUrl);
+                bankLink.setAttribute('download', `Bank_File_${cutoffPeriod}_${new Date().toISOString().split('T')[0]}.csv`);
+                bankLink.style.visibility = 'hidden';
+                document.body.appendChild(bankLink);
+                bankLink.click();
+                document.body.removeChild(bankLink);
+
+                // Download summary
+                const summaryBlob = new Blob([summaryContent], { type: 'text/plain;charset=utf-8;' });
+                const summaryLink = document.createElement('a');
+                const summaryUrl = URL.createObjectURL(summaryBlob);
+                summaryLink.setAttribute('href', summaryUrl);
+                summaryLink.setAttribute('download', `Payroll_Summary_${cutoffPeriod}_${new Date().toISOString().split('T')[0]}.txt`);
+                summaryLink.style.visibility = 'hidden';
+                document.body.appendChild(summaryLink);
+                summaryLink.click();
+                document.body.removeChild(summaryLink);
+
+                showNotification('Bank file and summary exported successfully!', 'success');
+            }
+
+            // Return for Recalculation Function
+            function returnForRecalculation() {
+                const computedPayrolls = getStore('computedPayrolls', []);
+                if (computedPayrolls.length === 0) {
+                    showNotification('No payroll to return. Please compute payroll first.', 'warning');
+                    return;
+                }
+
+                const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                
+                if (!latestPayroll.approved) {
+                    showNotification('Payroll is not approved yet. No need to return.', 'info');
+                    return;
+                }
+
+                showConfirm(
+                    'Return payroll for recalculation?\n\nThis will:\n• Unlock the payroll for editing\n• Reset approval status\n• Allow modifications to payroll data',
+                    'Return for Recalculation'
+                ).then((confirmed) => {
+                    if (confirmed) {
+                        // Reset approval status
+                        latestPayroll.approved = false;
+                        latestPayroll.approvedAt = null;
+                        latestPayroll.approvedBy = null;
+                        latestPayroll.released = false;
+                        latestPayroll.releasedAt = null;
+                        setStore('computedPayrolls', computedPayrolls);
+
+                        // Re-enable edit buttons in table
+                        const editButtons = document.querySelectorAll('#payrollTbody button');
+                        editButtons.forEach(btn => {
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                        });
+
+                        // Reset approve button
+                        const approveBtn = document.getElementById('approveBtn');
+                        if (approveBtn) {
+                            approveBtn.disabled = false;
+                            approveBtn.textContent = '🟡 Approve Payroll';
+                            approveBtn.style.opacity = '1';
+                            approveBtn.style.cursor = 'pointer';
+                        }
+
+                        showNotification('Payroll returned for recalculation. You can now make modifications.', 'success');
+                    }
+                });
+            }
+
+            // Initialize payroll action buttons
+            const approveBtn = document.getElementById('approveBtn');
+            if (approveBtn) {
+                approveBtn.addEventListener('click', approvePayroll);
+            }
+
+            const releaseBtn = document.getElementById('releaseBtn');
+            if (releaseBtn) {
+                releaseBtn.addEventListener('click', releaseToBank);
+            }
+
+            const exportSummaryBtn = document.getElementById('exportSummaryBtn');
+            if (exportSummaryBtn) {
+                exportSummaryBtn.addEventListener('click', exportBankFileSummary);
+            }
+
+            const returnBtn = document.getElementById('returnRecalcBtn');
+            if (returnBtn) {
+                returnBtn.addEventListener('click', returnForRecalculation);
+            }
+
+            // Export from summary button
+            const exportFromSummaryBtn = document.getElementById('exportFromSummaryBtn');
+            if (exportFromSummaryBtn) {
+                exportFromSummaryBtn.addEventListener('click', () => {
+                    const computedPayrolls = getStore('computedPayrolls', []);
+                    if (computedPayrolls.length > 0) {
+                        showNotification('Exporting payroll summary...', 'success');
+                        // You can implement actual export functionality here
+                    } else {
+                        showNotification('No payroll data to export.', 'warning');
+                    }
+                });
+            }
+
+            // Recalculate All button - recomputes the latest payroll with fresh data
+            const recalcAllBtn = document.getElementById('recalcAllBtn');
+            if (recalcAllBtn) {
+                recalcAllBtn.addEventListener('click', () => {
+                    const computedPayrolls = getStore('computedPayrolls', []);
+                    if (computedPayrolls.length === 0) {
+                        showNotification('No payroll to recalculate. Please compute payroll first.', 'warning');
+                        return;
+                    }
+
+                    const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                    if (!latestPayroll || !latestPayroll.employees || latestPayroll.employees.length === 0) {
+                        showNotification('No payroll data found to recalculate.', 'warning');
+                        return;
+                    }
+
+                    showConfirm(
+                        'Recalculate all payroll data with fresh attendance and employee information?\n\nThis will update:\n• Overtime hours\n• Late deductions\n• Government contributions\n• All calculations',
+                        'Recalculate Payroll'
+                    ).then((confirmed) => {
+                        if (confirmed) {
+                            // Update cutoff period input if available
+                            if (latestPayroll.cutoffPeriod && document.getElementById('cutoffInput')) {
+                                document.getElementById('cutoffInput').value = latestPayroll.cutoffPeriod;
+                            }
+                            // Update department filter if available
+                            if (latestPayroll.department && document.getElementById('departmentFilter')) {
+                                document.getElementById('departmentFilter').value = latestPayroll.department;
+                            }
+                            // Update payroll type if available
+                            if (latestPayroll.payrollType && document.getElementById('payrollType')) {
+                                document.getElementById('payrollType').value = latestPayroll.payrollType;
+                            }
+
+                            // Remove the latest payroll from storage before recomputing
+                            computedPayrolls.pop();
+                            setStore('computedPayrolls', computedPayrolls);
+
+                            // Clear the current table and summary while recomputing
+                            const payrollTbody = document.getElementById('payrollTbody');
+                            if (payrollTbody) {
+                                payrollTbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 20px; color: var(--ink-soft);">Recalculating payroll...</td></tr>';
+                            }
+
+                            // Trigger recomputation
+                            setTimeout(() => {
+                                computePayroll();
+                            }, 100);
+                        }
+                    });
+                });
+            }
+
+            // View Previous Payrolls button - shows archive modal
+            function showArchivesModal() {
+                const modal = document.getElementById('archivesModal');
+                const content = document.getElementById('archivesModalContent');
+                const computedPayrolls = getStore('computedPayrolls', []);
+
+                if (computedPayrolls.length === 0) {
+                    content.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--ink-soft);">
+                            <i class="fa-solid fa-inbox" style="font-size: 48px; color: var(--silver); margin-bottom: 16px; display: block;"></i>
+                            <p style="font-size: 16px; margin: 0;">No previous payroll records found.</p>
+                            <p style="font-size: 14px; margin-top: 8px;">Compute a payroll to start saving records.</p>
+                        </div>
+                    `;
+                    modal.showModal();
+                    return;
+                }
+
+                // Sort by date (newest first)
+                const sortedPayrolls = [...computedPayrolls].sort((a, b) => {
+                    return new Date(b.computedAt) - new Date(a.computedAt);
+                });
+
+                content.innerHTML = `
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <strong style="color: var(--ink);">Total Records: ${sortedPayrolls.length}</strong>
+                            <input type="text" id="archiveSearch" placeholder="🔍 Search by period, department..." 
+                                   style="padding: 8px 12px; border: 1px solid var(--silver); border-radius: 6px; width: 300px; max-width: 100%;">
+                        </div>
+                    </div>
+                    <div id="archivesList" style="display: grid; gap: 12px;">
+                        ${sortedPayrolls.map((payroll, sortedIndex) => {
+                            // Find original index in computedPayrolls array
+                            const originalIndex = computedPayrolls.findIndex(p => p.id === payroll.id);
+                            const archiveIndex = originalIndex >= 0 ? originalIndex : sortedPayrolls.length - 1 - sortedIndex;
+                            
+                            const date = new Date(payroll.computedAt);
+                            const formattedDate = date.toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'short', 
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                            const employeeCount = payroll.employees ? payroll.employees.length : 0;
+                            const totalNet = payroll.employees ? payroll.employees.reduce((sum, emp) => sum + (emp.netPay || 0), 0) : 0;
+                            
+                            return `
+                                <div class="archive-item" style="border: 1px solid var(--silver-soft); border-radius: 8px; padding: 16px; background: #fff; transition: all 0.2s; cursor: pointer;"
+                                     data-index="${archiveIndex}"
+                                     onclick="loadPayrollArchive(${archiveIndex})"
+                                     onmouseover="this.style.borderColor='var(--gold-soft)'; this.style.boxShadow='0 2px 8px rgba(201,162,39,0.1)';"
+                                     onmouseout="this.style.borderColor='var(--silver-soft)'; this.style.boxShadow='none';">
+                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                        <div>
+                                            <h4 style="margin: 0 0 4px 0; color: var(--gold-strong); font-size: 16px;">
+                                                ${payroll.cutoffPeriod || 'Period not specified'}
+                                            </h4>
+                                            <div style="display: flex; gap: 16px; font-size: 13px; color: var(--ink-soft); margin-top: 4px;">
+                                                <span><i class="fa-solid fa-building"></i> ${payroll.department || 'All Departments'}</span>
+                                                <span><i class="fa-solid fa-tag"></i> ${payroll.payrollType || 'Regular'}</span>
+                                                <span><i class="fa-regular fa-calendar"></i> ${formattedDate}</span>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-size: 14px; color: var(--ink-soft); margin-bottom: 4px;">Employees</div>
+                                            <div style="font-size: 20px; font-weight: 700; color: var(--ink);">${employeeCount}</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--silver-soft);">
+                                        <div>
+                                            <div style="font-size: 11px; color: var(--ink-soft); margin-bottom: 4px;">Total Net Pay</div>
+                                            <div style="font-size: 16px; font-weight: 600; color: var(--success);">${peso(totalNet)}</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 11px; color: var(--ink-soft); margin-bottom: 4px;">Avg Net Pay</div>
+                                            <div style="font-size: 16px; font-weight: 600; color: var(--ink);">
+                                                ${employeeCount > 0 ? peso(totalNet / employeeCount) : peso(0)}
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <button class="btn btn--outline-gold" style="font-size: 12px; padding: 6px 12px;"
+                                                    onclick="event.stopPropagation(); loadPayrollArchive(${archiveIndex});">
+                                                <i class="fa-solid fa-eye"></i> View Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                // Add search functionality
+                const archiveSearch = document.getElementById('archiveSearch');
+                if (archiveSearch) {
+                    archiveSearch.addEventListener('input', (e) => {
+                        const searchTerm = e.target.value.toLowerCase();
+                        const items = document.querySelectorAll('.archive-item');
+                        items.forEach(item => {
+                            const text = item.textContent.toLowerCase();
+                            item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+                        });
+                    });
+                }
+
+                modal.showModal();
+            }
+
+            // Load payroll archive - loads a specific payroll into the current view
+            window.loadPayrollArchive = function(index) {
+                const computedPayrolls = getStore('computedPayrolls', []);
+                if (index < 0 || index >= computedPayrolls.length) {
+                    showNotification('Payroll record not found.', 'warning');
+                    return;
+                }
+
+                const payroll = computedPayrolls[index];
+                if (!payroll || !payroll.employees) {
+                    showNotification('Payroll data is incomplete.', 'warning');
+                    return;
+                }
+
+                // Update form fields
+                if (payroll.cutoffPeriod && document.getElementById('cutoffInput')) {
+                    document.getElementById('cutoffInput').value = payroll.cutoffPeriod;
+                }
+                if (payroll.department && document.getElementById('departmentFilter')) {
+                    document.getElementById('departmentFilter').value = payroll.department;
+                }
+                if (payroll.payrollType && document.getElementById('payrollType')) {
+                    document.getElementById('payrollType').value = payroll.payrollType;
+                }
+
+                // Load the payroll data into the table
+                updatePayrollTable(payroll.employees);
+                updateSummary(payroll.employees);
+                updateMetrics(payroll.employees);
+
+                // Close modal
+                const archivesModal = document.getElementById('archivesModal');
+                if (archivesModal) closeModalProperly(archivesModal);
+
+                showNotification(`Loaded payroll record: ${payroll.cutoffPeriod || 'Period not specified'}\n\n${payroll.employees.length} employees loaded.`, 'success');
+            };
+
+            // View Previous Payrolls button
+            const viewArchivesBtn = document.getElementById('viewArchivesBtn');
+            if (viewArchivesBtn) {
+                viewArchivesBtn.addEventListener('click', () => {
+                    showArchivesModal();
+                });
+            }
+
+            // Close archives modal buttons
+            const archivesModal = document.getElementById('archivesModal');
+            const closeArchivesBtn = document.getElementById('closeArchivesBtn');
+            const closeArchivesModal = document.getElementById('closeArchivesModal');
+            
+            if (closeArchivesBtn) {
+                closeArchivesBtn.addEventListener('click', () => closeModalProperly(archivesModal));
+            }
+            if (closeArchivesModal) {
+                closeArchivesModal.addEventListener('click', () => closeModalProperly(archivesModal));
+            }
+            if (archivesModal) {
+                archivesModal.addEventListener('click', (e) => {
+                    if (e.target === archivesModal) closeModalProperly(archivesModal);
+                });
+            }
+
+            // Make editPayroll function available globally
+            window.editPayroll = function(employeeId) {
+                showNotification(`Editing payroll for employee: ${employeeId}`, 'success');
+                // You can implement edit functionality here
+            };
+
+            // Load existing computed payroll on page load
+            const computedPayrolls = getStore('computedPayrolls', []);
+            if (computedPayrolls.length > 0) {
+                const latestPayroll = computedPayrolls[computedPayrolls.length - 1];
+                if (latestPayroll.employees && latestPayroll.employees.length > 0) {
+                    updatePayrollTable(latestPayroll.employees);
+                    updateSummary(latestPayroll.employees);
+                    updateMetrics(latestPayroll.employees);
+                }
+            }
+
+            // Make exportPayroll globally accessible
+            window.exportPayroll = exportPayroll;
+
+            // Initialize manual deductions on page load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    initializeManualDeductions();
+                    initializeBonusSheetModal();
+                    initializeTableTools();
+                });
+            } else {
+                initializeManualDeductions();
+                initializeBonusSheetModal();
+                initializeTableTools();
+            }
+        })();
+    </script>
+</body>
+</html>
+
+

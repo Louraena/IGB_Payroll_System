@@ -1,0 +1,457 @@
+EMPLOYEE FUNCTION PLACEMENT SUGGESTIONS FOR HR/ADMIN FILES
+============================================================
+
+This document suggests where each employee approval function should be placed
+in HR or Admin files, which section, and the reasoning behind each placement.
+
+================================================================================
+1. LEAVE REQUEST FUNCTIONS
+================================================================================
+
+EMPLOYEE FUNCTION: btnSubmitLeave (Submit Leave Request)
+EMPLOYEE FILE: employee_leave.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: "Leave Requests" Tab (tabLeave)                               │
+│ SPECIFIC AREA: Leave Requests Table (leaveTbody)                       │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Tab Panel: <div id="tabLeave" class="tab__panel is-active">         │
+│ - Table Body: <tbody id="leaveTbody">                                 │
+│ - Add action buttons: Approve, Reject, Return for Correction          │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. HR_leave.html already has dedicated tabs for Leave & Overtime      │
+│ 2. Existing structure shows request ID, employee, type, dates, status  │
+│ 3. Has filter system for department, status, date range                │
+│ 4. Modal structure already exists for viewing/approving requests       │
+│ 5. Matches the workflow: Employee submits → HR reviews in HR_leave    │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Add "Pending" filter badge count in dashboard (index.HR.html)        │
+│ - Connect employee submission to populate HR_leave.html table         │
+│ - Add notification when new leave request is submitted                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: btnSaveEdit (Edit Leave Request)
+EMPLOYEE FILE: employee_leave.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: Leave Request Detail Modal                                     │
+│ SPECIFIC AREA: Modal Action Buttons                                     │
+│                                                                         │
+│ Location Details:                                                      │
+│ - When HR views a leave request, add option to:                        │
+│   * "Return for Correction" button                                      │
+│   * This returns request to employee for editing                        │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Employee can only edit if request is returned by HR                 │
+│ 2. HR needs ability to return requests that need correction            │
+│ 3. Existing modal structure supports this workflow                      │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Add "Returned" status badge (already exists in filter dropdown)      │
+│ - Notification to employee when request is returned                    │
+│ - Status changes from "Pending" → "Returned" → "Pending" (resubmit)    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: btnConfirmCancel (Cancel Leave Request)
+EMPLOYEE FILE: employee_leave.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: Leave Request Detail Modal                                     │
+│ SPECIFIC AREA: Status Updates                                           │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Employee cancels request → Status should update in HR view           │
+│ - HR table should show "Cancelled" status or remove from pending       │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. HR needs visibility when employee cancels requests                  │
+│ 2. Should remove from "Pending" count in dashboard                     │
+│ 3. Maintains audit trail of cancelled requests                         │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Add "Cancelled" status filter option                                  │
+│ - Real-time update when employee cancels (or notification)            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+2. OVERTIME REQUEST FUNCTIONS
+================================================================================
+
+EMPLOYEE FUNCTION: submitOT (Submit Overtime Request)
+EMPLOYEE FILE: employee_overtime.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: "Overtime Requests" Tab (tabOT)                               │
+│ SPECIFIC AREA: Overtime Requests Table                                 │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Tab Panel: <div id="tabOT" class="tab__panel">                      │
+│ - Similar structure to Leave Requests tab                             │
+│ - Add columns: OT Date, Time Range, Total Hours, Reason, Status        │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. HR_leave.html already has tab structure for both Leave & OT         │
+│ 2. Dashboard (index.HR.html) shows "Overtime Requests" section         │
+│ 3. Keeps related requests (leave + OT) in one page for HR              │
+│ 4. Consistent approval workflow for both types                         │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Populate OT tab when employee submits overtime request               │
+│ - Add overtime-specific filters (time range, hours threshold)           │
+│ - Display in dashboard "Pending Requests" section                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: btnSaveEditOt (Edit Overtime Request)
+EMPLOYEE FILE: employee_overtime.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: Overtime Request Detail Modal                                │
+│ SPECIFIC AREA: Modal Action Buttons                                    │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Same workflow as Leave Requests                                      │
+│ - "Return for Correction" button for overtime requests                 │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Consistent with leave request editing workflow                      │
+│ 2. HR can return incomplete/incorrect OT requests                       │
+│ 3. Employee can only edit returned requests                           │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Unified "Return" action for both leave and OT                        │
+│ - Status tracking: Pending → Returned → Pending (after edit)          │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: btnConfirmCancelOt (Cancel Overtime Request)
+EMPLOYEE FILE: employee_overtime.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_leave.html                                                     │
+│ SECTION: Overtime Requests Tab                                          │
+│ SPECIFIC AREA: Status Updates                                           │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Same as leave cancellation                                            │
+│ - Status updates in OT requests table                                  │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Consistent handling with leave cancellations                         │
+│ 2. HR visibility into cancelled overtime requests                      │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Remove from pending count when cancelled                             │
+│ - Optional: Keep cancelled requests visible with filter                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+3. PROFILE UPDATE FUNCTIONS
+================================================================================
+
+EMPLOYEE FUNCTION: submitUpdate (Request Profile Update)
+EMPLOYEE FILE: employee_profile.html
+Categories: Personal Info, Government IDs, Bank Info
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_employees.html                                                 │
+│ SECTION: New Section - "Profile Update Requests"                        │
+│ SPECIFIC AREA: Add new tab or section in Employee Management           │
+│                                                                         │
+│ Location Details:                                                      │
+│ - Option 1: Add new tab alongside existing employee list              │
+│ - Option 2: Add section in sidebar: "Update Requests"                  │
+│ - Option 3: Add to existing employee detail modal/view                  │
+│                                                                         │
+│ Recommended Structure:                                                 │
+│ - Table showing: Employee, Update Category, Current Value,             │
+│   New Value, Request Date, Status, Action                               │
+│ - Filters: Category (Personal Info/IDs/Bank), Status, Date            │
+│ - Actions: Approve, Reject, Request More Info                          │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Profile updates are employee data changes → belongs in Employee     │
+│    Management                                                           │
+│ 2. HR needs to review changes before updating employee records         │
+│ 3. Government IDs and Bank Info are sensitive → HR oversight needed    │
+│ 4. Can verify changes against submitted documents                       │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Add notification badge on HR_employees.html nav item                │
+│ - Show pending count: "Employee Management (3 updates)"                │
+│ - Link from dashboard "Pending Requests" if added                       │
+│ - After approval, update employee record automatically                  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: updateIdBtn (Update Government IDs)
+EMPLOYEE FILE: employee_profile.html
+Specific: SSS, PhilHealth, Pag-IBIG, TIN
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_employees.html                                                 │
+│ SECTION: "Profile Update Requests" section (same as above)             │
+│ SPECIFIC AREA: Filter by Category = "Government IDs"                    │
+│                                                                         │
+│ Location Details:                                                       │
+│ - Sub-category filter: Personal Info | Government IDs | Bank Info     │
+│ - When viewing ID updates, show: ID Type, Current Number,              │
+│   New Number, Proof Document                                            │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Government IDs require verification against documents                │
+│ 2. Sensitive information - HR needs to validate before updating         │
+│ 3. May need to update payroll/benefits systems                         │
+│ 4. Part of employee data management                                    │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Link to document verification section (see Document Upload)           │
+│ - Require proof document for ID changes                                 │
+│ - After approval, update in employee record and notify relevant         │
+│   departments (Payroll, Benefits)                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EMPLOYEE FUNCTION: reqBankUpdate (Request Bank Info Update)
+EMPLOYEE FILE: employee_profile.html
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_employees.html                                                 │
+│ SECTION: "Profile Update Requests" section                              │
+│ SPECIFIC AREA: Filter by Category = "Bank Info"                         │
+│                                                                         │
+│ Location Details:                                                       │
+│ - Show: Employee, Bank Name, Current Account, New Account,             │
+│   Request Date, Status                                                   │
+│ - Require proof document (bank statement/certificate)                   │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Bank info critical for payroll - must be accurate                   │
+│ 2. HR needs to verify before updating payroll system                   │
+│ 3. Security-sensitive information                                       │
+│ 4. Part of employee data management                                    │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Link to HR_payroll.html for verification                             │
+│ - After approval, update payroll bank account details                   │
+│ - Send confirmation to employee and payroll team                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+4. DOCUMENT UPLOAD FUNCTION
+================================================================================
+
+EMPLOYEE FUNCTION: submitUpload (Upload Document)
+EMPLOYEE FILE: employee_profile.html
+Document Types: Contract, ID, Form, Certificate, Other
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_employees.html                                                 │
+│ SECTION: New Section - "Document Verification" or add to employee      │
+│          detail view                                                    │
+│ SPECIFIC AREA: Employee Detail Modal/View → Documents Tab               │
+│                                                                         │
+│ Location Details:                                                       │
+│ - When viewing employee details, add "Documents" tab                   │
+│ - Show all uploaded documents with status: Pending/Verified/Rejected │
+│ - Table: Document Name, Type, Upload Date, Status, Actions             │
+│ - Actions: View Document, Verify, Reject, Request Replacement        │
+│                                                                         │
+│ Alternative Placement:                                                 │
+│ - Dedicated "Document Verification" page/section                       │
+│ - Filterable by: Employee, Document Type, Status, Date                 │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Documents are part of employee records                              │
+│ 2. HR needs to verify authenticity and completeness                     │
+│ 3. Documents often relate to profile updates (proof for changes)        │
+│ 4. Central location for all employee document management                │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Link from Profile Update Requests (to view proof documents)           │
+│ - Badge count: "Document Verification (5 pending)"                      │
+│ - After verification, can approve related profile updates               │
+│ - Rejected documents should notify employee with reason                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+5. ATTENDANCE TIME ADJUSTMENT REQUESTS
+================================================================================
+
+EMPLOYEE FUNCTION: (Time Adjustment Requests - referenced but not detailed)
+EMPLOYEE FILE: employee_attendance.html (implied)
+
+RECOMMENDED PLACEMENT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: HR_attendance.html                                                │
+│ SECTION: New Section - "Time Adjustment Requests"                      │
+│ SPECIFIC AREA: Add tab or section for pending adjustments              │
+│                                                                         │
+│ Location Details:                                                       │
+│ - Tab: "DTR Summary" | "Time Adjustments" | "Reports"                  │
+│ - Table showing: Employee, Date, Original Time, Requested Time,       │
+│   Reason, Request Date, Status, Action                                  │
+│ - Actions: Approve, Reject, Request More Info                           │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Dashboard (index.HR.html) mentions "Time Adjustments awaiting       │
+│    HR validation"                                                       │
+│ 2. Time adjustments affect attendance records and payroll               │
+│ 3. HR_attendance.html is the logical place for attendance corrections  │
+│ 4. Related to DTR (Daily Time Record) management                        │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Link from dashboard pending requests section                          │
+│ - After approval, update attendance records                             │
+│ - May affect payroll if time affects hours worked                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+6. DASHBOARD INTEGRATION (index.HR.html)
+================================================================================
+
+RECOMMENDED PLACEMENT FOR ALL PENDING REQUESTS:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FILE: index.HR.html                                                     │
+│ SECTION: "Pending Requests" section (already exists)                    │
+│ SPECIFIC AREA: Expand current section                                   │
+│                                                                         │
+│ Current Structure (Lines 135-161):                                     │
+│ - Leave Requests (4 pending) → HR_leave.html                           │
+│ - Overtime Requests (3 pending) → HR_leave.html                        │
+│ - Time Adjustments (2 waiting) → HR_attendance.html                   │
+│                                                                         │
+│ SUGGESTED ADDITIONS:                                                    │
+│ - Profile Update Requests (X pending) → HR_employees.html              │
+│ - Document Verification (X pending) → HR_employees.html                │
+│                                                                         │
+│ REASONING:                                                              │
+│ 1. Central dashboard for all pending items                              │
+│ 2. HR can see all work at a glance                                     │
+│ 3. Quick access to each approval section                                │
+│ 4. Badge counts show workload                                           │
+│                                                                         │
+│ INTEGRATION SUGGESTIONS:                                               │
+│ - Real-time or periodic updates of pending counts                      │
+│ - Clicking card takes HR directly to filtered pending items            │
+│ - Priority highlighting for urgent requests                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+7. ADMIN FILE CONSIDERATIONS
+================================================================================
+
+AVAILABLE ADMIN FILE: admin.profile.html
+
+RECOMMENDED PLACEMENT FOR ADMIN-ONLY FUNCTIONS:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Currently, most approvals are in HR files. Admin may need:              │
+│                                                                         │
+│ 1. Final Approval Authority:                                            │
+│    - High-value requests (extended leaves, large OT amounts)           │
+│    - Override HR decisions if needed                                   │
+│    - System-level approvals                                             │
+│                                                                         │
+│ 2. HR Coordination Functions:                                          │
+│    - HR_coordination.html has "Send to Administrator" button           │
+│    - Admin can view escalated issues from HR                            │
+│                                                                         │
+│ RECOMMENDATION:                                                         │
+│ - Keep primary approvals in HR files                                    │
+│ - Admin profile can have "Review HR Decisions" section if needed        │
+│ - Admin handles system-level and policy exceptions                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+8. SUMMARY TABLE: FUNCTION → HR FILE PLACEMENT
+================================================================================
+
+Employee Function          | HR File              | Section                    | Reason
+-------------------------- | -------------------- | -------------------------- | ----------------------------------------
+btnSubmitLeave             | HR_leave.html        | Leave Requests Tab         | Dedicated leave approval page
+btnSaveEdit (Leave)        | HR_leave.html        | Leave Detail Modal         | Return for correction workflow
+btnConfirmCancel (Leave)  | HR_leave.html        | Leave Requests Table       | Status update visibility
+submitOT                   | HR_leave.html        | Overtime Requests Tab      | Same page as leave (related requests)
+btnSaveEditOt              | HR_leave.html        | OT Detail Modal            | Consistent with leave workflow
+btnConfirmCancelOt         | HR_leave.html        | OT Requests Table          | Status update visibility
+submitUpdate               | HR_employees.html    | Profile Update Requests    | Employee data management
+updateIdBtn                | HR_employees.html    | Profile Updates (ID filter)| Sensitive employee data
+reqBankUpdate              | HR_employees.html    | Profile Updates (Bank)     | Payroll-critical information
+submitUpload               | HR_employees.html    | Document Verification      | Employee record verification
+Time Adjustments           | HR_attendance.html   | Time Adjustment Requests   | Attendance record corrections
+All Pending Counts         | index.HR.html        | Pending Requests Section   | Dashboard overview
+
+
+================================================================================
+9. IMPLEMENTATION PRIORITY
+================================================================================
+
+HIGH PRIORITY (Core Approval Functions):
+1. HR_leave.html - Leave & Overtime approval (already partially structured)
+2. index.HR.html - Dashboard pending counts (already exists, needs expansion)
+
+MEDIUM PRIORITY (Employee Data Management):
+3. HR_employees.html - Profile Update Requests section (NEW - needs creation)
+4. HR_employees.html - Document Verification section (NEW - needs creation)
+
+LOW PRIORITY (Enhancements):
+5. HR_attendance.html - Time Adjustment Requests (NEW - needs creation)
+6. Admin override capabilities (if needed)
+
+
+================================================================================
+10. KEY INTEGRATION POINTS
+================================================================================
+
+1. NOTIFICATION SYSTEM:
+   - Employee submits → HR receives notification
+   - HR approves/rejects → Employee receives notification
+   - Status changes update in real-time or via refresh
+
+2. STATUS WORKFLOW:
+   Employee Side          HR Side               Result
+   ------------          -------               ------
+   Submit                → Pending              Appears in HR table
+   Edit (if returned)     → Returned             HR can return for correction
+   Cancel                 → Cancelled            Removed from pending
+   (HR Action)            Approve/Reject         Status updates on both sides
+
+3. DATA FLOW:
+   - Employee form submission → Database → HR view
+   - HR approval action → Database → Employee status update
+   - Document upload → Storage → HR verification queue
+
+4. FILTERING & SEARCH:
+   - All HR approval sections should have:
+     * Status filter (Pending/Approved/Rejected/Returned)
+     * Employee search
+     * Date range filter
+     * Department filter (if applicable)
+
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+

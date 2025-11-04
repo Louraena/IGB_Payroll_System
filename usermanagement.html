@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="usermanagement.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employees</span>
+                </a>
+                <a class="nav__item" href="departments.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+                    <span class="nav__label">Departments</span>
+                </a>
+                <a class="nav__item" href="attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance</span>
+                </a>
+                <a class="nav__item" href="payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll</span>
+                </a>
+                <a class="nav__item" href="payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips</span>
+                </a>
+                <a class="nav__item" href="reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item is-active" href="usermanagement.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                    <span class="nav__label">User Management</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">User Management</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">A</div>
+                    <span class="username">Admin</span>
+                </a>
+            </header>
+
+            <main class="content" id="content" aria-live="polite" aria-busy="false">
+                <section class="page users-page">
+        <div class="page__header">
+            <h2 class="page__title"><i class="fa-solid fa-users"></i> User Management</h2>
+            <div class="page__actions">
+                <button class="btn btn-primary" data-action="addUser"><i class="fa-solid fa-user-plus"></i> Add User</button>
+                <select class="input" data-filter="role">
+                    <option value="">All roles</option>
+                    <option>Admin</option>
+                    <option>HR</option>
+                    <option>Employee</option>
+                </select>
+                <select class="input" data-filter="status">
+                    <option value="">All status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+        <div class="card">
+            <table class="table" id="usersTable" aria-describedby="usersHelp">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th style="width:220px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="usersHelp" class="muted">Add, edit, deactivate/reactivate users; assign roles; reset passwords.</div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+            <h3 class="card__title"><i class="fa-regular fa-clipboard"></i> Activity Log</h3>
+            <ul id="activityLog" class="log"></ul>
+        </div>
+                </section>
+                <dialog id="userModal" class="modal">
+        <form method="dialog" class="modal__body" id="userForm">
+            <h3 class="modal__title"><span data-modal-title>Add User</span></h3>
+            <div class="grid">
+                <label class="field">
+                    <span>Name</span>
+                    <input class="input" name="name" required>
+                </label>
+                <label class="field">
+                    <span>Email</span>
+                    <input class="input" name="email" type="email" required>
+                </label>
+                <label class="field">
+                    <span>Role</span>
+                    <select class="input" name="role" required>
+                        <option>Admin</option>
+                        <option>HR</option>
+                        <option>Employee</option>
+                    </select>
+                </label>
+            </div>
+            <div class="modal__footer">
+                <button class="btn" value="cancel">Cancel</button>
+                <button class="btn btn-primary" value="default" data-submit>Save</button>
+            </div>
+            <input type="hidden" name="id">
+        </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="shell.js"></script>
+    <script src="usermanagement.js"></script>
+</body>
+</html>

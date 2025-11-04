@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee • Overtime Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        :root{
+            --gold:#D4AF37;
+            --gold-strong:#b99116;
+            --gold-soft:#e7c96f;
+            --silver:#C0C0C0;
+            --silver-soft:#e6e6e6;
+            --charcoal:#1E1E1E;
+            --ink-soft:#4a4a4a;
+        }
+        body{ background: linear-gradient(180deg,#f7f7f7 0%, #ffffff 100%); }
+        .sidebar__nav .nav__item.is-active{ box-shadow: inset 0 -2px 0 var(--gold); }
+
+        /* Header embellishment */
+        .topbar { background: linear-gradient(180deg, #f2f2f2, #fafafa); box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .topbar__title { color: var(--gold); font-weight: 800; }
+
+        /* Buttons */
+        .btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid transparent; background:#fff; cursor:pointer; font-weight:700; color:var(--charcoal); }
+        .btn--gold{ background: linear-gradient(180deg,#e2be52,var(--gold)); color:#fff; box-shadow:0 2px 8px rgba(212,175,55,0.35); }
+        .btn--gold:hover{ background: linear-gradient(180deg,#d3a82c,var(--gold-strong)); }
+        .btn--silver{ background:#fff; border:1px solid var(--silver); }
+        .btn--outline-gold{ background:transparent; border:1px solid var(--gold); color:var(--gold-strong); }
+
+        /* Top quick actions bar */
+        .quickbar{ margin-top:8px; background: linear-gradient(180deg,#f2f2f2,#fafafa); border:1px solid var(--silver-soft); border-top:3px solid var(--gold); border-radius:10px; padding:10px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .quickbar .search{ flex:1 1 300px; }
+        .quickbar input{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .dropdown{ position:relative; }
+        .dropdown-menu{ position:absolute; right:0; top:100%; background:#fff; border:1px solid var(--silver-soft); border-radius:10px; box-shadow:0 8px 18px rgba(0,0,0,0.08); padding:6px; display:none; min-width:220px; z-index:10; }
+        .dropdown-menu button{ width:100%; justify-content:flex-start; }
+
+        /* Cards & layout */
+        .card{ border:1px solid var(--silver-soft); border-radius:10px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+        .card__title{ background: linear-gradient(90deg,#f1f1f1,#ffffff); border-top:3px solid var(--gold); padding:10px 12px; font-weight:800; color:var(--charcoal); }
+        .card__body{ padding:12px; }
+        .grid{ display:grid; gap:12px; }
+        .overview{ display:grid; grid-template-columns: repeat(4,1fr); gap:12px; }
+        @media(max-width:1100px){ .overview{ grid-template-columns: 1fr 1fr; } }
+        @media(max-width:640px){ .overview{ grid-template-columns: 1fr; } }
+        .metric{ border:1px solid var(--gold-soft); border-left:4px solid var(--gold); border-radius:10px; background: linear-gradient(180deg,#fcfcfc,#f5f5f5); padding:12px; display:flex; gap:10px; align-items:center; transition: box-shadow .15s ease; }
+        .metric:hover{ box-shadow:0 6px 16px rgba(212,175,55,0.12); }
+        .metric i{ color:var(--gold-strong); font-size:18px; }
+        .metric .label{ color:var(--ink-soft); font-weight:700; font-size:12px; }
+        .metric .value{ font-weight:900; color:var(--charcoal); font-size:18px; }
+
+        /* Two column main */
+        .main-grid{ display:grid; grid-template-columns: 1fr; gap:12px; }
+        .split{ display:grid; grid-template-columns: 1.2fr 1fr; gap:12px; }
+        @media(max-width:1100px){ .split{ grid-template-columns:1fr; } }
+
+        /* Form */
+        .field{ margin-bottom:10px; }
+        .field label{ display:block; font-size:12px; font-weight:800; color:var(--charcoal); margin-bottom:6px; }
+        .field input, .field select, .field textarea{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .row{ display:flex; gap:10px; }
+        .row > *{ flex:1; }
+
+        /* Table */
+        .tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+        .tools .search{ flex:1 1 240px; }
+        .tools input, .tools select{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .table{ width:100%; border-collapse:collapse; }
+        .table thead th{ background:var(--gold); color:#fff; text-align:left; padding:10px; }
+        .table tbody td{ padding:10px; border-bottom:1px solid var(--silver-soft); }
+        .table tbody tr:nth-child(even){ background:#fbfbfb; }
+        .table tbody tr:hover{ box-shadow: inset 0 -2px 0 var(--gold); }
+        .badge{ padding:4px 8px; border-radius:999px; font-weight:800; font-size:12px; }
+        .badge--approved{ border:1px solid var(--gold); color:#0f7a2e; background:#f3fff6; }
+        .badge--pending{ background:#fff7d6; color:#9a7b00; }
+        .badge--rejected{ border:1px solid #d14; color:#d14; background:#fff4f6; }
+
+        /* Summary chart */
+        .chart{ height:220px; background: linear-gradient(180deg,#ffffff,#fafafa); border:2px solid var(--gold-soft); border-radius:10px; padding:12px; position:relative; overflow:hidden; }
+        .chart::before{ content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--gold-soft), var(--gold), var(--gold-strong)); }
+        .chart__container{ height:100%; display:flex; flex-direction:column; }
+        .chart__header{ margin-bottom:12px; }
+        .chart__title{ font-size:14px; font-weight:800; color:var(--charcoal); margin:0 0 8px 0; }
+        .chart__legend{ display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--ink-soft); }
+        .legend-item{ display:flex; align-items:center; gap:4px; }
+        .legend-color{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+        .chart__bars{ flex:1; display:flex; gap:20px; align-items:flex-end; padding:0 20px 20px 0; position:relative; }
+        .chart__bar-group{ flex:1; display:flex; flex-direction:column; gap:8px; align-items:center; }
+        .chart__label{ font-size:11px; font-weight:700; color:var(--ink-soft); text-align:center; }
+        .chart__bars-container{ width:60px; display:flex; align-items:flex-end; height:120px; position:relative; }
+        .chart__bar-stack{ width:100%; height:100%; display:flex; flex-direction:column-reverse; gap:1px; }
+        .chart__bar{ position:relative; transition:all 0.3s ease; cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; min-height:15px; border-radius:2px 2px 0 0; }
+        .chart__bar--approved{ background:linear-gradient(180deg, var(--gold), var(--gold-strong)); border:1px solid var(--gold-strong); box-shadow:0 2px 4px rgba(212,175,55,0.3); }
+        .chart__bar--rejected{ background:linear-gradient(180deg, #e74c3c, #c0392b); border:1px solid #c0392b; box-shadow:0 2px 4px rgba(231,76,60,0.3); }
+        .chart__bar--pending{ background:linear-gradient(180deg, #ffd700, #ffb700); border:1px solid #ffb700; box-shadow:0 2px 4px rgba(255,215,0,0.3); }
+        .chart__bar:hover{ transform:translateY(-2px); box-shadow:0 4px 8px rgba(0,0,0,0.2); z-index:1; }
+        .chart__bar-value{ font-size:10px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.3); }
+        .chart__y-axis{ position:absolute; left:0; bottom:20px; display:flex; flex-direction:column-reverse; justify-content:space-between; height:120px; font-size:9px; color:var(--ink-soft); width:15px; }
+        .chart__y-axis span{ line-height:0; }
+        .summary-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+        @media(max-width:900px){ .summary-grid{ grid-template-columns:1fr; } }
+
+        /* Modal */
+        .modal { position:fixed; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+        .modal[hidden] { display:none; }
+        .modal__overlay { position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.35); }
+        .modal__card { position:relative; width:100%; max-width:760px; margin:auto; background:#fff; border:1px solid var(--gold); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column; }
+        .modal__header { background:linear-gradient(180deg, var(--gold), var(--gold-strong)); color:#fff; padding:12px 16px; display:flex; align-items:center; flex-shrink:0; }
+        .modal__title { font-weight:800; font-size:clamp(16px, 2vw, 18px); }
+        .modal__close { margin-left:auto; background:transparent; border:none; color:#fff; font-size:20px; cursor:pointer; padding:4px 8px; line-height:1; }
+        .modal__body { padding:16px; overflow-y:auto; flex:1; }
+        .modal__footer { padding:12px 16px; display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--silver-soft); flex-shrink:0; }
+
+        /* Responsive Modal */
+        @media (max-width: 768px){
+            .modal { padding:12px; }
+            .modal__card { max-width:100%; max-height:95vh; border-radius:12px; }
+            .modal__header { padding:10px 12px; }
+            .modal__body { padding:12px; }
+            .modal__footer { padding:10px 12px; flex-direction:column; }
+            .modal__footer .btn { width:100%; }
+            .field label { font-size:12px; }
+            .field input, .field select, .field textarea { padding:8px 10px; font-size:14px; }
+        }
+
+        @media (max-width: 480px){
+            .modal { padding:8px; }
+            .modal__card { max-height:98vh; border-radius:10px; }
+            .modal__header { padding:8px 10px; }
+            .modal__title { font-size:16px; }
+            .modal__body { padding:10px; }
+            .modal__footer { padding:8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item is-active" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee • Overtime Management</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <div class="quickbar" style="margin-bottom: 12px;">
+                    <button class="btn btn--gold" id="newOtBtn">➕ File New Overtime Request</button>
+                    <div class="search"><input type="text" id="otSearch" placeholder="Search by date or status…" aria-label="Search overtime"></div>
+                </div>
+
+                <!-- 1. Overview cards -->
+                <section class="grid" aria-label="Overtime Overview">
+                    <div class="overview">
+                        <div class="metric"><i class="fa-regular fa-clock"></i><div><div class="label">Total Overtime Filed</div><div class="value">18 hrs</div></div></div>
+                        <div class="metric"><i class="fa-solid fa-circle-check"></i><div><div class="label">Approved Hours</div><div class="value">12 hrs</div></div></div>
+                        <div class="metric"><i class="fa-solid fa-hourglass-half"></i><div><div class="label">Pending Requests</div><div class="value">3 requests</div></div></div>
+                        <div class="metric"><i class="fa-solid fa-circle-xmark"></i><div><div class="label">Rejected Hours</div><div class="value">6 hrs</div></div></div>
+                    </div>
+                </section>
+
+                <!-- Left: Logs table -->
+                <section class="card" aria-label="Overtime Logs">
+                        <div class="card__title">📋 Overtime Logs</div>
+                        <div class="card__body">
+                            <div class="tools">
+                                <div class="row" style="flex: 1 1 420px;">
+                                    <div><input type="date" id="fromDate" aria-label="From date"></div>
+                                    <div><input type="date" id="toDate" aria-label="To date"></div>
+                                </div>
+                                <div style="width:160px;"><select id="statusFilter" aria-label="Status">
+                                    <option value="all">All Status</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="rejected">Rejected</option>
+                                </select></div>
+                                <div class="search"><input type="text" id="reasonSearch" placeholder="Search by Reason or Date"></div>
+                                <button class="btn btn--silver" id="applyFilters">Apply</button>
+                            </div>
+                            <table class="table" aria-describedby="otTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date Filed</th>
+                                        <th>OT Date</th>
+                                        <th>Time Range</th>
+                                        <th>Total Hours</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="otTbody">
+                                    <tr data-id="1" data-status="approved" data-filed="Oct 25, 2025" data-otdate="Oct 26, 2025" data-timerange="6:00 PM–9:00 PM" data-hours="3" data-reason="System Backup">
+                                        <td>Oct 25, 2025</td>
+                                        <td>Oct 26, 2025</td>
+                                        <td>6:00 PM–9:00 PM</td>
+                                        <td>3</td>
+                                        <td>System Backup</td>
+                                        <td><span class="badge badge--approved">🟢 Approved</span></td>
+                                        <td><button class="btn btn--silver btn-view-ot" data-id="1">View</button></td>
+                                    </tr>
+                                    <tr data-id="2" data-status="pending" data-filed="Oct 20, 2025" data-otdate="Oct 21, 2025" data-timerange="5:00 PM–8:30 PM" data-hours="3.5" data-reason="Report Generation">
+                                        <td>Oct 20, 2025</td>
+                                        <td>Oct 21, 2025</td>
+                                        <td>5:00 PM–8:30 PM</td>
+                                        <td>3.5</td>
+                                        <td>Report Generation</td>
+                                        <td><span class="badge badge--pending">🟡 Pending</span></td>
+                                        <td><button class="btn btn--silver btn-edit-ot" data-id="2">Edit</button> <button class="btn btn--outline-gold btn-cancel-ot" data-id="2">Cancel</button></td>
+                                    </tr>
+                                    <tr data-id="3" data-status="rejected" data-filed="Oct 12, 2025" data-otdate="Oct 13, 2025" data-timerange="6:00 PM–9:00 PM" data-hours="3" data-reason="Data Audit">
+                                        <td>Oct 12, 2025</td>
+                                        <td>Oct 13, 2025</td>
+                                        <td>6:00 PM–9:00 PM</td>
+                                        <td>3</td>
+                                        <td>Data Audit</td>
+                                        <td><span class="badge badge--rejected">🔴 Rejected</span></td>
+                                        <td><button class="btn btn--silver btn-view-ot" data-id="3">View</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                <!-- 4. Overtime Summary -->
+                <section class="card" aria-label="Overtime Summary" style="margin-top:12px;">
+                    <div class="card__title">📊 Overtime Summary (Cutoff-Based)</div>
+                    <div class="card__body">
+                        <div class="summary-grid">
+                            <div class="chart">
+                                <div class="chart__container">
+                                    <div class="chart__header">
+                                        <h3 class="chart__title">Overtime Hours by Status</h3>
+                                        <div class="chart__legend">
+                                            <span class="legend-item"><span class="legend-color" style="background: var(--gold);"></span> Approved</span>
+                                            <span class="legend-item"><span class="legend-color" style="background: #d14;"></span> Rejected</span>
+                                            <span class="legend-item"><span class="legend-color" style="background: #ffd700;"></span> Pending</span>
+                                        </div>
+                                    </div>
+                                    <div class="chart__bars">
+                                        <div class="chart__bar-group">
+                                            <div class="chart__label">Oct 1–15</div>
+                                            <div class="chart__bars-container">
+                                                <div class="chart__bar-stack">
+                                                    <div class="chart__bar chart__bar--approved" style="flex: 16;" title="16 hrs Approved">
+                                                        <span class="chart__bar-value">16</span>
+                                                    </div>
+                                                    <div class="chart__bar chart__bar--pending" style="flex: 2;" title="2 hrs Pending">
+                                                        <span class="chart__bar-value">2</span>
+                                                    </div>
+                                                    <div class="chart__bar chart__bar--rejected" style="flex: 2;" title="2 hrs Rejected">
+                                                        <span class="chart__bar-value">2</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="chart__bar-group">
+                                            <div class="chart__label">Oct 16–31</div>
+                                            <div class="chart__bars-container">
+                                                <div class="chart__bar-stack">
+                                                    <div class="chart__bar chart__bar--approved" style="flex: 12;" title="12 hrs Approved">
+                                                        <span class="chart__bar-value">12</span>
+                                                    </div>
+                                                    <div class="chart__bar chart__bar--rejected" style="flex: 6;" title="6 hrs Rejected">
+                                                        <span class="chart__bar-value">6</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="chart__y-axis">
+                                        <span>0</span>
+                                        <span>5</span>
+                                        <span>10</span>
+                                        <span>15</span>
+                                        <span>20</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <table class="table">
+                                    <thead><tr><th>Cutoff Period</th><th>Total Filed</th><th>Approved</th><th>Rejected</th><th>Pending</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Oct 1–15, 2025</td><td>20 hrs</td><td>16 hrs</td><td>2 hrs</td><td>2 hrs</td></tr>
+                                        <tr><td>Oct 16–31, 2025</td><td>18 hrs</td><td>12 hrs</td><td>6 hrs</td><td>0 hrs</td></tr>
+                                    </tbody>
+                                    <tfoot><tr><td colspan="5" style="text-align:right; font-weight:800;">Total Approved Overtime: 28 hrs</td></tr></tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- View Overtime Details Modal -->
+    <div class="modal" id="viewOtModal" role="dialog" aria-modal="true" aria-labelledby="viewOtModalTitle" hidden>
+        <div class="modal__overlay" data-close-view-ot></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="viewOtModalTitle">👁️ View Overtime Details</div>
+                <button class="modal__close" data-close-view-ot>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="field">
+                    <label>Date Filed</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtFiled">-</div>
+                </div>
+                <div class="field">
+                    <label>Overtime Date</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtDate">-</div>
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label>Time Start</label>
+                        <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtStart">-</div>
+                    </div>
+                    <div class="field">
+                        <label>Time End</label>
+                        <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtEnd">-</div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Total Hours</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtHours">-</div>
+                </div>
+                <div class="field">
+                    <label>Status</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default;" id="viewOtStatus">-</div>
+                </div>
+                <div class="field">
+                    <label>Reason / Work Description</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default; min-height:80px;" id="viewOtReason">-</div>
+                </div>
+                <div class="field" id="viewOtNotesSection" style="display:none;">
+                    <label>Supervisor Notes</label>
+                    <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:10px; padding:10px 12px; cursor:default; min-height:80px;" id="viewOtNotes">-</div>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-view-ot>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Overtime Modal -->
+    <div class="modal" id="editOtModal" role="dialog" aria-modal="true" aria-labelledby="editOtModalTitle" hidden>
+        <div class="modal__overlay" data-close-edit-ot></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="editOtModalTitle">✏️ Edit Overtime Request</div>
+                <button class="modal__close" data-close-edit-ot>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="field"><label>Date of Overtime</label><input type="date" id="editOtDate"></div>
+                <div class="row">
+                    <div class="field"><label>Time Start</label><input type="time" id="editTimeStart"></div>
+                    <div class="field"><label>Time End</label><input type="time" id="editTimeEnd"></div>
+                </div>
+                <div class="field"><label>Total Hours</label><input type="number" id="editTotalHours" step="0.1" min="0" placeholder="Auto-calculated" readonly></div>
+                <div class="field"><label>Reason / Work Description</label><textarea id="editOtReason" rows="3" placeholder="Describe the work done..."></textarea></div>
+                <div class="field"><label>Attachment (optional)</label><input type="file" id="editOtFile"></div>
+                <input type="hidden" id="editOtId">
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-edit-ot>Cancel</button>
+                <button class="btn btn--gold" id="btnSaveEditOt">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel/Delete Overtime Confirmation Modal -->
+    <div class="modal" id="cancelOtModal" role="dialog" aria-modal="true" aria-labelledby="cancelOtModalTitle" hidden>
+        <div class="modal__overlay" data-close-cancel-ot></div>
+        <div class="modal__card" style="max-width:500px;">
+            <div class="modal__header">
+                <div class="modal__title" id="cancelOtModalTitle">❌ Cancel Overtime Request</div>
+                <button class="modal__close" data-close-cancel-ot>✕</button>
+            </div>
+            <div class="modal__body">
+                <p style="margin-bottom:12px;">Are you sure you want to cancel this overtime request?</p>
+                <div style="background:#f7f7f7; border:1px solid var(--silver); border-radius:8px; padding:12px; margin-bottom:12px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px;">
+                        <div><strong>OT Date:</strong></div>
+                        <div id="cancelOtDate">-</div>
+                        <div><strong>Time Range:</strong></div>
+                        <div id="cancelTimeRange">-</div>
+                        <div><strong>Total Hours:</strong></div>
+                        <div id="cancelTotalHours">-</div>
+                        <div><strong>Reason:</strong></div>
+                        <div id="cancelOtReason">-</div>
+                    </div>
+                </div>
+                <p style="color:var(--ink-soft); font-size:13px;">This action cannot be undone. The overtime request will be permanently cancelled and removed from your records.</p>
+                <input type="hidden" id="cancelOtId">
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-cancel-ot>No, Keep It</button>
+                <button class="btn btn--gold" id="btnConfirmCancelOt" style="background:linear-gradient(180deg, #d14, #b23b3b);">Yes, Cancel Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Overtime Request Modal -->
+    <div class="modal" id="otModal" role="dialog" aria-modal="true" aria-labelledby="otModalTitle" hidden>
+        <div class="modal__overlay" data-close></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="otModalTitle">📝 File an Overtime Request</div>
+                <button class="modal__close" data-close>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="field"><label>Date of Overtime</label><input type="date" id="otDate"></div>
+                <div class="row">
+                    <div class="field"><label>Time Start</label><input type="time" id="timeStart" value="18:00"></div>
+                    <div class="field"><label>Time End</label><input type="time" id="timeEnd" value="21:00"></div>
+                </div>
+                <div class="field"><label>Total Hours</label><input type="number" id="totalHours" step="0.1" min="0" placeholder="Auto-calculated" readonly></div>
+                <div class="field"><label>Reason / Work Description</label><textarea id="otReason" rows="3" placeholder="Describe the work done..."></textarea></div>
+                <div class="field"><label>Attachment (optional)</label><input type="file" id="otFile"></div>
+                <div class="muted" style="margin-top:8px; color:var(--ink-soft); font-size:12px;">Validation: Within daily/hourly limits, before cutoff, requires supervisor approval.</div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--gold" id="submitOT">Submit Request</button>
+                <button class="btn btn--silver" id="resetOT">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // Open/close modal
+            const otModal = document.getElementById('otModal');
+            const newOtBtn = document.getElementById('newOtBtn');
+            if (newOtBtn && otModal) {
+                newOtBtn.addEventListener('click', () => otModal.removeAttribute('hidden'));
+            }
+            if (otModal) {
+                otModal.querySelectorAll('[data-close]').forEach(el => 
+                    el.addEventListener('click', () => otModal.setAttribute('hidden', ''))
+                );
+                otModal.addEventListener('click', (e) => {
+                    if (e.target.matches('.modal__overlay')) otModal.setAttribute('hidden', '');
+                });
+            }
+
+            // Auto-calc total hours
+            const timeStart = document.getElementById('timeStart');
+            const timeEnd = document.getElementById('timeEnd');
+            const totalHours = document.getElementById('totalHours');
+            function calcHours(){
+                if (!timeStart || !timeEnd || !totalHours) return;
+                const [sh, sm] = timeStart.value.split(':').map(Number);
+                const [eh, em] = timeEnd.value.split(':').map(Number);
+                if (isFinite(sh)&&isFinite(sm)&&isFinite(eh)&&isFinite(em)){
+                    let start = sh*60+sm, end = eh*60+em;
+                    if (end < start) end += 24*60; // cross midnight
+                    const diff = Math.max(0, end-start) / 60;
+                    totalHours.value = (Math.round(diff*10)/10).toFixed(1);
+                }
+            }
+            if (timeStart) timeStart.addEventListener('input', calcHours);
+            if (timeEnd) timeEnd.addEventListener('input', calcHours);
+            calcHours();
+
+            // Submit/Reset
+            const submitOT = document.getElementById('submitOT');
+            if (submitOT) submitOT.addEventListener('click', ()=> {
+                alert('Overtime request submitted for approval.');
+                if (otModal) otModal.setAttribute('hidden', '');
+            });
+            const resetOT = document.getElementById('resetOT');
+            if (resetOT) resetOT.addEventListener('click', ()=>{
+                ['otDate','timeStart','timeEnd','totalHours','otReason','otFile'].forEach(id=>{ 
+                    const el=document.getElementById(id); 
+                    if(!el)return; 
+                    if(el.type==='file'){ el.value=''; } 
+                    else if(el.type==='time'){ el.value=''; } 
+                    else if(el.readOnly){ el.value=''; } 
+                    else { el.value=''; } 
+                });
+            });
+
+            // Filters
+            const applyFilters = document.getElementById('applyFilters');
+            if (applyFilters) applyFilters.addEventListener('click', ()=> alert('Filters applied.'));
+
+            // Toast notification function
+            function notify(msg){
+                const toast = document.createElement('div');
+                toast.style.cssText = 'position:fixed; right:16px; bottom:16px; background:linear-gradient(180deg, var(--gold), var(--gold-strong)); color:#fff; padding:10px 14px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); font-weight:700; z-index:100;';
+                toast.textContent = msg;
+                document.body.appendChild(toast);
+                setTimeout(()=>{ toast.remove(); }, 3000);
+            }
+
+            // View Overtime Modal
+            const viewOtModal = document.getElementById('viewOtModal');
+            function openViewOtModal(row){
+                const filed = row.getAttribute('data-filed');
+                const otDate = row.getAttribute('data-otdate');
+                const timeRange = row.getAttribute('data-timerange');
+                const hours = row.getAttribute('data-hours');
+                const reason = row.getAttribute('data-reason');
+                const status = row.getAttribute('data-status');
+                const statusBadge = row.cells[5].querySelector('.badge').textContent.trim();
+                
+                // Parse time range
+                const timeParts = timeRange.split('–');
+                const timeStart = timeParts[0].trim();
+                const timeEnd = timeParts.length > 1 ? timeParts[1].trim() : timeStart;
+                
+                document.getElementById('viewOtFiled').textContent = filed;
+                document.getElementById('viewOtDate').textContent = otDate;
+                document.getElementById('viewOtStart').textContent = timeStart;
+                document.getElementById('viewOtEnd').textContent = timeEnd;
+                document.getElementById('viewOtHours').textContent = hours + ' hour' + (hours === '1' ? '' : 's');
+                document.getElementById('viewOtStatus').innerHTML = statusBadge;
+                document.getElementById('viewOtReason').textContent = reason;
+                
+                // Show notes section for rejected/approved
+                const notesSection = document.getElementById('viewOtNotesSection');
+                if(status === 'rejected' || status === 'approved'){
+                    notesSection.style.display = 'block';
+                    document.getElementById('viewOtNotes').textContent = status === 'rejected' 
+                        ? 'Request was rejected. Please contact HR for more details.' 
+                        : 'Request approved by supervisor.';
+                } else {
+                    notesSection.style.display = 'none';
+                }
+                
+                viewOtModal.removeAttribute('hidden');
+            }
+            viewOtModal.querySelectorAll('[data-close-view-ot]').forEach(el=> el.addEventListener('click', ()=> viewOtModal.setAttribute('hidden','')));
+            viewOtModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) viewOtModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-view-ot').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openViewOtModal(row);
+                });
+            });
+
+            // Edit Overtime Modal
+            const editOtModal = document.getElementById('editOtModal');
+            function openEditOtModal(row){
+                const rowId = row.getAttribute('data-id');
+                const otDate = row.getAttribute('data-otdate');
+                const timeRange = row.getAttribute('data-timerange');
+                const hours = row.getAttribute('data-hours');
+                const reason = row.getAttribute('data-reason');
+                
+                document.getElementById('editOtId').value = rowId;
+                document.getElementById('editOtReason').value = reason;
+                
+                // Convert date format (Oct 26, 2025 -> 2025-10-26)
+                function convertToInputDate(dateStr){
+                    const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+                    const parts = dateStr.trim().split(' ');
+                    if(parts.length >= 3){
+                        const month = months[parts[0]] || '01';
+                        const day = parts[1].replace(',','').padStart(2,'0');
+                        const year = parts[2];
+                        return `${year}-${month}-${day}`;
+                    }
+                    return '';
+                }
+                
+                // Parse time range (6:00 PM -> 18:00)
+                function convertTo24Hour(timeStr){
+                    const parts = timeStr.trim().split(' ');
+                    if(parts.length === 2){
+                        const [h, m] = parts[0].split(':');
+                        let hour = parseInt(h);
+                        if(parts[1].toUpperCase() === 'PM' && hour !== 12) hour += 12;
+                        if(parts[1].toUpperCase() === 'AM' && hour === 12) hour = 0;
+                        return `${hour.toString().padStart(2,'0')}:${m}`;
+                    }
+                    return '';
+                }
+                
+                const timeParts = timeRange.split('–');
+                const timeStart = timeParts[0].trim();
+                const timeEnd = timeParts.length > 1 ? timeParts[1].trim() : timeStart;
+                
+                document.getElementById('editOtDate').value = convertToInputDate(otDate);
+                document.getElementById('editTimeStart').value = convertTo24Hour(timeStart);
+                document.getElementById('editTimeEnd').value = convertTo24Hour(timeEnd);
+                document.getElementById('editTotalHours').value = hours;
+                
+                editOtModal.removeAttribute('hidden');
+            }
+            editOtModal.querySelectorAll('[data-close-edit-ot]').forEach(el=> el.addEventListener('click', ()=> editOtModal.setAttribute('hidden','')));
+            editOtModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) editOtModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-edit-ot').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openEditOtModal(row);
+                });
+            });
+
+            // Auto-calc hours in edit modal
+            const editTimeStart = document.getElementById('editTimeStart');
+            const editTimeEnd = document.getElementById('editTimeEnd');
+            const editTotalHours = document.getElementById('editTotalHours');
+            function calcEditHours(){
+                if (!editTimeStart || !editTimeEnd || !editTotalHours) return;
+                const [sh, sm] = editTimeStart.value.split(':').map(Number);
+                const [eh, em] = editTimeEnd.value.split(':').map(Number);
+                if (isFinite(sh)&&isFinite(sm)&&isFinite(eh)&&isFinite(em)){
+                    let start = sh*60+sm, end = eh*60+em;
+                    if (end < start) end += 24*60;
+                    const diff = Math.max(0, end-start) / 60;
+                    editTotalHours.value = (Math.round(diff*10)/10).toFixed(1);
+                }
+            }
+            if (editTimeStart) editTimeStart.addEventListener('input', calcEditHours);
+            if (editTimeEnd) editTimeEnd.addEventListener('input', calcEditHours);
+            
+            // Save edited overtime
+            document.getElementById('btnSaveEditOt').addEventListener('click', ()=>{
+                const rowId = document.getElementById('editOtId').value;
+                const otDate = document.getElementById('editOtDate').valueAsDate;
+                const timeStart = document.getElementById('editTimeStart').value;
+                const timeEnd = document.getElementById('editTimeEnd').value;
+                const reason = document.getElementById('editOtReason').value.trim();
+                
+                if(!otDate || !timeStart || !timeEnd || !reason){
+                    notify('Please complete all required fields');
+                    return;
+                }
+                
+                // Update table row
+                const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                if(row){
+                    function formatDate(date){
+                        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                        return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+                    }
+                    
+                    function convertTo12Hour(timeStr){
+                        const [h, m] = timeStr.split(':');
+                        let hour = parseInt(h);
+                        const ampm = hour >= 12 ? 'PM' : 'AM';
+                        if(hour > 12) hour -= 12;
+                        if(hour === 0) hour = 12;
+                        return `${hour}:${m} ${ampm}`;
+                    }
+                    
+                    const dateStr = formatDate(otDate);
+                    const start12 = convertTo12Hour(timeStart);
+                    const end12 = convertTo12Hour(timeEnd);
+                    const timeRangeStr = `${start12}–${end12}`;
+                    const hours = document.getElementById('editTotalHours').value;
+                    
+                    row.setAttribute('data-otdate', dateStr);
+                    row.setAttribute('data-timerange', timeRangeStr);
+                    row.setAttribute('data-hours', hours);
+                    row.setAttribute('data-reason', reason);
+                    
+                    row.cells[1].textContent = dateStr;
+                    row.cells[2].textContent = timeRangeStr;
+                    row.cells[3].textContent = hours;
+                    row.cells[4].textContent = reason;
+                    
+                    notify('Overtime request updated successfully');
+                    editOtModal.setAttribute('hidden','');
+                }
+            });
+
+            // Cancel Overtime Modal
+            const cancelOtModal = document.getElementById('cancelOtModal');
+            function openCancelOtModal(row){
+                const rowId = row.getAttribute('data-id');
+                const otDate = row.getAttribute('data-otdate');
+                const timeRange = row.getAttribute('data-timerange');
+                const hours = row.getAttribute('data-hours');
+                const reason = row.getAttribute('data-reason');
+                
+                document.getElementById('cancelOtId').value = rowId;
+                document.getElementById('cancelOtDate').textContent = otDate;
+                document.getElementById('cancelTimeRange').textContent = timeRange;
+                document.getElementById('cancelTotalHours').textContent = hours + ' hour' + (hours === '1' ? '' : 's');
+                document.getElementById('cancelOtReason').textContent = reason;
+                
+                cancelOtModal.removeAttribute('hidden');
+            }
+            cancelOtModal.querySelectorAll('[data-close-cancel-ot]').forEach(el=> el.addEventListener('click', ()=> cancelOtModal.setAttribute('hidden','')));
+            cancelOtModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) cancelOtModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-cancel-ot').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openCancelOtModal(row);
+                });
+            });
+            
+            // Confirm cancellation
+            document.getElementById('btnConfirmCancelOt').addEventListener('click', ()=>{
+                const rowId = document.getElementById('cancelOtId').value;
+                const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                if(row){
+                    row.remove();
+                    notify('Overtime request cancelled successfully');
+                    cancelOtModal.setAttribute('hidden','');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Shift & Schedule Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        .gold-btn { background: linear-gradient(180deg, var(--brand), var(--brand-2)); color:#111827; border:1px solid rgba(212,175,55,0.55); }
+        .silver-btn { background: linear-gradient(180deg,#e5e7eb,#f5f6f7); color:#111827; border:1px solid #d1d5db; }
+        .gold-outline { background: linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.10)); color:#111827; border:1px solid rgba(212,175,55,0.55); }
+        .white-btn { background: #ffffff; color:#111827; border:1px solid #e5e7eb; }
+        .silver-panel { background: linear-gradient(180deg,#ececec,#fafafa); border:1px solid rgba(212,175,55,0.35); }
+        .metal-title { color: var(--brand); }
+        .table-gold thead th { background: var(--brand); color:#111827; border-color: rgba(212,175,55,0.55); }
+        .table-silver tbody tr:nth-child(even) { background:#f7f7f8; }
+        .tools-panel { background: linear-gradient(180deg,#eeeeee,#fafafa); border:1px solid rgba(212,175,55,0.35); border-radius:12px; padding:10px; }
+        .planner-grid { overflow-x:auto; }
+        .legend { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .legend .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; border:1px solid rgba(212,175,55,0.45); }
+        .chip.gold { background: linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.10)); }
+        .chip.silver { background: #f3f4f6; }
+        .chip.white { background: #ffffff; }
+        /* Mini calendar */
+        .mini-cal { background: linear-gradient(180deg,#ececec,#f7f7f7); border:1px solid rgba(212,175,55,0.35); border-radius:12px; padding:10px; }
+        .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+        .cal-nav { display:flex; gap:6px; }
+        .cal-title { font-weight:700; color: var(--brand); }
+        .cal-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+        .cal-dow { font-size:12px; color:#6b7280; text-align:center; }
+        .cal-day { background:#ffffff; border:1px solid #e5e7eb; border-radius:10px; aspect-ratio: 1 / 1; display:grid; place-items:center; cursor:pointer; position:relative; }
+        .cal-day:hover { box-shadow: 0 0 0 2px rgba(212,175,55,0.25); }
+        .cal-day.is-today { outline: 2px solid var(--brand); outline-offset: -2px; }
+        .cal-day.is-other { opacity: 0.5; }
+        .cal-day.is-selected::after { content:""; position:absolute; width:28px; height:28px; border-radius:50%; background: radial-gradient(circle at 30% 30%, var(--brand), var(--brand-2)); opacity:0.25; }
+        .summary-card { background:#fff; border:1px solid rgba(212,175,55,0.45); border-radius:12px; padding:10px; }
+        .summary-row { display:grid; grid-template-columns: 1fr auto; gap:6px; align-items:center; }
+        .summary-row strong { font-family: 'Inter', system-ui; }
+        /* Modal icon styling */
+        #infoTitleIcon { 
+            font-size: 24px; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+        }
+        #infoTitleText { font-weight: 600; }
+        #infoMessage p { color: #111827; }
+        #infoMessage p:first-child { margin-top: 0; }
+        #infoMessage p:last-child { margin-bottom: 0; }
+        @media (max-width: 980px) { .cal-two-col { grid-template-columns: 1fr !important; }
+        }
+        /* Responsive */
+        @media (max-width: 980px) {
+            .shift-layout { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 720px) {
+            .table-responsive { table-layout: fixed; width: 100%; }
+            .table-responsive th, .table-responsive td { white-space: normal; word-break: break-word; }
+        }
+        /* Swap Requests Modal Styles */
+        #swapRequestsModal .modal__body {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        #swapRequestsTable th {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        #swapRequestsTable td {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .swap-approve, .swap-reject {
+            margin: 2px;
+        }
+        @media (max-width: 768px) {
+            #swapRequestsModal .modal__body {
+                width: 95%;
+                max-width: 95%;
+            }
+            #swapRequestsTable {
+                font-size: 11px;
+            }
+            #swapRequestsTable th, #swapRequestsTable td {
+                padding: 6px 4px;
+            }
+            /* Schedule Rotations Modal Responsive */
+            #scheduleRotationsModal .modal__body {
+                width: 98%;
+                max-width: 98%;
+            }
+            #scheduleRotationsModal .modal__body > div:first-of-type {
+                grid-template-columns: 1fr !important;
+            }
+            #rotationPreviewTable {
+                font-size: 11px;
+            }
+            #rotationPreviewTable th, #rotationPreviewTable td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item is-active" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Shift & Schedule Management</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <div class="shift-layout" style="display:grid; grid-template-columns: 1fr; gap:10px; align-items:start;">
+                    <div style="display:grid; gap:10px;">
+                        <!-- 1) Shift Template Manager -->
+                        <section class="card silver-panel" aria-labelledby="tmplTitle">
+                            <h3 class="card__title metal-title" id="tmplTitle">🟡 Shift Template Manager</h3>
+                            <div class="card" style="margin-bottom:8px;">
+                                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                    <button class="btn gold-btn" id="addTmplBtn">➕ Add New Shift Template</button>
+                                    <button class="btn gold-btn" id="saveTmplBtn">💾 Save Templates</button>
+                                    <button class="btn silver-btn" id="resetTmplBtn">🔄 Reset Changes</button>
+                                </div>
+                            </div>
+                            <div style="overflow:auto;">
+                                <table class="table table-responsive table-gold table-silver" id="tmplTable" style="border:1px solid rgba(212,175,55,0.35);">
+                                    <thead>
+                                        <tr><th>Shift Code</th><th>Shift Name</th><th>Time In</th><th>Time Out</th><th>Break</th><th>Grace Period</th><th>Action</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>DAY01</td><td>Day Shift</td><td>8:00 AM</td><td>5:00 PM</td><td>1 hr</td><td>10 mins</td>
+                                            <td><button class="btn gold-outline" data-edit>✏️ Edit</button> <button class="btn btn-danger" data-del>❌ Delete</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>NGT01</td><td>Night Shift</td><td>10:00 PM</td><td>7:00 AM</td><td>1 hr</td><td>15 mins</td>
+                                            <td><button class="btn gold-outline" data-edit>✏️</button> <button class="btn btn-danger" data-del>❌</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- 2) Employee Schedule Assignment -->
+                        <section class="card" aria-labelledby="assignTitle">
+                            <h3 class="card__title metal-title" id="assignTitle">⚙️ Employee Schedule Assignment</h3>
+                            <div class="card" style="margin-bottom:8px;">
+                                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                    <label class="field"><span>🔍 Department</span><input class="input" placeholder="All"></label>
+                                    <label class="field"><span>🟡 Shift Type</span><input class="input" placeholder="All"></label>
+                                    <label class="field"><span>📅 Week</span><input class="input" type="week"></label>
+                                    <button class="btn gold-btn" id="addEmployeeShiftBtn">➕ Add Employee Shift</button>
+                                    <button class="btn gold-btn" id="importScheduleBtn">📤 Import Schedule</button>
+                                    <button class="btn gold-outline" id="exportScheduleBtn">💾 Export Schedule</button>
+                                    <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;">
+                                </div>
+                            </div>
+                            <div class="planner-grid">
+                                <table class="table table-responsive table-silver" id="assignTable" style="border:1px solid rgba(212,175,55,0.35);">
+                                    <thead>
+                                        <tr><th>Employee</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Dela Cruz, Juan</td>
+                                            <td><button class="btn gold-outline" data-cell>DAY01</button></td>
+                                            <td><button class="btn gold-outline" data-cell>DAY01</button></td>
+                                            <td><button class="btn gold-outline" data-cell>DAY01</button></td>
+                                            <td><button class="btn gold-outline" data-cell>DAY01</button></td>
+                                            <td><button class="btn gold-outline" data-cell>DAY01</button></td>
+                                            <td><button class="btn white-btn" data-cell>REST</button></td>
+                                            <td><button class="btn white-btn" data-cell>REST</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Santos, Maria</td>
+                                            <td><button class="btn silver-btn" data-cell>NGT01</button></td>
+                                            <td><button class="btn silver-btn" data-cell>NGT01</button></td>
+                                            <td><button class="btn silver-btn" data-cell>NGT01</button></td>
+                                            <td><button class="btn white-btn" data-cell>REST</button></td>
+                                            <td><button class="btn white-btn" data-cell>REST</button></td>
+                                            <td><button class="btn gold-outline" data-cell>MID01</button></td>
+                                            <td><button class="btn gold-outline" data-cell>MID01</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="legend" style="margin-top:8px;">
+                                <span class="chip gold">🟡 Gold – Day Shift</span>
+                                <span class="chip silver">⚫ Silver – Night Shift</span>
+                                <span class="chip white">⚪ White – Rest Day</span>
+                            </div>
+                        </section>
+
+                        <!-- 3) Shift Calendar (Visual) -->
+                        <section class="card silver-panel" aria-labelledby="calTitle">
+                            <h3 class="card__title metal-title" id="calTitle">📅 Shift Calendar</h3>
+                            <div class="cal-two-col" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; align-items:start;">
+                                <div class="mini-cal">
+                                    <div class="cal-header">
+                                        <div class="cal-nav">
+                                            <button class="btn gold-outline" id="calPrev">← Prev</button>
+                                            <button class="btn gold-outline" id="calToday">Today</button>
+                                            <button class="btn gold-outline" id="calNext">Next →</button>
+                                        </div>
+                                        <div id="calTitleText" class="cal-title">Month YYYY</div>
+                                    </div>
+                                    <div class="cal-grid" id="calGrid">
+                                        <div class="cal-dow">Sun</div><div class="cal-dow">Mon</div><div class="cal-dow">Tue</div><div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div>
+                                    </div>
+                                </div>
+                                <div class="summary-card">
+                                    <div class="card__title">📊 Shift Summary</div>
+                                    <div style="display:grid; gap:6px;">
+                                        <div class="summary-row"><span>🗓️ Date</span><strong id="sumDate">—</strong></div>
+                                        <div class="summary-row"><span>👥 Total Employees</span><strong id="sumTotal">128</strong></div>
+                                        <div class="summary-row"><span>🌞 On Day Shift</span><strong id="sumDay">—</strong></div>
+                                        <div class="summary-row"><span>🌙 On Night Shift</span><strong id="sumNight">—</strong></div>
+                                        <div class="summary-row"><span>🕓 Late / Absent</span><strong id="sumLate">—</strong></div>
+                                        <div class="summary-row"><span>💤 Rest Day</span><strong id="sumRest">—</strong></div>
+                                        <div class="summary-row"><span>🔁 Pending Shift Swaps</span><strong id="sumSwaps">—</strong></div>
+                                    </div>
+                                    <div class="modal__footer" style="justify-content:flex-start; margin-top:8px;">
+                                        <button class="btn gold-btn" id="printScheduleBtn">🖨️ Print Schedule</button>
+                                        <button class="btn gold-btn" id="exportExcelBtn">📤 Export to Excel</button>
+                                        <button class="btn gold-btn" id="manageShiftsBtn">⚙️ Manage Shifts</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 4) Tools & Actions -->
+                        <section class="tools-panel" aria-labelledby="toolsTitle">
+                            <div class="card-gradient-header" id="toolsTitle">🧰 Tools & Actions</div>
+                            <div style="display:grid; gap:8px; margin-top:8px;">
+                                <div class="card"><div class="card__title">🔁 Shift Swap Requests</div><div class="muted">View pending and approve/reject.</div><button class="btn gold-outline" id="swapRequestsBtn">Open</button></div>
+                                <div class="card"><div class="card__title">🗓️ Schedule Rotations</div><div class="muted">Set auto-rotations by department.</div><button class="btn gold-outline" id="scheduleRotationsBtn">Configure</button></div>
+                                <div class="card"><div class="card__title">📥 Import Old Schedule</div><div class="muted">Load previous period assignments.</div><button class="btn silver-btn" id="importOldScheduleBtn">Import</button></div>
+                                <div class="card"><div class="card__title">🧾 Generate Schedule Report</div><div class="muted">Export PDF/Excel reports.</div><button class="btn gold-outline" id="generateReportBtn">Generate</button></div>
+                            </div>
+                            <div class="modal__footer" style="justify-content:flex-end; margin-top:10px;">
+                                <button class="btn gold-btn" id="saveAllAssignmentsBtn">💾 Save All Assignments</button>
+                                <button class="btn silver-btn" id="resetScheduleBtn">🔄 Reset Schedule</button>
+                                <button class="btn gold-outline" id="exportPayrollSyncBtn">📦 Export to Payroll Sync</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Add New Shift Template Modal -->
+                <dialog id="tmplModal" class="modal">
+                    <form method="dialog" class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45);">
+                        <h3 class="modal__title metal-title">➕ Add New Shift Template</h3>
+                        <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                            <label class="field"><span>Shift Name</span><input class="input" id="mName"></label>
+                            <label class="field"><span>Shift Code</span><input class="input" id="mCode"></label>
+                            <label class="field"><span>Start Time</span><input class="input" type="time" id="mStart"></label>
+                            <label class="field"><span>End Time</span><input class="input" type="time" id="mEnd"></label>
+                            <label class="field"><span>Break Duration</span><input class="input" id="mBreak" placeholder="e.g., 1 hr"></label>
+                            <label class="field"><span>Grace Period</span><input class="input" id="mGrace" placeholder="e.g., 10 mins"></label>
+                            <label class="field" style="grid-column:1 / -1;"><span>Remarks</span><input class="input" id="mRemarks"></label>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-end;">
+                            <button class="btn silver-btn" value="cancel">❌ Cancel</button>
+                            <button class="btn gold-btn" id="mSave">💾 Save Shift</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Success/Info Modal -->
+                <dialog id="infoModal" class="modal">
+                    <div class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45); border-radius: 12px;">
+                        <h3 class="modal__title metal-title" id="infoTitle" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <span id="infoTitleIcon"></span>
+                            <span id="infoTitleText">ℹ️ Information</span>
+                        </h3>
+                        <div style="padding: 16px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                            <div id="infoMessage" style="margin: 0;"></div>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-end; margin-top: 20px;">
+                            <button class="btn gold-btn" id="infoOkBtn">OK</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- Confirmation Modal -->
+                <dialog id="confirmModal" class="modal">
+                    <div class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45); border-radius: 12px;">
+                        <h3 class="modal__title metal-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <span style="font-size: 24px;">⚠️</span>
+                            <span style="font-weight: 600;">Confirm Action</span>
+                        </h3>
+                        <div style="padding: 16px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                            <p id="confirmMessage" style="margin: 0;"></p>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-end; margin-top: 20px;">
+                            <button class="btn silver-btn" id="confirmCancelBtn">❌ Cancel</button>
+                            <button class="btn gold-btn" id="confirmOkBtn">✓ Confirm</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- Shift Swap Requests Modal -->
+                <dialog id="swapRequestsModal" class="modal">
+                    <div class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45); border-radius: 12px; max-width: 900px; width: 90%;">
+                        <h3 class="modal__title metal-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <span style="font-size: 24px;">🔁</span>
+                            <span style="font-weight: 600;">Shift Swap Requests</span>
+                        </h3>
+                        
+                        <!-- Filters -->
+                        <div class="card" style="margin-bottom: 16px; padding: 12px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; align-items: end;">
+                                <label class="field">
+                                    <span>🔍 Employee</span>
+                                    <input type="text" class="input" id="swapFilterEmployee" placeholder="Filter by employee name">
+                                </label>
+                                <label class="field">
+                                    <span>🏢 Department</span>
+                                    <select class="input" id="swapFilterDepartment">
+                                        <option value="">All Departments</option>
+                                        <option value="HR">HR</option>
+                                        <option value="IT">IT</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="Sales">Sales</option>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>📅 Date</span>
+                                    <input type="date" class="input" id="swapFilterDate">
+                                </label>
+                                <button class="btn gold-btn" id="swapClearFiltersBtn" style="height: fit-content;">🔄 Clear Filters</button>
+                            </div>
+                        </div>
+
+                        <!-- Swap Requests Table -->
+                        <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                            <table class="table table-responsive table-gold table-silver" id="swapRequestsTable" style="border:1px solid rgba(212,175,55,0.35);">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th>Swap Date</th>
+                                        <th>Current Shift</th>
+                                        <th>Swap With</th>
+                                        <th>Their Shift</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="swapRequestsTbody">
+                                    <!-- Swap requests will be dynamically inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 12px; padding: 8px; background: #f3f4f6; border-radius: 8px; font-size: 14px; color: #6b7280;">
+                            <strong>📊 Summary:</strong> <span id="swapRequestsCount">0</span> pending request(s)
+                        </div>
+
+                        <div class="modal__footer" style="justify-content:flex-end; margin-top: 20px;">
+                            <button class="btn gold-btn" id="swapRequestsCloseBtn">✓ Close</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- Schedule Rotations Modal -->
+                <dialog id="scheduleRotationsModal" class="modal">
+                    <div class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45); border-radius: 12px; max-width: 1000px; width: 95%;">
+                        <h3 class="modal__title metal-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <span style="font-size: 24px;">🗓️</span>
+                            <span style="font-weight: 600;">Schedule Rotations Configuration</span>
+                        </h3>
+
+                        <!-- Configuration Panel -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                            <!-- Left Panel: Configuration -->
+                            <div class="card silver-panel" style="padding: 16px;">
+                                <h4 class="metal-title" style="margin-bottom: 16px; font-size: 16px;">⚙️ Rotation Settings</h4>
+                                
+                                <!-- Rotation Pattern -->
+                                <label class="field" style="margin-bottom: 16px;">
+                                    <span>📅 Rotation Pattern</span>
+                                    <select class="input" id="rotationPattern">
+                                        <option value="weekly">Weekly Rotation</option>
+                                        <option value="bi-weekly">Bi-Weekly Rotation</option>
+                                        <option value="monthly">Monthly Rotation</option>
+                                    </select>
+                                </label>
+
+                                <!-- Department Selection -->
+                                <label class="field" style="margin-bottom: 16px;">
+                                    <span>🏢 Apply to Department</span>
+                                    <select class="input" id="rotationDepartment" multiple style="min-height: 120px;">
+                                        <option value="HR">HR</option>
+                                        <option value="IT">IT</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="Sales">Sales</option>
+                                    </select>
+                                    <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">Hold Ctrl/Cmd to select multiple departments</small>
+                                </label>
+
+                                <!-- Start Date -->
+                                <label class="field" style="margin-bottom: 16px;">
+                                    <span>📆 Rotation Start Date</span>
+                                    <input type="date" class="input" id="rotationStartDate">
+                                </label>
+
+                                <!-- Number of Weeks/Months -->
+                                <label class="field" style="margin-bottom: 16px;">
+                                    <span>🔢 Duration (weeks/months)</span>
+                                    <input type="number" class="input" id="rotationDuration" value="4" min="1" max="52">
+                                </label>
+                            </div>
+
+                            <!-- Right Panel: Shift Sequence Configuration -->
+                            <div class="card silver-panel" style="padding: 16px;">
+                                <h4 class="metal-title" style="margin-bottom: 16px; font-size: 16px;">🔄 Shift Sequence Configuration</h4>
+                                
+                                <div style="margin-bottom: 12px;">
+                                    <div class="card" style="padding: 12px; background: #f9fafb; margin-bottom: 8px;">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                            <strong>Sequence Order:</strong>
+                                        </div>
+                                        <div id="shiftSequenceContainer" style="display: flex; flex-direction: column; gap: 8px;">
+                                            <!-- Shift sequence items will be added here -->
+                                        </div>
+                                    </div>
+                                    <button class="btn gold-outline" id="addShiftToSequenceBtn" style="width: 100%; margin-top: 8px;">
+                                        ➕ Add Shift to Sequence
+                                    </button>
+                                </div>
+
+                                <!-- Preview Info -->
+                                <div class="card" style="padding: 12px; background: #fef3c7; border: 1px solid rgba(212,175,55,0.45); margin-top: 16px;">
+                                    <strong style="color: #92400e;">ℹ️ Rotation Preview:</strong>
+                                    <div id="rotationPreviewInfo" style="color: #92400e; font-size: 12px; margin-top: 8px;">
+                                        Configure settings to see preview
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Schedule Table -->
+                        <div class="card" style="padding: 16px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <h4 class="metal-title" style="font-size: 16px; margin: 0;">👁️ Preview Rotation Schedule</h4>
+                                <button class="btn gold-btn" id="generatePreviewBtn">🔄 Generate Preview</button>
+                            </div>
+                            <div style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
+                                <table class="table table-responsive table-gold table-silver" id="rotationPreviewTable" style="border:1px solid rgba(212,175,55,0.35);">
+                                    <thead>
+                                        <tr>
+                                            <th>Week/Month</th>
+                                            <th>Employee</th>
+                                            <th>Department</th>
+                                            <th>Mon</th>
+                                            <th>Tue</th>
+                                            <th>Wed</th>
+                                            <th>Thu</th>
+                                            <th>Fri</th>
+                                            <th>Sat</th>
+                                            <th>Sun</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rotationPreviewTbody">
+                                        <tr>
+                                            <td colspan="10" style="text-align: center; padding: 20px; color: #6b7280;">
+                                                Click "Generate Preview" to see rotation schedule
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="modal__footer" style="justify-content:flex-end; margin-top: 20px; gap: 8px;">
+                            <button class="btn silver-btn" id="rotationCancelBtn">❌ Cancel</button>
+                            <button class="btn gold-btn" id="rotationApplyBtn">✅ Apply Rotation</button>
+                            <button class="btn gold-btn" id="rotationSaveBtn">💾 Save Configuration</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- Add Employee Shift Modal -->
+                <dialog id="addEmployeeShiftModal" class="modal">
+                    <div class="modal__body" style="background: linear-gradient(180deg,#f2f2f2,#ffffff); border:1px solid rgba(212,175,55,0.45); border-radius: 12px; max-width: 600px; width: 95%;">
+                        <h3 class="modal__title metal-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <span style="font-size: 24px;">➕</span>
+                            <span style="font-weight: 600;" id="addShiftModalTitle">Add Employee Shift</span>
+                        </h3>
+
+                        <form id="addEmployeeShiftForm">
+                            <!-- Employee Selection -->
+                            <label class="field" style="margin-bottom: 16px;">
+                                <span>👤 Employee Name</span>
+                                <div style="border: 1px solid #e5e7eb; border-radius: 8px; background: #ffffff; position: relative;">
+                                    <!-- Search Input -->
+                                    <div style="padding: 8px; border-bottom: 1px solid #e5e7eb;">
+                                        <input type="text" class="input" id="employeeSearchInput" placeholder="🔍 Search employees by name..." style="margin: 0; border: none; background: transparent;">
+                                    </div>
+                                    
+                                    <!-- Selected Employees Tags -->
+                                    <div id="selectedEmployeesTags" style="padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; border-bottom: 1px solid #e5e7eb; background: #f9fafb;">
+                                        <span style="color: #6b7280; font-size: 12px; align-self: center; padding: 0 8px;">No employees selected</span>
+                                    </div>
+                                    
+                                    <!-- Employee List with Checkboxes -->
+                                    <div id="employeeListContainer" style="max-height: 200px; overflow-y: auto; padding: 8px;">
+                                        <div id="employeeCheckboxList" style="display: flex; flex-direction: column; gap: 4px;">
+                                            <!-- Employee checkboxes will be populated here -->
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Quick Actions -->
+                                    <div style="padding: 8px; border-top: 1px solid #e5e7eb; display: flex; gap: 6px; justify-content: space-between; background: #f9fafb;">
+                                        <div style="display: flex; gap: 6px;">
+                                            <button type="button" class="btn silver-btn" id="selectAllEmployeesBtn" style="padding: 4px 8px; font-size: 12px;">Select All</button>
+                                            <button type="button" class="btn silver-btn" id="clearAllEmployeesBtn" style="padding: 4px 8px; font-size: 12px;">Clear All</button>
+                                        </div>
+                                        <span id="employeeSelectionCount" style="font-size: 12px; color: #6b7280; align-self: center;">0 selected</span>
+                                    </div>
+                                </div>
+                                <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">Search and select employees for bulk assignment</small>
+                                <!-- Hidden select for form validation -->
+                                <select id="shiftEmployeeSelect" multiple style="display: none;" required>
+                                    <option value="">-- Select Employee(s) --</option>
+                                </select>
+                            </label>
+
+                            <!-- Date Selection Mode Toggle -->
+                            <div style="margin-bottom: 12px; padding: 12px; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" id="useWeekSelection" checked>
+                                    <span style="font-weight: 500; color: #111827;">🗓️ Select by Week</span>
+                                </label>
+                                <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block; margin-left: 28px;">
+                                    Uncheck to use manual date range instead
+                                </small>
+                            </div>
+
+                            <!-- Week Selection (shown when checkbox is checked) -->
+                            <label class="field" id="weekSelectionField" style="margin-bottom: 16px;">
+                                <span>🗓️ Select Week</span>
+                                <input type="week" class="input" id="shiftWeek">
+                            </label>
+
+                            <!-- Manual Date Range (shown when checkbox is unchecked) -->
+                            <div id="dateRangeFields" style="display: none; margin-bottom: 16px;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                    <label class="field">
+                                        <span>📅 Start Date</span>
+                                        <input type="date" class="input" id="shiftStartDate">
+                                    </label>
+                                    <label class="field">
+                                        <span>📅 End Date</span>
+                                        <input type="date" class="input" id="shiftEndDate">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Shift Code -->
+                            <label class="field" style="margin-bottom: 16px;">
+                                <span>🌞 Shift Code</span>
+                                <select class="input" id="shiftCodeSelect" required>
+                                    <option value="">-- Select Shift --</option>
+                                </select>
+                            </label>
+
+                            <!-- Days of Week Checkboxes -->
+                            <label class="field" style="margin-bottom: 16px;">
+                                <span>🕓 Days of Week</span>
+                                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; padding: 12px; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Mon" checked>
+                                        <span>Monday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Tue" checked>
+                                        <span>Tuesday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Wed" checked>
+                                        <span>Wednesday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Thu" checked>
+                                        <span>Thursday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Fri" checked>
+                                        <span>Friday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Sat">
+                                        <span>Saturday</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" name="shiftDays" value="Sun">
+                                        <span>Sunday</span>
+                                    </label>
+                                    <div style="grid-column: span 4;">
+                                        <button type="button" class="btn silver-btn" id="selectAllDaysBtn" style="padding: 4px 8px; font-size: 12px; margin-right: 4px;">Select All</button>
+                                        <button type="button" class="btn silver-btn" id="selectWeekdaysBtn" style="padding: 4px 8px; font-size: 12px; margin-right: 4px;">Weekdays Only</button>
+                                        <button type="button" class="btn silver-btn" id="clearDaysBtn" style="padding: 4px 8px; font-size: 12px;">Clear All</button>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Remarks -->
+                            <label class="field" style="margin-bottom: 16px;">
+                                <span>💬 Remarks</span>
+                                <textarea class="input" id="shiftRemarks" rows="3" placeholder="Optional notes (e.g., 'Temporary change due to leave')"></textarea>
+                            </label>
+
+                            <!-- Auto-sync option -->
+                            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 8px; background: #fef3c7; border-radius: 8px; border: 1px solid rgba(212,175,55,0.45);">
+                                <input type="checkbox" id="autoSyncAttendance" checked>
+                                <span style="font-size: 14px; color: #92400e;">📥 Auto-sync with Employee Attendance</span>
+                            </label>
+                        </form>
+
+                        <div class="modal__footer" style="justify-content:flex-end; margin-top: 20px; gap: 8px;">
+                            <button class="btn silver-btn" id="shiftCancelBtn">❌ Cancel</button>
+                            <button class="btn gold-btn" id="shiftSaveBtn">💾 Save Shift Assignment</button>
+                        </div>
+                    </div>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script>
+        const addTmplBtn = document.getElementById('addTmplBtn');
+        const tmplModal = document.getElementById('tmplModal');
+        const tmplTable = document.getElementById('tmplTable');
+        const mSaveBtn = document.getElementById('mSave');
+        const saveTmplBtn = document.getElementById('saveTmplBtn');
+        const resetTmplBtn = document.getElementById('resetTmplBtn');
+        
+        // Original default templates for reset
+        const defaultTemplates = [
+            { code: 'DAY01', name: 'Day Shift', start: '8:00 AM', end: '5:00 PM', break: '1 hr', grace: '10 mins' },
+            { code: 'NGT01', name: 'Night Shift', start: '10:00 PM', end: '7:00 AM', break: '1 hr', grace: '15 mins' }
+        ];
+
+        // Modal elements
+        const infoModal = document.getElementById('infoModal');
+        const confirmModal = document.getElementById('confirmModal');
+        const infoTitle = document.getElementById('infoTitle');
+        const infoTitleIcon = document.getElementById('infoTitleIcon');
+        const infoTitleText = document.getElementById('infoTitleText');
+        const infoMessage = document.getElementById('infoMessage');
+        const confirmMessage = document.getElementById('confirmMessage');
+        const infoOkBtn = document.getElementById('infoOkBtn');
+        const confirmOkBtn = document.getElementById('confirmOkBtn');
+        const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+
+        // Helper function to show info modal
+        function showInfoModal(title, message, isHTML = false) {
+            // Extract icon from title if present
+            const iconMatch = title.match(/^([🔁ℹ️✅⚠️🔄📊📅🧰]+)\s*/);
+            const icon = iconMatch ? iconMatch[1] : 'ℹ️';
+            const titleText = title.replace(/^[🔁ℹ️✅⚠️🔄📊📅🧰]+\s*/, '') || 'Information';
+            
+            infoTitleIcon.textContent = icon;
+            infoTitleText.textContent = titleText;
+            
+            if (isHTML) {
+                infoMessage.innerHTML = message;
+            } else {
+                // Convert plain text with newlines and bullets to HTML
+                const formattedMessage = message
+                    .split('\n')
+                    .map(line => {
+                        line = line.trim();
+                        if (!line) return '<br>';
+                        if (line.startsWith('•')) {
+                            return `<p style="margin: 8px 0; padding-left: 20px;">${line}</p>`;
+                        }
+                        return `<p style="margin: 12px 0;">${line}</p>`;
+                    })
+                    .join('');
+                infoMessage.innerHTML = formattedMessage;
+            }
+            
+            infoModal?.showModal();
+        }
+
+        // Helper function to show confirmation modal (returns Promise)
+        function showConfirmModal(message) {
+            return new Promise((resolve) => {
+                // Format message with line breaks
+                const formattedMessage = message
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .join('<br>');
+                confirmMessage.innerHTML = formattedMessage || message;
+                confirmModal?.showModal();
+
+                const handleConfirm = () => {
+                    confirmModal?.close();
+                    confirmOkBtn.removeEventListener('click', handleConfirm);
+                    confirmCancelBtn.removeEventListener('click', handleCancel);
+                    confirmModal.removeEventListener('click', handleBackdrop);
+                    resolve(true);
+                };
+
+                const handleCancel = () => {
+                    confirmModal?.close();
+                    confirmOkBtn.removeEventListener('click', handleConfirm);
+                    confirmCancelBtn.removeEventListener('click', handleCancel);
+                    confirmModal.removeEventListener('click', handleBackdrop);
+                    resolve(false);
+                };
+
+                const handleBackdrop = (e) => {
+                    if (e.target === confirmModal) {
+                        handleCancel();
+                    }
+                };
+
+                confirmOkBtn.addEventListener('click', handleConfirm);
+                confirmCancelBtn.addEventListener('click', handleCancel);
+                confirmModal?.addEventListener('click', handleBackdrop);
+            });
+        }
+
+        // Close info modal on OK button
+        infoOkBtn?.addEventListener('click', () => {
+            infoModal?.close();
+        });
+
+        // Close modals on backdrop click
+        infoModal?.addEventListener('click', function(e) {
+            if (e.target === infoModal) {
+                infoModal.close();
+            }
+        });
+        
+        // Helper function to convert 24-hour time to 12-hour format
+        function formatTime12Hour(time24) {
+            if (!time24) return '';
+            const [hours, minutes] = time24.split(':');
+            const h = parseInt(hours, 10);
+            const m = minutes || '00';
+            const period = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return `${h12}:${m} ${period}`;
+        }
+
+        // Helper to convert 12-hour to 24-hour format
+        function parseTime12Hour(time12) {
+            if (!time12 || time12 === '—') return '';
+            const match = time12.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return '';
+            let h = parseInt(match[1], 10);
+            const m = match[2];
+            const period = match[3].toUpperCase();
+            if (period === 'PM' && h !== 12) h += 12;
+            if (period === 'AM' && h === 12) h = 0;
+            return `${String(h).padStart(2, '0')}:${m}`;
+        }
+
+        addTmplBtn?.addEventListener('click', () => {
+            // Clear form and remove edit flag when opening for new entry
+            delete tmplModal.dataset.editRow;
+            document.getElementById('mName').value = '';
+            document.getElementById('mCode').value = '';
+            document.getElementById('mStart').value = '';
+            document.getElementById('mEnd').value = '';
+            document.getElementById('mBreak').value = '';
+            document.getElementById('mGrace').value = '';
+            document.getElementById('mRemarks').value = '';
+            tmplModal?.showModal();
+        });
+
+        // Handle edit and delete buttons in the table
+        tmplTable?.addEventListener('click', (e) => {
+            const tbody = tmplTable?.querySelector('tbody');
+            const row = e.target.closest('tr');
+            if (!row || !tbody || row === tmplTable.querySelector('thead tr')) return;
+            
+            if (e.target.closest('[data-del]')) {
+                showConfirmModal('Are you sure you want to delete this shift template?').then(confirmed => {
+                    if (confirmed) {
+                        row.remove();
+                    }
+                });
+            } else if (e.target.closest('[data-edit]')) {
+                // Get current values from row
+                const cells = row.querySelectorAll('td');
+                const code = cells[0].textContent.trim();
+                const name = cells[1].textContent.trim();
+                const start = cells[2].textContent.trim();
+                const end = cells[3].textContent.trim();
+                const breakDur = cells[4].textContent.trim();
+                const grace = cells[5].textContent.trim();
+                
+                // Populate modal
+                document.getElementById('mName').value = name;
+                document.getElementById('mCode').value = code;
+                document.getElementById('mStart').value = parseTime12Hour(start);
+                document.getElementById('mEnd').value = parseTime12Hour(end);
+                document.getElementById('mBreak').value = breakDur === '—' ? '' : breakDur;
+                document.getElementById('mGrace').value = grace === '—' ? '' : grace;
+                
+                // Store reference to row being edited
+                tmplModal.dataset.editRow = Array.from(tbody.children).indexOf(row);
+                
+                // Open modal
+                tmplModal?.showModal();
+            }
+        });
+
+        // Save Shift button handler - handles both add and edit
+        mSaveBtn?.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('mName').value.trim();
+            const code = document.getElementById('mCode').value.trim().toUpperCase();
+            const start = document.getElementById('mStart').value;
+            const end = document.getElementById('mEnd').value;
+            const breakDur = document.getElementById('mBreak').value.trim() || '—';
+            const grace = document.getElementById('mGrace').value.trim() || '—';
+            
+            if (!name || !code || !start || !end) {
+                showInfoModal('⚠️ Validation Error', 'Please fill in Shift Name, Shift Code, Start Time, and End Time.');
+                return;
+            }
+            
+            const startFormatted = formatTime12Hour(start);
+            const endFormatted = formatTime12Hour(end);
+            const tbody = tmplTable?.querySelector('tbody');
+            if (!tbody) return;
+            
+            // Check if editing existing row
+            const editRowIndex = tmplModal.dataset.editRow;
+            if (editRowIndex !== undefined && editRowIndex !== '') {
+                const row = tbody.children[parseInt(editRowIndex, 10)];
+                if (row) {
+                    const cells = row.querySelectorAll('td');
+                    cells[0].textContent = code;
+                    cells[1].textContent = name;
+                    cells[2].textContent = startFormatted;
+                    cells[3].textContent = endFormatted;
+                    cells[4].textContent = breakDur;
+                    cells[5].textContent = grace;
+                    delete tmplModal.dataset.editRow;
+                }
+            } else {
+                // Add new row
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${code}</td>
+                    <td>${name}</td>
+                    <td>${startFormatted}</td>
+                    <td>${endFormatted}</td>
+                    <td>${breakDur}</td>
+                    <td>${grace}</td>
+                    <td>
+                        <button class="btn gold-outline" data-edit>✏️ Edit</button> 
+                        <button class="btn btn-danger" data-del>❌ Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
+            
+            tmplModal?.close();
+        });
+
+        // Function to save templates to localStorage (mock-up persistence)
+        function saveTemplatesToStorage() {
+            const tbody = tmplTable?.querySelector('tbody');
+            if (!tbody) return;
+            
+            const templates = [];
+            const rows = tbody.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 6) {
+                    templates.push({
+                        code: cells[0].textContent.trim(),
+                        name: cells[1].textContent.trim(),
+                        start: cells[2].textContent.trim(),
+                        end: cells[3].textContent.trim(),
+                        break: cells[4].textContent.trim(),
+                        grace: cells[5].textContent.trim()
+                    });
+                }
+            });
+            
+            try {
+                localStorage.setItem('shiftTemplates', JSON.stringify(templates));
+                showInfoModal('✅ Success', `Successfully saved ${templates.length} shift template(s)!`);
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not save templates. Error: ' + e.message);
+            }
+        }
+
+        // Function to restore default templates
+        function resetTemplatesToDefault() {
+            const tbody = tmplTable?.querySelector('tbody');
+            if (!tbody) return;
+            
+            showConfirmModal('Are you sure you want to reset all changes? This will restore the default templates and remove any custom entries.').then(confirmed => {
+                if (!confirmed) return;
+                
+                // Clear current table
+                tbody.innerHTML = '';
+                
+                // Restore default templates
+                defaultTemplates.forEach(tmpl => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${tmpl.code}</td>
+                        <td>${tmpl.name}</td>
+                        <td>${tmpl.start}</td>
+                        <td>${tmpl.end}</td>
+                        <td>${tmpl.break}</td>
+                        <td>${tmpl.grace}</td>
+                        <td>
+                            <button class="btn gold-outline" data-edit>✏️ Edit</button> 
+                            <button class="btn btn-danger" data-del>❌ Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showInfoModal('🔄 Success', 'Templates reset to default successfully!');
+            });
+        }
+
+        // Load saved templates on page load (if available)
+        function loadSavedTemplates() {
+            try {
+                const saved = localStorage.getItem('shiftTemplates');
+                if (saved) {
+                    const templates = JSON.parse(saved);
+                    if (Array.isArray(templates) && templates.length > 0) {
+                        // Ask user if they want to load saved templates
+                        showConfirmModal('Found saved templates. Would you like to load them?').then(confirmed => {
+                            if (!confirmed) return;
+                            
+                            const tbody = tmplTable?.querySelector('tbody');
+                            if (tbody) {
+                                tbody.innerHTML = '';
+                                templates.forEach(tmpl => {
+                                    const row = document.createElement('tr');
+                                    row.innerHTML = `
+                                        <td>${tmpl.code}</td>
+                                        <td>${tmpl.name}</td>
+                                        <td>${tmpl.start}</td>
+                                        <td>${tmpl.end}</td>
+                                        <td>${tmpl.break}</td>
+                                        <td>${tmpl.grace}</td>
+                                        <td>
+                                            <button class="btn gold-outline" data-edit>✏️ Edit</button> 
+                                            <button class="btn btn-danger" data-del>❌ Delete</button>
+                                        </td>
+                                    `;
+                                    tbody.appendChild(row);
+                                });
+                            }
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading saved templates:', e);
+            }
+        }
+
+        // Button event handlers
+        saveTmplBtn?.addEventListener('click', saveTemplatesToStorage);
+        resetTmplBtn?.addEventListener('click', resetTemplatesToDefault);
+
+        // Load saved templates when page loads (optional - comment out if not needed)
+        // loadSavedTemplates();
+
+        // Import/Export Schedule Functions
+        const importScheduleBtn = document.getElementById('importScheduleBtn');
+        const exportScheduleBtn = document.getElementById('exportScheduleBtn');
+        const importFileInput = document.getElementById('importFileInput');
+        const assignTable = document.getElementById('assignTable');
+
+        // Helper function to get button class based on shift code
+        // Gold – Day Shift (DAY01, MID01, etc.)
+        // Silver – Night Shift (NGT01, etc.)
+        // White – Rest Day (REST)
+        function getShiftButtonClass(shiftCode) {
+            if (!shiftCode) return 'white-btn';
+            const code = shiftCode.toUpperCase().trim();
+            if (code === 'REST') {
+                return 'white-btn'; // White – Rest Day
+            } else if (code.startsWith('NGT') || code.includes('NIGHT')) {
+                return 'silver-btn'; // Silver – Night Shift
+            } else {
+                return 'gold-outline'; // Gold – Day Shift (DAY01, MID01, etc.)
+            }
+        }
+
+        // Function to export schedule to JSON file
+        function exportScheduleToJSON() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            const schedule = [];
+            const rows = tbody.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 8) {
+                    const employee = cells[0].textContent.trim();
+                    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    const scheduleData = {
+                        employee: employee,
+                        schedule: {}
+                    };
+                    
+                    days.forEach((day, index) => {
+                        if (cells[index + 1]) {
+                            const cellBtn = cells[index + 1].querySelector('[data-cell]');
+                            scheduleData.schedule[day] = cellBtn ? cellBtn.textContent.trim() : '';
+                        }
+                    });
+                    
+                    schedule.push(scheduleData);
+                }
+            });
+
+            if (schedule.length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            try {
+                const jsonString = JSON.stringify(schedule, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `schedule_export_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showInfoModal('✅ Success', `Successfully exported ${schedule.length} employee schedule(s) to JSON file!`);
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not export schedule. Error: ' + e.message);
+            }
+        }
+
+        // Function to export schedule to CSV file
+        function exportScheduleToCSV() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            let csv = 'Employee,Mon,Tue,Wed,Thu,Fri,Sat,Sun\n';
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 8) {
+                    const employee = cells[0].textContent.trim();
+                    csv += `"${employee}"`;
+                    
+                    for (let i = 1; i < 8; i++) {
+                        const cellBtn = cells[i].querySelector('[data-cell]');
+                        const value = cellBtn ? cellBtn.textContent.trim() : '';
+                        csv += `,"${value}"`;
+                    }
+                    csv += '\n';
+                }
+            });
+
+            try {
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `schedule_export_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showInfoModal('✅ Success', `Successfully exported ${rows.length} employee schedule(s) to CSV file!`);
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not export schedule. Error: ' + e.message);
+            }
+        }
+
+        // Function to import schedule from JSON file
+        function importScheduleFromJSON(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const schedule = JSON.parse(e.target.result);
+                    
+                    if (!Array.isArray(schedule)) {
+                        showInfoModal('⚠️ Error', 'Invalid file format. Expected an array of schedule entries.');
+                        return;
+                    }
+
+                    const tbody = assignTable?.querySelector('tbody');
+                    if (!tbody) return;
+
+                    showConfirmModal(`Found ${schedule.length} employee schedule(s). This will replace the current schedule. Continue?`).then(confirmed => {
+                        if (!confirmed) return;
+
+                        // Clear existing schedule
+                        tbody.innerHTML = '';
+
+                        // Add imported schedules
+                        schedule.forEach(item => {
+                            if (!item.employee || !item.schedule) return;
+
+                            const row = document.createElement('tr');
+                            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                            
+                            let rowHtml = `<td>${item.employee}</td>`;
+                            days.forEach(day => {
+                                const shift = item.schedule[day] || 'REST';
+                                const btnClass = getShiftButtonClass(shift);
+                                rowHtml += `<td><button class="btn ${btnClass}" data-cell>${shift}</button></td>`;
+                            });
+                            
+                            row.innerHTML = rowHtml;
+                            tbody.appendChild(row);
+                        });
+
+                        showInfoModal('✅ Success', `Successfully imported ${schedule.length} employee schedule(s)!`);
+                    });
+                } catch (e) {
+                    showInfoModal('⚠️ Error', 'Could not parse JSON file. Error: ' + e.message);
+                }
+            };
+            reader.onerror = function() {
+                showInfoModal('⚠️ Error', 'Error reading file.');
+            };
+            reader.readAsText(file);
+        }
+
+        // Function to import schedule from CSV file
+        function importScheduleFromCSV(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const lines = e.target.result.split('\n').filter(line => line.trim());
+                    if (lines.length < 2) {
+                        showInfoModal('⚠️ Error', 'Invalid CSV file. File must contain header row and at least one data row.');
+                        return;
+                    }
+
+                    // Parse CSV (simple parser)
+                    const parseCSVLine = (line) => {
+                        const result = [];
+                        let current = '';
+                        let inQuotes = false;
+                        
+                        for (let i = 0; i < line.length; i++) {
+                            const char = line[i];
+                            if (char === '"') {
+                                inQuotes = !inQuotes;
+                            } else if (char === ',' && !inQuotes) {
+                                result.push(current.trim());
+                                current = '';
+                            } else {
+                                current += char;
+                            }
+                        }
+                        result.push(current.trim());
+                        return result;
+                    };
+
+                    const schedule = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = parseCSVLine(lines[i]);
+                        if (values.length >= 8) {
+                            schedule.push({
+                                employee: values[0],
+                                schedule: {
+                                    Mon: values[1] || 'REST',
+                                    Tue: values[2] || 'REST',
+                                    Wed: values[3] || 'REST',
+                                    Thu: values[4] || 'REST',
+                                    Fri: values[5] || 'REST',
+                                    Sat: values[6] || 'REST',
+                                    Sun: values[7] || 'REST'
+                                }
+                            });
+                        }
+                    }
+
+                    if (schedule.length === 0) {
+                        showInfoModal('⚠️ Error', 'No valid schedule data found in CSV file.');
+                        return;
+                    }
+
+                    const tbody = assignTable?.querySelector('tbody');
+                    if (!tbody) return;
+
+                    showConfirmModal(`Found ${schedule.length} employee schedule(s). This will replace the current schedule. Continue?`).then(confirmed => {
+                        if (!confirmed) return;
+
+                        // Clear existing schedule
+                        tbody.innerHTML = '';
+
+                        // Add imported schedules
+                        schedule.forEach(item => {
+                            const row = document.createElement('tr');
+                            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                            
+                            let rowHtml = `<td>${item.employee}</td>`;
+                            days.forEach(day => {
+                                const shift = item.schedule[day] || 'REST';
+                                const btnClass = getShiftButtonClass(shift);
+                                rowHtml += `<td><button class="btn ${btnClass}" data-cell>${shift}</button></td>`;
+                            });
+                            
+                            row.innerHTML = rowHtml;
+                            tbody.appendChild(row);
+                        });
+
+                        showInfoModal('✅ Success', `Successfully imported ${schedule.length} employee schedule(s)!`);
+                    });
+                } catch (e) {
+                    showInfoModal('⚠️ Error', 'Could not parse CSV file. Error: ' + e.message);
+                }
+            };
+            reader.onerror = function() {
+                showInfoModal('⚠️ Error', 'Error reading file.');
+            };
+            reader.readAsText(file);
+        }
+
+        // Export button handler - exports to JSON format
+        exportScheduleBtn?.addEventListener('click', () => {
+            exportScheduleToJSON();
+        });
+
+        // Import button handler
+        importScheduleBtn?.addEventListener('click', () => {
+            importFileInput.click();
+        });
+
+        // File input handler
+        importFileInput?.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            if (fileName.endsWith('.json')) {
+                importScheduleFromJSON(file);
+            } else if (fileName.endsWith('.csv')) {
+                importScheduleFromCSV(file);
+            } else {
+                showInfoModal('⚠️ Error', 'Unsupported file format. Please select a JSON or CSV file.');
+            }
+
+            // Reset file input
+            e.target.value = '';
+        });
+
+        // Inline edit for assignment cells - click for quick edit, double-click to open modal
+        let editCellContext = null;
+        document.getElementById('assignTable')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-cell]');
+            if (!btn) return;
+            const current = btn.textContent.trim();
+            const next = prompt('Enter shift code or REST (Double-click to open advanced editor)', current);
+            if (next) {
+                const newCode = next.toUpperCase().trim();
+                btn.textContent = newCode;
+                // Update button class based on shift code
+                btn.className = 'btn ' + getShiftButtonClass(newCode);
+            }
+        });
+
+        // Double-click to open modal for editing
+        document.getElementById('assignTable')?.addEventListener('dblclick', (e) => {
+            const btn = e.target.closest('[data-cell]');
+            if (!btn) return;
+            
+            const row = btn.closest('tr');
+            const cells = row.querySelectorAll('td');
+            const employeeName = cells[0].textContent.trim();
+            
+            // Find which day this cell represents
+            const dayIndex = Array.from(cells).indexOf(btn.closest('td')) - 1;
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const dayName = days[dayIndex];
+            
+            // Store edit context
+            editCellContext = {
+                employee: employeeName,
+                day: dayName,
+                dayIndex: dayIndex,
+                cellBtn: btn,
+                currentShift: btn.textContent.trim()
+            };
+            
+            // Pre-fill form - clear and select the employee
+            selectedEmployeesSet.clear();
+            selectedEmployeesSet.add(employeeName);
+            
+            if (shiftCodeSelect) {
+                shiftCodeSelect.value = btn.textContent.trim();
+            }
+            
+            // Set the day checkbox
+            const dayCheckbox = document.querySelector(`input[name="shiftDays"][value="${dayName}"]`);
+            if (dayCheckbox) {
+                // Clear all first, then select the day
+                document.querySelectorAll('input[name="shiftDays"]').forEach(cb => cb.checked = false);
+                dayCheckbox.checked = true;
+            }
+            
+            // Update modal title
+            const modalTitle = document.getElementById('addShiftModalTitle');
+            if (modalTitle) {
+                modalTitle.textContent = '✏️ Edit Employee Shift';
+            }
+            
+            // Set today's date and ensure proper visibility
+            if (useWeekSelection) {
+                // Default to date range mode for editing (more flexible)
+                useWeekSelection.checked = false;
+                if (weekSelectionField) weekSelectionField.style.display = 'none';
+                if (dateRangeFields) dateRangeFields.style.display = 'block';
+            }
+            if (shiftStartDate) {
+                shiftStartDate.value = new Date().toISOString().split('T')[0];
+            }
+            
+            // Clear search and populate employee list
+            if (employeeSearchInput) employeeSearchInput.value = '';
+            populateEmployeeCheckboxList('');
+            updateSelectedEmployeesTags();
+            syncWithHiddenSelect();
+            
+            // Populate shift code dropdown
+            populateShiftCodeDropdown();
+            
+            // Restore shift code selection
+            if (shiftCodeSelect && editCellContext) {
+                shiftCodeSelect.value = editCellContext.currentShift;
+            }
+            
+            addEmployeeShiftModal?.showModal();
+        });
+
+        // Mini Calendar rendering and summary binding
+        (function(){
+            const calGrid = document.getElementById('calGrid');
+            const calTitleText = document.getElementById('calTitleText');
+            const prevBtn = document.getElementById('calPrev');
+            const nextBtn = document.getElementById('calNext');
+            const todayBtn = document.getElementById('calToday');
+            const sumDate = document.getElementById('sumDate');
+            const sumDay = document.getElementById('sumDay');
+            const sumNight = document.getElementById('sumNight');
+            const sumLate = document.getElementById('sumLate');
+            const sumRest = document.getElementById('sumRest');
+            const sumSwaps = document.getElementById('sumSwaps');
+
+            let view = new Date();
+            view.setDate(1);
+            let selected = new Date();
+
+            function fmtMonthYear(d){
+                return d.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+            }
+            function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+            
+            // Check if a date is in the future (after today)
+            function isFutureDate(date) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const compareDate = new Date(date);
+                compareDate.setHours(0, 0, 0, 0);
+                return compareDate > today;
+            }
+            
+            function mockStats(d){
+                const seed = d.getDate();
+                const day = 50 + (seed % 30);
+                const night = 30 + (seed % 20);
+                const rest = 10 + (seed % 10);
+                const late = (seed % 12);
+                const swaps = (seed % 4);
+                return { day, night, rest, late, swaps };
+            }
+            
+            function updateSummary(d){
+                sumDate.textContent = d.toLocaleDateString(undefined, { month:'long', day:'2-digit', year:'numeric' });
+                
+                // Only calculate stats for today and past dates, not future dates
+                if (isFutureDate(d)) {
+                    sumDay.textContent = '—';
+                    sumNight.textContent = '—';
+                    sumRest.textContent = '—';
+                    sumLate.textContent = '—';
+                    sumSwaps.textContent = '—';
+                } else {
+                    const s = mockStats(d);
+                    sumDay.textContent = String(s.day);
+                    sumNight.textContent = String(s.night);
+                    sumRest.textContent = String(s.rest);
+                    sumLate.textContent = String(s.late);
+                    sumSwaps.textContent = String(s.swaps);
+                }
+            }
+            function render(){
+                if (!calGrid) return;
+                while (calGrid.children.length > 7) calGrid.removeChild(calGrid.lastChild);
+                calTitleText.textContent = fmtMonthYear(view);
+
+                const firstDay = new Date(view.getFullYear(), view.getMonth(), 1);
+                const startDow = firstDay.getDay();
+                const daysInMonth = new Date(view.getFullYear(), view.getMonth()+1, 0).getDate();
+                const prevMonthDays = new Date(view.getFullYear(), view.getMonth(), 0).getDate();
+
+                for (let i = startDow - 1; i >= 0; i--) {
+                    const n = prevMonthDays - i;
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-day is-other';
+                    cell.textContent = String(n);
+                    calGrid.appendChild(cell);
+                }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const date = new Date(view.getFullYear(), view.getMonth(), d);
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-day';
+                    if (sameDay(date, new Date())) cell.classList.add('is-today');
+                    if (sameDay(date, selected)) cell.classList.add('is-selected');
+                    cell.textContent = String(d);
+                    
+                    // Only show stats in tooltip for today and past dates
+                    if (isFutureDate(date)) {
+                        cell.title = 'Future date - No attendance data available';
+                    } else {
+                        const m = mockStats(date);
+                        cell.title = `Day: ${m.day} | Night: ${m.night} | Rest: ${m.rest}`;
+                    }
+                    
+                    cell.addEventListener('click', () => { selected = date; updateSummary(selected); render(); });
+                    calGrid.appendChild(cell);
+                }
+                const remainder = calGrid.children.length % 7;
+                if (remainder !== 0) {
+                    const add = 7 - remainder;
+                    for (let i = 1; i <= add; i++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cal-day is-other';
+                        cell.textContent = String(i);
+                        calGrid.appendChild(cell);
+                    }
+                }
+            }
+            prevBtn?.addEventListener('click', () => { view.setMonth(view.getMonth()-1); render(); });
+            nextBtn?.addEventListener('click', () => { view.setMonth(view.getMonth()+1); render(); });
+            todayBtn?.addEventListener('click', () => { view = new Date(); view.setDate(1); selected = new Date(); updateSummary(selected); render(); });
+
+            updateSummary(selected);
+            render();
+        })();
+
+        // Print Schedule Function
+        const printScheduleBtn = document.getElementById('printScheduleBtn');
+        const exportExcelBtn = document.getElementById('exportExcelBtn');
+        const manageShiftsBtn = document.getElementById('manageShiftsBtn');
+
+        function printSchedule() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) {
+                showInfoModal('⚠️ Error', 'No schedule data found to print.');
+                return;
+            }
+
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule data found to print.');
+                return;
+            }
+
+            // Get selected date from summary
+            const selectedDate = document.getElementById('sumDate')?.textContent || new Date().toLocaleDateString();
+            
+            // Create print-friendly HTML
+            let printContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Employee Schedule - ${selectedDate}</title>
+                    <style>
+                        @media print {
+                            body { margin: 20px; font-family: Arial, sans-serif; }
+                            .no-print { display: none; }
+                        }
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { color: #333; border-bottom: 2px solid #d4af37; padding-bottom: 10px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background-color: #d4af37; color: #111827; padding: 12px; text-align: left; border: 1px solid #b8941f; font-weight: bold; }
+                        td { padding: 10px; border: 1px solid #ddd; }
+                        tr:nth-child(even) { background-color: #f9f9f9; }
+                        .shift-code { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+                        .shift-day { background-color: rgba(212,175,55,0.22); border: 1px solid rgba(212,175,55,0.55); }
+                        .shift-night { background-color: #e5e7eb; border: 1px solid #d1d5db; }
+                        .shift-rest { background-color: #ffffff; border: 1px solid #e5e7eb; }
+                        .print-header { margin-bottom: 20px; }
+                        .print-date { color: #666; font-size: 14px; }
+                        .print-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; font-size: 12px; text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <h1>📅 Employee Schedule Report</h1>
+                        <div class="print-date"><strong>Date:</strong> ${selectedDate}</div>
+                        <div class="print-date"><strong>Generated:</strong> ${new Date().toLocaleString()}</div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                                <th>Saturday</th>
+                                <th>Sunday</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 8) {
+                    const employee = cells[0].textContent.trim();
+                    printContent += `<tr><td><strong>${employee}</strong></td>`;
+                    
+                    for (let i = 1; i < 8; i++) {
+                        const cellBtn = cells[i].querySelector('[data-cell]');
+                        const shift = cellBtn ? cellBtn.textContent.trim() : '';
+                        const btnClass = cellBtn ? cellBtn.className : '';
+                        
+                        let shiftClass = 'shift-rest';
+                        if (btnClass.includes('gold-outline')) shiftClass = 'shift-day';
+                        else if (btnClass.includes('silver-btn')) shiftClass = 'shift-night';
+                        else if (btnClass.includes('white-btn')) shiftClass = 'shift-rest';
+                        
+                        printContent += `<td><span class="shift-code ${shiftClass}">${shift || '—'}</span></td>`;
+                    }
+                    printContent += `</tr>`;
+                }
+            });
+
+            printContent += `
+                        </tbody>
+                    </table>
+                    <div class="print-footer">
+                        <p>IGB Accounting and Business Consultancy - Payroll System</p>
+                        <p>This is a computer-generated report.</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Open print window
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            
+            // Wait for content to load, then trigger print
+            printWindow.onload = function() {
+                setTimeout(() => {
+                    printWindow.print();
+                }, 250);
+            };
+        }
+
+        // Export to Excel function (using CSV format)
+        function exportScheduleToExcel() {
+            exportScheduleToCSV(); // Reuse the CSV export function
+        }
+
+        // Manage Shifts function - opens the shift template manager section
+        function manageShifts() {
+            // Scroll to the shift template manager section
+            const tmplSection = document.querySelector('[aria-labelledby="tmplTitle"]');
+            if (tmplSection) {
+                tmplSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Highlight the section briefly
+                tmplSection.style.transition = 'background-color 0.3s';
+                tmplSection.style.backgroundColor = 'rgba(212,175,55,0.1)';
+                setTimeout(() => {
+                    tmplSection.style.backgroundColor = '';
+                }, 2000);
+            }
+        }
+
+        // Button event handlers
+        printScheduleBtn?.addEventListener('click', printSchedule);
+        exportExcelBtn?.addEventListener('click', exportScheduleToExcel);
+        manageShiftsBtn?.addEventListener('click', manageShifts);
+
+        // Tools & Actions Button Handlers
+        const swapRequestsBtn = document.getElementById('swapRequestsBtn');
+        const scheduleRotationsBtn = document.getElementById('scheduleRotationsBtn');
+        const importOldScheduleBtn = document.getElementById('importOldScheduleBtn');
+        const generateReportBtn = document.getElementById('generateReportBtn');
+        const saveAllAssignmentsBtn = document.getElementById('saveAllAssignmentsBtn');
+        const resetScheduleBtn = document.getElementById('resetScheduleBtn');
+        const exportPayrollSyncBtn = document.getElementById('exportPayrollSyncBtn');
+
+        // Shift Swap Requests - Mock data
+        let mockSwapRequests = [
+            { id: 'SWP001', employee: 'Dela Cruz, Juan', department: 'IT', swapDate: '2024-01-15', currentShift: 'DAY01', swapWith: 'Santos, Maria', theirShift: 'NGT01', reason: 'Family emergency', status: 'Pending', dateRequested: '2024-01-10' },
+            { id: 'SWP002', employee: 'Garcia, Pedro', department: 'HR', swapDate: '2024-01-18', currentShift: 'NGT01', swapWith: 'Dela Cruz, Juan', theirShift: 'DAY01', reason: 'Medical appointment', status: 'Pending', dateRequested: '2024-01-11' },
+            { id: 'SWP003', employee: 'Lopez, Ana', department: 'Finance', swapDate: '2024-01-20', currentShift: 'DAY01', swapWith: 'Garcia, Pedro', theirShift: 'NGT01', reason: 'Personal matter', status: 'Pending', dateRequested: '2024-01-12' },
+            { id: 'SWP004', employee: 'Martinez, Carlos', department: 'Operations', swapDate: '2024-01-22', currentShift: 'NGT01', swapWith: 'Lopez, Ana', theirShift: 'DAY01', reason: 'School event', status: 'Pending', dateRequested: '2024-01-13' },
+            { id: 'SWP005', employee: 'Santos, Maria', department: 'IT', swapDate: '2024-01-25', currentShift: 'DAY01', swapWith: 'Martinez, Carlos', theirShift: 'NGT01', reason: 'Wedding', status: 'Pending', dateRequested: '2024-01-14' },
+            { id: 'SWP006', employee: 'Tan, Michael', department: 'Sales', swapDate: '2024-01-28', currentShift: 'NGT01', swapWith: 'Santos, Maria', theirShift: 'DAY01', reason: 'Birthday celebration', status: 'Pending', dateRequested: '2024-01-15' }
+        ];
+
+        // Store original unfiltered data
+        let allSwapRequests = [...mockSwapRequests];
+
+        // Render swap requests table
+        function renderSwapRequests(requests = allSwapRequests) {
+            const tbody = document.getElementById('swapRequestsTbody');
+            const countEl = document.getElementById('swapRequestsCount');
+            
+            if (!tbody) return;
+
+            // Filter out approved/rejected requests (show only pending)
+            const pendingRequests = requests.filter(req => req.status === 'Pending');
+            
+            if (pendingRequests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 20px; color: #6b7280;">No pending swap requests found.</td></tr>';
+                countEl.textContent = '0';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            pendingRequests.forEach(req => {
+                const row = document.createElement('tr');
+                const swapDate = new Date(req.swapDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const dateRequested = new Date(req.dateRequested).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                
+                row.innerHTML = `
+                    <td><strong>${req.id}</strong></td>
+                    <td>${req.employee}</td>
+                    <td>${req.department}</td>
+                    <td>${swapDate}</td>
+                    <td><span class="btn gold-outline" style="pointer-events: none; padding: 4px 8px;">${req.currentShift}</span></td>
+                    <td>${req.swapWith}</td>
+                    <td><span class="btn silver-btn" style="pointer-events: none; padding: 4px 8px;">${req.theirShift}</span></td>
+                    <td><span style="font-size: 12px;">${req.reason}</span></td>
+                    <td><span style="padding: 4px 8px; border-radius: 4px; background: #fef3c7; color: #92400e; font-weight: 600;">${req.status}</span></td>
+                    <td>
+                        <button class="btn gold-btn swap-approve" data-id="${req.id}" style="padding: 6px 12px; font-size: 12px;">✓ Approve</button>
+                        <button class="btn btn-danger swap-reject" data-id="${req.id}" style="padding: 6px 12px; font-size: 12px;">✗ Reject</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            countEl.textContent = pendingRequests.length;
+        }
+
+        // Filter swap requests
+        function filterSwapRequests() {
+            const employeeFilter = document.getElementById('swapFilterEmployee')?.value.toLowerCase() || '';
+            const departmentFilter = document.getElementById('swapFilterDepartment')?.value || '';
+            const dateFilter = document.getElementById('swapFilterDate')?.value || '';
+
+            let filtered = allSwapRequests.filter(req => {
+                const matchEmployee = !employeeFilter || req.employee.toLowerCase().includes(employeeFilter);
+                const matchDepartment = !departmentFilter || req.department === departmentFilter;
+                const matchDate = !dateFilter || req.swapDate === dateFilter;
+                
+                return matchEmployee && matchDepartment && matchDate;
+            });
+
+            renderSwapRequests(filtered);
+        }
+
+        // Clear filters
+        function clearSwapFilters() {
+            document.getElementById('swapFilterEmployee').value = '';
+            document.getElementById('swapFilterDepartment').value = '';
+            document.getElementById('swapFilterDate').value = '';
+            renderSwapRequests();
+        }
+
+        // Approve swap request
+        function approveSwapRequest(requestId) {
+            const request = allSwapRequests.find(req => req.id === requestId);
+            if (!request) return;
+
+            showConfirmModal(`Approve shift swap request ${requestId}?\n\nEmployee: ${request.employee}\nSwap Date: ${new Date(request.swapDate).toLocaleDateString()}\n\nThis will approve the shift swap between ${request.employee} and ${request.swapWith}.`).then(confirmed => {
+                if (!confirmed) return;
+
+                request.status = 'Approved';
+                renderSwapRequests();
+                showInfoModal('✅ Approved', `Shift swap request ${requestId} has been approved successfully.`);
+            });
+        }
+
+        // Reject swap request
+        function rejectSwapRequest(requestId) {
+            const request = allSwapRequests.find(req => req.id === requestId);
+            if (!request) return;
+
+            showConfirmModal(`Reject shift swap request ${requestId}?\n\nEmployee: ${request.employee}\nSwap Date: ${new Date(request.swapDate).toLocaleDateString()}\n\nThe employee will be notified of the rejection.`).then(confirmed => {
+                if (!confirmed) return;
+
+                request.status = 'Rejected';
+                renderSwapRequests();
+                showInfoModal('❌ Rejected', `Shift swap request ${requestId} has been rejected.`);
+            });
+        }
+
+        // Shift Swap Requests - Open modal to view pending swaps
+        function openShiftSwapRequests() {
+            const modal = document.getElementById('swapRequestsModal');
+            if (!modal) return;
+
+            // Reset filters and render
+            clearSwapFilters();
+            modal.showModal();
+        }
+
+        // Event listeners for swap requests modal
+        const swapRequestsModal = document.getElementById('swapRequestsModal');
+        const swapRequestsCloseBtn = document.getElementById('swapRequestsCloseBtn');
+        const swapFilterEmployee = document.getElementById('swapFilterEmployee');
+        const swapFilterDepartment = document.getElementById('swapFilterDepartment');
+        const swapFilterDate = document.getElementById('swapFilterDate');
+        const swapClearFiltersBtn = document.getElementById('swapClearFiltersBtn');
+
+        swapRequestsCloseBtn?.addEventListener('click', () => {
+            swapRequestsModal?.close();
+        });
+
+        swapRequestsModal?.addEventListener('click', function(e) {
+            if (e.target === swapRequestsModal) {
+                swapRequestsModal.close();
+            }
+        });
+
+        // Filter event listeners
+        swapFilterEmployee?.addEventListener('input', filterSwapRequests);
+        swapFilterDepartment?.addEventListener('change', filterSwapRequests);
+        swapFilterDate?.addEventListener('change', filterSwapRequests);
+        swapClearFiltersBtn?.addEventListener('click', clearSwapFilters);
+
+        // Approve/Reject button handlers (using event delegation)
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('swap-approve')) {
+                const requestId = e.target.getAttribute('data-id');
+                approveSwapRequest(requestId);
+            } else if (e.target.classList.contains('swap-reject')) {
+                const requestId = e.target.getAttribute('data-id');
+                rejectSwapRequest(requestId);
+            }
+        });
+
+        // Schedule Rotations - Mock data and configuration
+        let rotationConfig = {
+            pattern: 'weekly',
+            departments: [],
+            startDate: '',
+            duration: 4,
+            shiftSequence: []
+        };
+
+        // Available shifts for sequence
+        const availableShifts = [
+            { code: 'DAY01', name: 'Day Shift', type: 'day' },
+            { code: 'NGT01', name: 'Night Shift', type: 'night' },
+            { code: 'MID01', name: 'Mid Shift', type: 'day' },
+            { code: 'REST', name: 'Rest Day', type: 'rest' }
+        ];
+
+        // Mock employees by department
+        const mockEmployeesByDept = {
+            'HR': ['Dela Cruz, Juan', 'Garcia, Pedro'],
+            'IT': ['Santos, Maria', 'Lopez, Ana', 'Tan, Michael'],
+            'Finance': ['Martinez, Carlos', 'Rodriguez, Sofia'],
+            'Operations': ['Kim, John', 'Chen, Lisa'],
+            'Sales': ['Williams, David', 'Brown, Emma', 'Davis, James']
+        };
+
+        // Initialize shift sequence with default values
+        function initShiftSequence() {
+            const container = document.getElementById('shiftSequenceContainer');
+            if (!container) return;
+
+            if (rotationConfig.shiftSequence.length === 0) {
+                // Default sequence
+                rotationConfig.shiftSequence = [
+                    { order: 1, shiftCode: 'DAY01', shiftName: 'Day Shift' },
+                    { order: 2, shiftCode: 'DAY01', shiftName: 'Day Shift' },
+                    { order: 3, shiftCode: 'NGT01', shiftName: 'Night Shift' },
+                    { order: 4, shiftCode: 'NGT01', shiftName: 'Night Shift' }
+                ];
+            }
+
+            renderShiftSequence();
+        }
+
+        // Render shift sequence
+        function renderShiftSequence() {
+            const container = document.getElementById('shiftSequenceContainer');
+            if (!container) return;
+
+            container.innerHTML = '';
+            rotationConfig.shiftSequence.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.style.display = 'flex';
+                itemDiv.style.alignItems = 'center';
+                itemDiv.style.gap = '8px';
+                itemDiv.style.padding = '8px';
+                itemDiv.style.background = '#ffffff';
+                itemDiv.style.border = '1px solid #e5e7eb';
+                itemDiv.style.borderRadius = '8px';
+
+                itemDiv.innerHTML = `
+                    <span style="font-weight: 600; color: var(--brand); min-width: 24px;">${item.order}</span>
+                    <select class="input" data-sequence-index="${index}" style="flex: 1;">
+                        ${availableShifts.map(s => 
+                            `<option value="${s.code}" ${item.shiftCode === s.code ? 'selected' : ''}>${s.code} - ${s.name}</option>`
+                        ).join('')}
+                    </select>
+                    <button class="btn btn-danger" data-remove-index="${index}" style="padding: 4px 8px; font-size: 12px;">❌</button>
+                    ${index < rotationConfig.shiftSequence.length - 1 ? 
+                        `<button class="btn gold-outline" data-move-down="${index}" style="padding: 4px 8px; font-size: 12px;">↓</button>` : ''}
+                    ${index > 0 ? 
+                        `<button class="btn gold-outline" data-move-up="${index}" style="padding: 4px 8px; font-size: 12px;">↑</button>` : ''}
+                `;
+
+                container.appendChild(itemDiv);
+            });
+
+            // Add event listeners for sequence items
+            container.querySelectorAll('[data-sequence-index]').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-sequence-index'));
+                    const selectedShift = availableShifts.find(s => s.code === e.target.value);
+                    if (selectedShift) {
+                        rotationConfig.shiftSequence[index].shiftCode = selectedShift.code;
+                        rotationConfig.shiftSequence[index].shiftName = selectedShift.name;
+                    }
+                    updateRotationPreview();
+                });
+            });
+
+            container.querySelectorAll('[data-remove-index]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-remove-index'));
+                    rotationConfig.shiftSequence.splice(index, 1);
+                    // Reorder
+                    rotationConfig.shiftSequence.forEach((item, idx) => {
+                        item.order = idx + 1;
+                    });
+                    renderShiftSequence();
+                    updateRotationPreview();
+                });
+            });
+
+            container.querySelectorAll('[data-move-up]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-move-up'));
+                    if (index > 0) {
+                        [rotationConfig.shiftSequence[index], rotationConfig.shiftSequence[index - 1]] = 
+                        [rotationConfig.shiftSequence[index - 1], rotationConfig.shiftSequence[index]];
+                        rotationConfig.shiftSequence.forEach((item, idx) => {
+                            item.order = idx + 1;
+                        });
+                        renderShiftSequence();
+                        updateRotationPreview();
+                    }
+                });
+            });
+
+            container.querySelectorAll('[data-move-down]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-move-down'));
+                    if (index < rotationConfig.shiftSequence.length - 1) {
+                        [rotationConfig.shiftSequence[index], rotationConfig.shiftSequence[index + 1]] = 
+                        [rotationConfig.shiftSequence[index + 1], rotationConfig.shiftSequence[index]];
+                        rotationConfig.shiftSequence.forEach((item, idx) => {
+                            item.order = idx + 1;
+                        });
+                        renderShiftSequence();
+                        updateRotationPreview();
+                    }
+                });
+            });
+
+            updateRotationPreview();
+        }
+
+        // Add shift to sequence
+        function addShiftToSequence() {
+            const newOrder = rotationConfig.shiftSequence.length + 1;
+            rotationConfig.shiftSequence.push({
+                order: newOrder,
+                shiftCode: 'DAY01',
+                shiftName: 'Day Shift'
+            });
+            renderShiftSequence();
+        }
+
+        // Update rotation preview info
+        function updateRotationPreview() {
+            const previewInfo = document.getElementById('rotationPreviewInfo');
+            if (!previewInfo) return;
+
+            if (rotationConfig.shiftSequence.length === 0) {
+                previewInfo.textContent = 'Add shifts to sequence to see preview';
+                return;
+            }
+
+            const pattern = document.getElementById('rotationPattern')?.value || 'weekly';
+            const duration = parseInt(document.getElementById('rotationDuration')?.value || '4');
+            const departments = Array.from(document.getElementById('rotationDepartment')?.selectedOptions || [])
+                .map(opt => opt.value);
+
+            let previewText = `Pattern: ${pattern.charAt(0).toUpperCase() + pattern.slice(1).replace('-', ' ')}\n`;
+            previewText += `Duration: ${duration} ${pattern === 'monthly' ? 'months' : 'weeks'}\n`;
+            previewText += `Departments: ${departments.length > 0 ? departments.join(', ') : 'None selected'}\n`;
+            previewText += `Sequence: ${rotationConfig.shiftSequence.map(s => s.shiftCode).join(' → ')}`;
+
+            previewInfo.innerHTML = previewText.split('\n').map(line => `<div>${line}</div>`).join('');
+        }
+
+        // Generate rotation preview
+        function generateRotationPreview() {
+            const tbody = document.getElementById('rotationPreviewTbody');
+            const pattern = document.getElementById('rotationPattern')?.value || 'weekly';
+            const duration = parseInt(document.getElementById('rotationDuration')?.value || '4');
+            const startDate = document.getElementById('rotationStartDate')?.value;
+            const departments = Array.from(document.getElementById('rotationDepartment')?.selectedOptions || [])
+                .map(opt => opt.value);
+
+            if (!tbody) return;
+
+            if (!startDate) {
+                showInfoModal('⚠️ Validation Error', 'Please select a rotation start date.');
+                return;
+            }
+
+            if (departments.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please select at least one department.');
+                return;
+            }
+
+            if (rotationConfig.shiftSequence.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please configure at least one shift in the sequence.');
+                return;
+            }
+
+            tbody.innerHTML = '';
+
+            const start = new Date(startDate);
+            let currentSequenceIndex = 0;
+
+            departments.forEach(dept => {
+                const employees = mockEmployeesByDept[dept] || [];
+                if (employees.length === 0) return;
+
+                employees.forEach(employee => {
+                    let currentDate = new Date(start);
+                    currentSequenceIndex = 0;
+
+                    for (let period = 1; period <= duration; period++) {
+                        const row = document.createElement('tr');
+                        const periodLabel = pattern === 'monthly' 
+                            ? `Month ${period}` 
+                            : pattern === 'bi-weekly' 
+                                ? `Weeks ${(period - 1) * 2 + 1}-${period * 2}`
+                                : `Week ${period}`;
+
+                        let weekHtml = `<td><strong>${periodLabel}</strong><br><small style="color: #6b7280;">${currentDate.toLocaleDateString()}</small></td>`;
+                        weekHtml += `<td>${employee}</td>`;
+                        weekHtml += `<td>${dept}</td>`;
+
+                        // Generate 7 days (week) shifts
+                        for (let day = 0; day < 7; day++) {
+                            const shiftItem = rotationConfig.shiftSequence[currentSequenceIndex];
+                            if (!shiftItem) {
+                                weekHtml += '<td>—</td>';
+                                continue;
+                            }
+
+                            const shiftCode = shiftItem.shiftCode;
+                            let btnClass = getShiftButtonClass(shiftCode);
+                            if (shiftCode === 'REST') {
+                                btnClass = 'white-btn';
+                            }
+
+                            weekHtml += `<td><span class="btn ${btnClass}" style="pointer-events: none; padding: 4px 8px; font-size: 11px;">${shiftCode}</span></td>`;
+
+                            // Move to next shift in sequence (every day or based on pattern)
+                            if (pattern === 'weekly') {
+                                currentSequenceIndex = (currentSequenceIndex + 1) % rotationConfig.shiftSequence.length;
+                            } else {
+                                // For bi-weekly or monthly, rotate shifts less frequently
+                                if (day === 6) { // End of week
+                                    currentSequenceIndex = (currentSequenceIndex + 1) % rotationConfig.shiftSequence.length;
+                                }
+                            }
+                        }
+
+                        row.innerHTML = weekHtml;
+                        tbody.appendChild(row);
+
+                        // Update date for next period
+                        if (pattern === 'monthly') {
+                            currentDate.setMonth(currentDate.getMonth() + 1);
+                        } else if (pattern === 'bi-weekly') {
+                            currentDate.setDate(currentDate.getDate() + 14);
+                        } else {
+                            currentDate.setDate(currentDate.getDate() + 7);
+                        }
+                    }
+                });
+            });
+
+            if (tbody.innerHTML.trim() === '') {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 20px; color: #6b7280;">No preview data available</td></tr>';
+            }
+        }
+
+        // Apply rotation to schedule
+        function applyRotation() {
+            const pattern = document.getElementById('rotationPattern')?.value;
+            const departments = Array.from(document.getElementById('rotationDepartment')?.selectedOptions || [])
+                .map(opt => opt.value);
+
+            if (departments.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please select at least one department.');
+                return;
+            }
+
+            if (rotationConfig.shiftSequence.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please configure at least one shift in the sequence.');
+                return;
+            }
+
+            showConfirmModal(`Apply rotation to ${departments.length} department(s)?\n\nThis will update the schedule assignment table with the rotation pattern.\n\nDepartments: ${departments.join(', ')}`).then(confirmed => {
+                if (!confirmed) return;
+
+                showInfoModal('✅ Rotation Applied', 
+                    `Rotation pattern has been applied to the selected departments.\n\n` +
+                    `In production, this would update the employee schedule assignment table.`
+                );
+            });
+        }
+
+        // Save rotation configuration
+        function saveRotationConfig() {
+            const pattern = document.getElementById('rotationPattern')?.value;
+            const startDate = document.getElementById('rotationStartDate')?.value;
+            const duration = parseInt(document.getElementById('rotationDuration')?.value || '4');
+            const departments = Array.from(document.getElementById('rotationDepartment')?.selectedOptions || [])
+                .map(opt => opt.value);
+
+            rotationConfig = {
+                pattern,
+                departments,
+                startDate,
+                duration,
+                shiftSequence: [...rotationConfig.shiftSequence]
+            };
+
+            try {
+                localStorage.setItem('rotationConfig', JSON.stringify(rotationConfig));
+                showInfoModal('✅ Saved', 'Rotation configuration has been saved successfully!');
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not save configuration. Error: ' + e.message);
+            }
+        }
+
+        // Load saved rotation configuration
+        function loadRotationConfig() {
+            try {
+                const saved = localStorage.getItem('rotationConfig');
+                if (saved) {
+                    rotationConfig = JSON.parse(saved);
+                    
+                    if (document.getElementById('rotationPattern')) {
+                        document.getElementById('rotationPattern').value = rotationConfig.pattern || 'weekly';
+                    }
+                    if (document.getElementById('rotationStartDate')) {
+                        document.getElementById('rotationStartDate').value = rotationConfig.startDate || '';
+                    }
+                    if (document.getElementById('rotationDuration')) {
+                        document.getElementById('rotationDuration').value = rotationConfig.duration || 4;
+                    }
+                    if (document.getElementById('rotationDepartment')) {
+                        const deptSelect = document.getElementById('rotationDepartment');
+                        Array.from(deptSelect.options).forEach(option => {
+                            option.selected = rotationConfig.departments?.includes(option.value) || false;
+                        });
+                    }
+
+                    if (rotationConfig.shiftSequence && rotationConfig.shiftSequence.length > 0) {
+                        renderShiftSequence();
+                    } else {
+                        initShiftSequence();
+                    }
+                } else {
+                    initShiftSequence();
+                }
+            } catch (e) {
+                console.error('Error loading rotation config:', e);
+                initShiftSequence();
+            }
+        }
+
+        // Schedule Rotations - Configure automatic schedule rotations
+        function configureScheduleRotations() {
+            const modal = document.getElementById('scheduleRotationsModal');
+            if (!modal) return;
+
+            // Load saved config or initialize
+            loadRotationConfig();
+            
+            // Set default start date to today if not set
+            if (!rotationConfig.startDate && document.getElementById('rotationStartDate')) {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('rotationStartDate').value = today;
+                rotationConfig.startDate = today;
+            }
+
+            // Update preview info
+            updateRotationPreview();
+
+            // Add event listeners for config changes
+            document.getElementById('rotationPattern')?.addEventListener('change', () => {
+                rotationConfig.pattern = document.getElementById('rotationPattern').value;
+                updateRotationPreview();
+            });
+
+            document.getElementById('rotationDuration')?.addEventListener('change', () => {
+                rotationConfig.duration = parseInt(document.getElementById('rotationDuration').value || '4');
+                updateRotationPreview();
+            });
+
+            document.getElementById('rotationDepartment')?.addEventListener('change', updateRotationPreview);
+
+            modal.showModal();
+        }
+
+        // Event listeners for Schedule Rotations modal
+        const scheduleRotationsModal = document.getElementById('scheduleRotationsModal');
+        const rotationCancelBtn = document.getElementById('rotationCancelBtn');
+        const rotationApplyBtn = document.getElementById('rotationApplyBtn');
+        const rotationSaveBtn = document.getElementById('rotationSaveBtn');
+        const generatePreviewBtn = document.getElementById('generatePreviewBtn');
+        const addShiftToSequenceBtn = document.getElementById('addShiftToSequenceBtn');
+
+        rotationCancelBtn?.addEventListener('click', () => {
+            scheduleRotationsModal?.close();
+        });
+
+        scheduleRotationsModal?.addEventListener('click', function(e) {
+            if (e.target === scheduleRotationsModal) {
+                scheduleRotationsModal.close();
+            }
+        });
+
+        rotationApplyBtn?.addEventListener('click', applyRotation);
+        rotationSaveBtn?.addEventListener('click', saveRotationConfig);
+        generatePreviewBtn?.addEventListener('click', generateRotationPreview);
+        addShiftToSequenceBtn?.addEventListener('click', addShiftToSequence);
+
+        // Import Old Schedule - Load previous period assignments
+        function importOldSchedule() {
+            // Reuse the import file input
+            importFileInput.click();
+        }
+
+        // Generate Schedule Report - Export comprehensive PDF/Excel report
+        function generateScheduleReport() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody || tbody.querySelectorAll('tr').length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule data found to generate report.');
+                return;
+            }
+
+            showConfirmModal('Generate schedule report?\n\nThis will create a comprehensive PDF/Excel report with:\n• Employee schedules\n• Shift assignments\n• Summary statistics\n• Date range information').then(confirmed => {
+                if (!confirmed) return;
+
+                // Generate both PDF (via print) and Excel (via CSV export)
+                showInfoModal('📊 Report Generation', 
+                    'Generating schedule report...\n\n' +
+                    'Options:\n' +
+                    '1. Print Schedule button → Creates printable PDF\n' +
+                    '2. Export to Excel button → Creates CSV file\n\n' +
+                    'Both formats include all schedule data for the selected period.'
+                );
+
+                // Automatically trigger export after a moment
+                setTimeout(() => {
+                    exportScheduleToCSV();
+                }, 1000);
+            });
+        }
+
+        // Save All Assignments - Save current schedule to storage
+        function saveAllAssignments() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) {
+                showInfoModal('⚠️ Error', 'No schedule assignments to save.');
+                return;
+            }
+
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule assignments to save.');
+                return;
+            }
+
+            // Get all schedule data
+            const schedule = [];
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 8) {
+                    const employee = cells[0].textContent.trim();
+                    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    const scheduleData = {
+                        employee: employee,
+                        schedule: {}
+                    };
+                    
+                    days.forEach((day, index) => {
+                        if (cells[index + 1]) {
+                            const cellBtn = cells[index + 1].querySelector('[data-cell]');
+                            scheduleData.schedule[day] = cellBtn ? cellBtn.textContent.trim() : '';
+                        }
+                    });
+                    
+                    schedule.push(scheduleData);
+                }
+            });
+
+            try {
+                localStorage.setItem('savedScheduleAssignments', JSON.stringify(schedule));
+                const currentDate = new Date().toISOString().split('T')[0];
+                localStorage.setItem('scheduleSavedDate', currentDate);
+                
+                showInfoModal('✅ Success', `Successfully saved ${schedule.length} employee schedule assignment(s)!`);
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not save schedule assignments. Error: ' + e.message);
+            }
+        }
+
+        // Reset Schedule - Clear all schedule assignments
+        function resetSchedule() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) return;
+
+            showConfirmModal('Are you sure you want to reset all schedule assignments?\n\nThis will clear all employee schedule data in the table. This action cannot be undone.').then(confirmed => {
+                if (!confirmed) return;
+
+                tbody.innerHTML = '';
+                showInfoModal('🔄 Success', 'Schedule has been reset. All assignments have been cleared.');
+            });
+        }
+
+        // Export to Payroll Sync - Export schedule in payroll-compatible format
+        function exportToPayrollSync() {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length === 0) {
+                showInfoModal('⚠️ Error', 'No schedule data found to export.');
+                return;
+            }
+
+            // Create payroll sync format (simplified JSON format for payroll system)
+            const payrollData = {
+                exportDate: new Date().toISOString(),
+                period: new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+                employees: []
+            };
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 8) {
+                    const employee = cells[0].textContent.trim();
+                    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    const employeeData = {
+                        name: employee,
+                        shifts: []
+                    };
+                    
+                    days.forEach((day, index) => {
+                        if (cells[index + 1]) {
+                            const cellBtn = cells[index + 1].querySelector('[data-cell]');
+                            const shift = cellBtn ? cellBtn.textContent.trim() : '';
+                            employeeData.shifts.push({
+                                day: day,
+                                shiftCode: shift || 'REST'
+                            });
+                        }
+                    });
+                    
+                    payrollData.employees.push(employeeData);
+                }
+            });
+
+            try {
+                const jsonString = JSON.stringify(payrollData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `payroll_sync_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showInfoModal('✅ Success', `Successfully exported ${payrollData.employees.length} employee schedule(s) in payroll sync format!`);
+            } catch (e) {
+                showInfoModal('⚠️ Error', 'Could not export to payroll sync. Error: ' + e.message);
+            }
+        }
+
+        // Add Employee Shift functionality
+        const addEmployeeShiftBtn = document.getElementById('addEmployeeShiftBtn');
+        const addEmployeeShiftModal = document.getElementById('addEmployeeShiftModal');
+        const shiftEmployeeSelect = document.getElementById('shiftEmployeeSelect');
+        const shiftCodeSelect = document.getElementById('shiftCodeSelect');
+        const shiftStartDate = document.getElementById('shiftStartDate');
+        const shiftEndDate = document.getElementById('shiftEndDate');
+        const shiftWeek = document.getElementById('shiftWeek');
+        const shiftRemarks = document.getElementById('shiftRemarks');
+        const shiftSaveBtn = document.getElementById('shiftSaveBtn');
+        const shiftCancelBtn = document.getElementById('shiftCancelBtn');
+        const selectAllDaysBtn = document.getElementById('selectAllDaysBtn');
+        const selectWeekdaysBtn = document.getElementById('selectWeekdaysBtn');
+        const clearDaysBtn = document.getElementById('clearDaysBtn');
+        const autoSyncAttendance = document.getElementById('autoSyncAttendance');
+        const useWeekSelection = document.getElementById('useWeekSelection');
+        const weekSelectionField = document.getElementById('weekSelectionField');
+        const dateRangeFields = document.getElementById('dateRangeFields');
+        
+        // Employee Picker elements
+        const employeeSearchInput = document.getElementById('employeeSearchInput');
+        const employeeCheckboxList = document.getElementById('employeeCheckboxList');
+        const selectedEmployeesTags = document.getElementById('selectedEmployeesTags');
+        const employeeSelectionCount = document.getElementById('employeeSelectionCount');
+        const selectAllEmployeesBtn = document.getElementById('selectAllEmployeesBtn');
+        const clearAllEmployeesBtn = document.getElementById('clearAllEmployeesBtn');
+        
+        // Store all employees and selected employees
+        let allEmployeesList = [];
+        let selectedEmployeesSet = new Set();
+
+        // Toggle between week selection and manual date range
+        useWeekSelection?.addEventListener('change', function() {
+            if (this.checked) {
+                // Show week selection, hide date range
+                weekSelectionField.style.display = 'block';
+                dateRangeFields.style.display = 'none';
+                // Clear date range values
+                if (shiftStartDate) shiftStartDate.value = '';
+                if (shiftEndDate) shiftEndDate.value = '';
+            } else {
+                // Show date range, hide week selection
+                weekSelectionField.style.display = 'none';
+                dateRangeFields.style.display = 'block';
+                // Clear week value
+                if (shiftWeek) shiftWeek.value = '';
+            }
+        });
+
+        // Get all employees from all departments for dropdown
+        function getAllEmployees() {
+            const allEmployees = [];
+            Object.values(mockEmployeesByDept).forEach(employees => {
+                employees.forEach(emp => {
+                    if (!allEmployees.includes(emp)) {
+                        allEmployees.push(emp);
+                    }
+                });
+            });
+            return allEmployees.sort();
+        }
+
+        // Populate employee checkbox list
+        function populateEmployeeCheckboxList(filter = '') {
+            if (!employeeCheckboxList) return;
+            
+            const employees = getAllEmployees();
+            allEmployeesList = employees;
+            
+            // Clear existing list
+            employeeCheckboxList.innerHTML = '';
+            
+            // Filter employees based on search term
+            const filteredEmployees = filter
+                ? employees.filter(emp => emp.toLowerCase().includes(filter.toLowerCase()))
+                : employees;
+            
+            if (filteredEmployees.length === 0) {
+                employeeCheckboxList.innerHTML = '<div style="padding: 12px; text-align: center; color: #6b7280; font-size: 14px;">No employees found</div>';
+                return;
+            }
+            
+                // Create checkbox for each employee
+                filteredEmployees.forEach(emp => {
+                const label = document.createElement('label');
+                label.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; border-radius: 6px; transition: background 0.2s;';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = emp;
+                checkbox.dataset.employeeName = emp;
+                checkbox.checked = selectedEmployeesSet.has(emp);
+                
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectedEmployeesSet.add(emp);
+                    } else {
+                        selectedEmployeesSet.delete(emp);
+                    }
+                    updateSelectedEmployeesTags();
+                    syncWithHiddenSelect();
+                });
+                
+                const span = document.createElement('span');
+                span.textContent = emp;
+                span.style.cssText = 'flex: 1; font-size: 14px; color: #111827;';
+                
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                employeeCheckboxList.appendChild(label);
+                
+                // Add hover effect
+                label.addEventListener('mouseenter', function() {
+                    this.style.background = '#f3f4f6';
+                });
+                label.addEventListener('mouseleave', function() {
+                    if (!checkbox.checked) {
+                        this.style.background = '';
+                    }
+                });
+                
+                // Update background if checked
+                if (checkbox.checked) {
+                    label.style.background = '#fef3c7';
+                }
+            });
+        }
+        
+        // Update selected employees tags display
+        function updateSelectedEmployeesTags() {
+            if (!selectedEmployeesTags) return;
+            
+            selectedEmployeesTags.innerHTML = '';
+            
+            if (selectedEmployeesSet.size === 0) {
+                selectedEmployeesTags.innerHTML = '<span style="color: #6b7280; font-size: 12px; align-self: center; padding: 0 8px;">No employees selected</span>';
+                if (employeeSelectionCount) employeeSelectionCount.textContent = '0 selected';
+                return;
+            }
+            
+            selectedEmployeesSet.forEach(emp => {
+                const tag = document.createElement('div');
+                tag.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.10)); border: 1px solid rgba(212,175,55,0.45); border-radius: 999px; font-size: 12px; color: #111827;';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = emp;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.textContent = '×';
+                removeBtn.style.cssText = 'background: none; border: none; color: #92400e; cursor: pointer; font-size: 16px; line-height: 1; padding: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s;';
+                removeBtn.title = 'Remove';
+                
+                removeBtn.addEventListener('mouseenter', function() {
+                    this.style.background = 'rgba(146, 64, 14, 0.2)';
+                });
+                removeBtn.addEventListener('mouseleave', function() {
+                    this.style.background = '';
+                });
+                
+                removeBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    selectedEmployeesSet.delete(emp);
+                    updateSelectedEmployeesTags();
+                    syncWithHiddenSelect();
+                    populateEmployeeCheckboxList(employeeSearchInput?.value || '');
+                });
+                
+                tag.appendChild(nameSpan);
+                tag.appendChild(removeBtn);
+                selectedEmployeesTags.appendChild(tag);
+            });
+            
+            if (employeeSelectionCount) {
+                employeeSelectionCount.textContent = `${selectedEmployeesSet.size} selected`;
+            }
+        }
+        
+        // Sync selected employees with hidden select for form validation
+        function syncWithHiddenSelect() {
+            if (!shiftEmployeeSelect) return;
+            
+            // Clear all options except the first placeholder
+            shiftEmployeeSelect.innerHTML = '<option value="">-- Select Employee(s) --</option>';
+            
+            // Add selected employees as options
+            selectedEmployeesSet.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp;
+                option.textContent = emp;
+                option.selected = true;
+                shiftEmployeeSelect.appendChild(option);
+            });
+        }
+        
+        // Legacy function for backward compatibility
+        function populateEmployeeDropdown() {
+            populateEmployeeCheckboxList();
+        }
+
+        // Populate shift code dropdown from templates
+        function populateShiftCodeDropdown() {
+            if (!shiftCodeSelect) return;
+            
+            // Get shifts from templates table
+            const tbody = tmplTable?.querySelector('tbody');
+            if (tbody) {
+                shiftCodeSelect.innerHTML = '<option value="">-- Select Shift --</option>';
+                const rows = tbody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 2) {
+                        const code = cells[0].textContent.trim();
+                        const name = cells[1].textContent.trim();
+                        const option = document.createElement('option');
+                        option.value = code;
+                        option.textContent = `${code} - ${name}`;
+                        shiftCodeSelect.appendChild(option);
+                    }
+                });
+            }
+
+            // Also add REST option
+            const restOption = document.createElement('option');
+            restOption.value = 'REST';
+            restOption.textContent = 'REST - Rest Day';
+            shiftCodeSelect.appendChild(restOption);
+        }
+
+        // Handle week selection to set date range (only for reference when not in week mode)
+        shiftWeek?.addEventListener('change', function() {
+            if (!this.value) return;
+            
+            // Only update date range if not in week selection mode (for backward compatibility)
+            if (!useWeekSelection?.checked && shiftStartDate && shiftEndDate) {
+                // Parse week input (YYYY-Www format)
+                const [year, week] = this.value.split('-W');
+                const firstDay = getDateOfISOWeek(parseInt(year), parseInt(week));
+                const lastDay = new Date(firstDay);
+                lastDay.setDate(lastDay.getDate() + 6);
+                
+                shiftStartDate.value = firstDay.toISOString().split('T')[0];
+                shiftEndDate.value = lastDay.toISOString().split('T')[0];
+            }
+        });
+
+        // Helper function to get date of ISO week
+        function getDateOfISOWeek(year, week) {
+            const simple = new Date(year, 0, 1 + (week - 1) * 7);
+            const dow = simple.getDay();
+            const ISOweekStart = simple;
+            if (dow <= 4)
+                ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+            else
+                ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+            return ISOweekStart;
+        }
+
+        // Handle date range to auto-fill end date
+        shiftStartDate?.addEventListener('change', function() {
+            // Only auto-fill if in date range mode (not week selection mode)
+            if (!useWeekSelection?.checked && this.value && !shiftEndDate.value) {
+                // If start date is set but end date is not, set end date to 6 days later
+                const start = new Date(this.value);
+                start.setDate(start.getDate() + 6);
+                shiftEndDate.value = start.toISOString().split('T')[0];
+            }
+        });
+
+        // Day selection helpers
+        selectAllDaysBtn?.addEventListener('click', function() {
+            document.querySelectorAll('input[name="shiftDays"]').forEach(cb => cb.checked = true);
+        });
+
+        selectWeekdaysBtn?.addEventListener('click', function() {
+            document.querySelectorAll('input[name="shiftDays"]').forEach(cb => {
+                const day = cb.value;
+                cb.checked = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(day);
+            });
+        });
+
+        clearDaysBtn?.addEventListener('click', function() {
+            document.querySelectorAll('input[name="shiftDays"]').forEach(cb => cb.checked = false);
+        });
+
+        // Employee search filtering
+        employeeSearchInput?.addEventListener('input', function() {
+            const searchTerm = this.value.trim();
+            populateEmployeeCheckboxList(searchTerm);
+        });
+
+        // Select All Employees button
+        selectAllEmployeesBtn?.addEventListener('click', function() {
+            const searchTerm = employeeSearchInput?.value.trim() || '';
+            const filteredEmployees = searchTerm
+                ? allEmployeesList.filter(emp => emp.toLowerCase().includes(searchTerm.toLowerCase()))
+                : allEmployeesList;
+            
+            filteredEmployees.forEach(emp => {
+                selectedEmployeesSet.add(emp);
+            });
+            
+            updateSelectedEmployeesTags();
+            syncWithHiddenSelect();
+            populateEmployeeCheckboxList(searchTerm);
+        });
+
+        // Clear All Employees button
+        clearAllEmployeesBtn?.addEventListener('click', function() {
+            selectedEmployeesSet.clear();
+            updateSelectedEmployeesTags();
+            syncWithHiddenSelect();
+            populateEmployeeCheckboxList(employeeSearchInput?.value || '');
+        });
+
+        // Find or create employee row in assignment table
+        function findOrCreateEmployeeRow(employeeName) {
+            const tbody = assignTable?.querySelector('tbody');
+            if (!tbody) return null;
+
+            // Check if row exists
+            const rows = tbody.querySelectorAll('tr');
+            for (let row of rows) {
+                const cells = row.querySelectorAll('td');
+                if (cells[0] && cells[0].textContent.trim() === employeeName) {
+                    return row;
+                }
+            }
+
+            // Create new row if not found
+            const row = document.createElement('tr');
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            let rowHtml = `<td>${employeeName}</td>`;
+            days.forEach(() => {
+                rowHtml += `<td><button class="btn white-btn" data-cell>REST</button></td>`;
+            });
+            row.innerHTML = rowHtml;
+            tbody.appendChild(row);
+            return row;
+        }
+
+        // Get day index from day name
+        function getDayIndex(dayName) {
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            return days.indexOf(dayName);
+        }
+
+        // Save shift assignment
+        shiftSaveBtn?.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Validate form - get selected employees from the set
+            const selectedEmployees = Array.from(selectedEmployeesSet);
+
+            if (selectedEmployees.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please select at least one employee.');
+                return;
+            }
+
+            if (!shiftCodeSelect.value) {
+                showInfoModal('⚠️ Validation Error', 'Please select a shift code.');
+                return;
+            }
+
+            // Validate based on selection mode
+            if (useWeekSelection?.checked) {
+                if (!shiftWeek.value) {
+                    showInfoModal('⚠️ Validation Error', 'Please select a week.');
+                    return;
+                }
+            } else {
+                if (!shiftStartDate.value) {
+                    showInfoModal('⚠️ Validation Error', 'Please select a start date.');
+                    return;
+                }
+            }
+
+            const selectedDays = Array.from(document.querySelectorAll('input[name="shiftDays"]:checked'))
+                .map(cb => cb.value);
+
+            if (selectedDays.length === 0) {
+                showInfoModal('⚠️ Validation Error', 'Please select at least one day of the week.');
+                return;
+            }
+
+            // Process assignment
+            const shiftCode = shiftCodeSelect.value;
+            
+            // Handle date/week based on selection mode
+            let startDate, endDate;
+            if (useWeekSelection?.checked && shiftWeek.value) {
+                // Parse week input (YYYY-Www format)
+                const [year, week] = shiftWeek.value.split('-W');
+                startDate = getDateOfISOWeek(parseInt(year), parseInt(week));
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 6);
+            } else {
+                startDate = new Date(shiftStartDate.value);
+                endDate = shiftEndDate.value ? new Date(shiftEndDate.value) : new Date(startDate);
+                endDate.setDate(startDate.getDate() + 6); // Default to one week if end date not set
+            }
+
+            const btnClass = getShiftButtonClass(shiftCode);
+            let assignmentsMade = 0;
+
+            selectedEmployees.forEach(employeeName => {
+                const row = findOrCreateEmployeeRow(employeeName);
+                if (!row) return;
+
+                const cells = row.querySelectorAll('td');
+                selectedDays.forEach(dayName => {
+                    const dayIndex = getDayIndex(dayName);
+                    if (dayIndex >= 0 && cells[dayIndex + 1]) {
+                        const cellBtn = cells[dayIndex + 1].querySelector('[data-cell]');
+                        if (cellBtn) {
+                            cellBtn.textContent = shiftCode;
+                            cellBtn.className = 'btn ' + btnClass;
+                            assignmentsMade++;
+                        }
+                    }
+                });
+            });
+
+            // Auto-sync with attendance if enabled
+            if (autoSyncAttendance.checked) {
+                // In production, this would sync with attendance system
+                console.log('Auto-syncing shifts with attendance system...');
+            }
+
+            // Save remarks if provided (could store in data attribute)
+            if (shiftRemarks.value.trim()) {
+                console.log('Remarks:', shiftRemarks.value);
+                // Store remarks - could use data attributes or localStorage
+            }
+
+            showInfoModal('✅ Success', 
+                `Successfully assigned ${shiftCode} to ${selectedEmployees.length} employee(s) for ${selectedDays.length} day(s).\n\n` +
+                `Total assignments: ${assignmentsMade}\n` +
+                `${selectedEmployees.length > 1 ? '\n✅ Bulk assignment completed!' : ''}`
+            );
+
+            // Reset form and close modal
+            resetShiftForm();
+            addEmployeeShiftModal?.close();
+        });
+
+        // Cancel button
+        shiftCancelBtn?.addEventListener('click', function() {
+            resetShiftForm();
+            addEmployeeShiftModal?.close();
+        });
+
+        // Close modal on backdrop click
+        addEmployeeShiftModal?.addEventListener('click', function(e) {
+            if (e.target === addEmployeeShiftModal) {
+                resetShiftForm();
+                addEmployeeShiftModal.close();
+            }
+        });
+
+        // Reset form
+        function resetShiftForm() {
+            editCellContext = null;
+            
+            // Clear employee selections
+            selectedEmployeesSet.clear();
+            if (employeeSearchInput) employeeSearchInput.value = '';
+            updateSelectedEmployeesTags();
+            syncWithHiddenSelect();
+            populateEmployeeCheckboxList('');
+            
+            if (shiftCodeSelect) shiftCodeSelect.selectedIndex = 0;
+            if (shiftStartDate) shiftStartDate.value = '';
+            if (shiftEndDate) shiftEndDate.value = '';
+            if (shiftWeek) shiftWeek.value = '';
+            if (shiftRemarks) shiftRemarks.value = '';
+            // Reset checkboxes to weekdays
+            document.querySelectorAll('input[name="shiftDays"]').forEach(cb => {
+                cb.checked = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(cb.value);
+            });
+            if (autoSyncAttendance) autoSyncAttendance.checked = true;
+            // Reset date selection mode to week selection (default)
+            if (useWeekSelection) {
+                useWeekSelection.checked = true;
+                if (weekSelectionField) weekSelectionField.style.display = 'block';
+                if (dateRangeFields) dateRangeFields.style.display = 'none';
+            }
+            // Reset modal title
+            const modalTitle = document.getElementById('addShiftModalTitle');
+            if (modalTitle) {
+                modalTitle.textContent = 'Add Employee Shift';
+            }
+        }
+
+        // Open modal and initialize
+        addEmployeeShiftBtn?.addEventListener('click', function() {
+            // Reset edit context for new entry
+            editCellContext = null;
+            
+            // Reset modal title
+            const modalTitle = document.getElementById('addShiftModalTitle');
+            if (modalTitle) {
+                modalTitle.textContent = 'Add Employee Shift';
+            }
+
+            // Reset form (this will set default to week selection mode)
+            resetShiftForm();
+
+            // Ensure proper visibility
+            if (useWeekSelection?.checked) {
+                if (weekSelectionField) weekSelectionField.style.display = 'block';
+                if (dateRangeFields) dateRangeFields.style.display = 'none';
+            } else {
+                if (weekSelectionField) weekSelectionField.style.display = 'none';
+                if (dateRangeFields) dateRangeFields.style.display = 'block';
+                // Set default start date to today when using date range mode
+                if (shiftStartDate) {
+                    shiftStartDate.value = new Date().toISOString().split('T')[0];
+                }
+            }
+
+            // Populate employee checkbox list and shift code dropdown
+            populateEmployeeCheckboxList('');
+            populateShiftCodeDropdown();
+
+            // Open modal
+            addEmployeeShiftModal?.showModal();
+        });
+
+        // Initialize dropdowns on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            populateEmployeeCheckboxList('');
+            populateShiftCodeDropdown();
+        });
+
+        // Tools & Actions button event handlers
+        swapRequestsBtn?.addEventListener('click', openShiftSwapRequests);
+        scheduleRotationsBtn?.addEventListener('click', configureScheduleRotations);
+        importOldScheduleBtn?.addEventListener('click', importOldSchedule);
+        generateReportBtn?.addEventListener('click', generateScheduleReport);
+        saveAllAssignmentsBtn?.addEventListener('click', saveAllAssignments);
+        resetScheduleBtn?.addEventListener('click', resetSchedule);
+        exportPayrollSyncBtn?.addEventListener('click', exportToPayrollSync);
+    </script>
+</body>
+</html>
+
+

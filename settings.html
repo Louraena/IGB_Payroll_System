@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item is-active" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">System Settings</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <!-- Page Overview -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">⚙️ System Settings</h2>
+                        <div class="page__actions">
+                            <input class="input" placeholder="🔍 Search Settings" id="searchSettings" style="min-width:220px;">
+                            <div class="muted" id="lastUpdated">🕓 Last Updated: Oct 31, 2025, 02:34 PM</div>
+                        </div>
+                    </div>
+                    <p class="muted">A centralized configuration area that allows administrators to control branding, preferences, notifications, and system behavior of the IGB Payroll System.</p>
+                </section>
+
+                <!-- Company Profile & Branding -->
+                <section class="card" style="border-color:#ef4444; box-shadow: 0 0 0 1px rgba(239,68,68,0.15) inset;">
+                    <h3 class="card__title" style="background:#ef4444;color:white;padding:8px;border-radius:8px;">🏢 Company Profile & Branding</h3>
+                    <div class="grid" style="margin-top:8px; align-items:start;">
+                        <div class="qr-box" style="gap:10px;">
+                            <img id="brandLogo" src="" alt="Logo" style="width:120px;height:120px;border-radius:12px;object-fit:cover;border:1px solid var(--border);">
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <label class="btn"><input type="file" id="uploadLogo" accept=".png,.jpg,.jpeg" hidden> 🖼️ Upload New Logo</label>
+                                <button class="btn btn-danger" id="removeLogo">❌ Remove Logo</button>
+                            </div>
+                        </div>
+                        <div class="grid" style="gap:8px;">
+                            <label class="field"><span>Website / System Name</span><input class="input" id="sysName" value="IGB Payroll System"></label>
+                            <label class="field"><span>Company Name</span><input class="input" id="compName" value="IGB Solutions Inc."></label>
+                            <label class="field"><span>Company Address</span><input class="input" id="compAddr" value="23rd St., Makati City"></label>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <label class="field" style="flex:1;min-width:220px;"><span>Contact Email</span><input class="input" id="compEmail" value="info@igbpayroll.com"></label>
+                                <label class="field" style="flex:1;min-width:160px;"><span>Phone</span><input class="input" id="compPhone" value="(02) 998-4356"></label>
+                            </div>
+                            <label class="field"><span>Company Description</span><input class="input" id="compDesc" placeholder="Short tagline shown on login and reports footer."></label>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <button class="btn btn-primary" id="brandSave">💾 Save Changes</button>
+                                <button class="btn" id="brandReset">🔄 Reset to Default Branding</button>
+                                <button class="btn" id="brandPreview">👁️ Preview Header Display</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- System Preferences -->
+                <section class="card" style="border-color:#111827; box-shadow: 0 0 0 1px rgba(17,24,39,0.15) inset;">
+                    <h3 class="card__title" style="background:#111827;color:white;padding:8px;border-radius:8px;">⚙️ System Preferences</h3>
+                    <div class="grid" style="margin-top:8px;">
+                        <label class="field"><span>Date Format</span><select class="input" id="prefDate"><option>MM/DD/YYYY</option><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option></select></label>
+                        <label class="field"><span>Currency Symbol</span><select class="input" id="prefCur"><option>₱</option><option>$</option><option>€</option></select></label>
+                        <label class="field"><span>Time Zone</span><select class="input" id="prefTz"><option>Philippine Standard Time (GMT+8)</option><option>GMT</option><option>UTC</option></select></label>
+                        <label class="field"><span>Decimal Precision</span><select class="input" id="prefDec"><option>0</option><option>2</option><option>3</option><option>4</option></select></label>
+                        <label class="field"><span>Theme Mode</span><select class="input" id="prefTheme"><option>Light</option><option>Dark</option></select></label>
+                        <label class="field" style="grid-column:1/-1;"><span>Default Report Footer Note</span><input class="input" id="prefNote" value="This document is system-generated."></label>
+                    </div>
+                    <div class="modal__footer" style="justify-content:flex-start;">
+                        <button class="btn btn-danger" id="prefApply">Apply Changes</button>
+                        <button class="btn" id="prefRestore">Restore Default Preferences</button>
+                    </div>
+                </section>
+
+                <!-- Notification Settings -->
+                <section class="card" style="border-color:#ef4444; box-shadow: 0 0 0 1px rgba(239,68,68,0.15) inset;">
+                    <h3 class="card__title" style="background:#ef4444;color:white;padding:8px;border-radius:8px;">🔔 Notification Settings</h3>
+                    <div class="grid" style="margin-top:8px;">
+                        <div>
+                            <div class="card__title">📧 Email Alerts</div>
+                            <label><input type="checkbox" id="nEmailFinal"> Payroll finalized</label><br>
+                            <label><input type="checkbox" id="nEmailLeave"> Leave approved/rejected</label><br>
+                            <label><input type="checkbox" id="nEmailSys"> System updates / announcements</label>
+                        </div>
+                        <div>
+                            <div class="card__title">📱 SMS Alerts</div>
+                            <label><input type="checkbox" id="nSmsPayslip"> Payslip sent</label><br>
+                            <label><input type="checkbox" id="nSmsOT"> Overtime request approved</label>
+                        </div>
+                        <div>
+                            <div class="card__title">🧠 Admin Dashboard Alerts</div>
+                            <label><input type="checkbox" id="nOnscreen" checked> On-screen notifications</label>
+                        </div>
+                    </div>
+                    <div class="modal__footer" style="justify-content:flex-start;">
+                        <button class="btn" id="testEmail">Test Email</button>
+                        <button class="btn" id="testSms">Test SMS</button>
+                        <button class="btn btn-primary" id="notifSave">Save Notification Preferences</button>
+                    </div>
+                </section>
+
+                <!-- System Maintenance & Updates -->
+                <section class="card" style="border-color:#111827; box-shadow: 0 0 0 1px rgba(17,24,39,0.15) inset;">
+                    <h3 class="card__title" style="background:#111827;color:white;padding:8px;border-radius:8px;">🧩 System Maintenance & Updates</h3>
+                    <div class="grid" style="margin-top:8px;">
+                        <label class="field"><span>System Version</span><input class="input" id="sysVer" value="v3.2.5 Stable" disabled></label>
+                        <label class="field"><span>Check for Updates</span><select class="input" id="updMode"><option>Manual</option><option>Auto</option></select></label>
+                        <label class="field"><span>Maintenance Mode</span><select class="input" id="maintMode"><option>OFF</option><option>ON</option></select></label>
+                        <div class="field"><span>Database Optimization</span><button class="btn" id="dbOptimize">Run Optimization</button></div>
+                        <div class="field"><span>Error Logs</span><button class="btn" id="viewLogs">View Logs</button></div>
+                    </div>
+                    <p class="muted">When Maintenance Mode is ON, employees see “System Under Maintenance.”</p>
+                </section>
+
+                <!-- Footer Actions -->
+                <section class="card" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="saveAll">💾 Save All Settings</button>
+                    <button class="btn" id="resetAll">🔄 Reset All to Defaults</button>
+                    <button class="btn" id="backupNow">🧱 Backup Now</button>
+                </section>
+
+                <!-- Logs Modal -->
+                <dialog id="logsModal" class="modal">
+                    <form method="dialog" class="modal__body">
+                        <h3 class="modal__title">System Error Logs</h3>
+                        <ul class="log">
+                            <li>[2025-10-31 12:12] WARN: Missing department mapping in import.</li>
+                            <li>[2025-10-31 10:44] INFO: Payroll batch recompute completed.</li>
+                        </ul>
+                        <div class="modal__footer"><button class="btn" value="cancel">Close</button></div>
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="settings.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

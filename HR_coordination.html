@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Coordination & Communication</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item is-active" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Coordination & Communication</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🧠 Coordination & Communication</h2>
+                    </div>
+                </section>
+
+                <!-- Metallic header with right-aligned quick actions -->
+                <section class="coord__headerbar" aria-label="Header tools">
+                    <div class="coord__head-left">
+                        <div class="coord__title">Coordination & Communication</div>
+                        <div class="coord__subtitle muted">Stay connected with Admin and keep HR activities transparent and updated.</div>
+                    </div>
+                    <div class="coord__head-right">
+                        <button class="btn btn--silver" id="btnNewMsg">📨 New Message</button>
+                        <button class="btn btn--silver-outline" id="btnViewNotifs">🔔 View Notifications</button>
+                        <button class="btn btn--gold-outline" id="btnLogsHistory">🗂️ Logs History</button>
+                    </div>
+                </section>
+
+                <!-- Main grid: left communications, right feeds/logs -->
+                <section class="coord__grid">
+                    <div class="coord__left">
+                        <!-- Feedback & Requests -->
+                        <div class="card card--metal">
+                            <div class="card__title">💬 Feedback & Requests</div>
+                            <div class="form__row">
+                                <label class="form__label" for="fbSubject">🏷️ Subject</label>
+                                <input id="fbSubject" class="form__input" type="text" placeholder="e.g., Payroll formula adjustment">
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="fbBody">✉️ Message Body</label>
+                                <textarea id="fbBody" class="form__input" rows="5" placeholder="Enter details…"></textarea>
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="fbFile">📎 Attach File (Optional)</label>
+                                <input id="fbFile" class="form__input" type="file" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx">
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--gold" id="btnSendFeedback">📤 Send to Administrator</button>
+                                <button class="btn btn--silver-outline" id="btnClearFeedback">🗑️ Clear Form</button>
+                            </div>
+                        </div>
+
+                        <!-- HR Notes & Memos -->
+                        <div class="card card--metal">
+                            <div class="card__title">🧾 HR Notes & Memos</div>
+                            <div class="notes__controls">
+                                <input id="noteSearch" class="form__input" type="text" placeholder="Search note by keyword…">
+                                <div class="notes__add">
+                                    <input id="noteInput" class="form__input" type="text" placeholder="📝 Add New Note">
+                                    <button class="btn btn--silver" id="btnAddNote">Add</button>
+                                </div>
+                            </div>
+                            <div class="notes__list" id="notesList">
+                                <!-- Sample notes -->
+                                <div class="note" data-pinned="true">
+                                    <div class="note__meta"><span class="pin">📌</span> <span class="time">10/30/2025 09:12</span></div>
+                                    <div class="note__text" contenteditable="false">Follow up with Admin on shift calendar sync.</div>
+                                    <div class="note__actions">
+                                        <button class="link" data-action="pin">Pin</button>
+                                        <button class="link" data-action="edit">Edit</button>
+                                        <button class="link" data-action="delete">Delete</button>
+                                    </div>
+                                </div>
+                                <div class="note">
+                                    <div class="note__meta"><span class="pin" aria-hidden="true"></span> <span class="time">10/29/2025 15:45</span></div>
+                                    <div class="note__text" contenteditable="false">Prepare memo for OT policy reminder.</div>
+                                    <div class="note__actions">
+                                        <button class="link" data-action="pin">Pin</button>
+                                        <button class="link" data-action="edit">Edit</button>
+                                        <button class="link" data-action="delete">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--gold" id="btnSaveNotes">💾 Save Notes</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coord__right">
+                        <!-- System Announcements -->
+                        <div class="card card--metal">
+                            <div class="card__title">📢 System Announcements</div>
+                            <div class="tabs tabs--filters" role="tablist" aria-label="Announcements filter">
+                                <button class="tab is-active" data-filter="all">All</button>
+                                <button class="tab" data-filter="unread">Unread</button>
+                                <button class="tab" data-filter="important">Important</button>
+                            </div>
+                            <div class="ann__list" id="annList">
+                                <article class="ann ann--important" data-status="unread">
+                                    <div class="ann__title">🏷️ System Maintenance on Nov 10</div>
+                                    <div class="ann__meta muted">📅 Posted 10/28/2025</div>
+                                    <div class="ann__preview">Maintenance window 12:00 AM – 2:00 AM. Payroll services may be unavailable.</div>
+                                    <button class="link ann__toggle">View Full</button>
+                                    <div class="ann__full" hidden>
+                                        Full details: Scheduled database upgrades and server patching to improve reliability.
+                                    </div>
+                                </article>
+                                <article class="ann" data-status="read">
+                                    <div class="ann__title">🏷️ New Remittance Forms Uploaded</div>
+                                    <div class="ann__meta muted">📅 Posted 10/25/2025</div>
+                                    <div class="ann__preview">Updated SSS R5 and PhilHealth RF-1 templates are now available.</div>
+                                    <button class="link ann__toggle">View Full</button>
+                                    <div class="ann__full" hidden>
+                                        You can access the latest templates via Settings → Remittance templates.
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+
+                        <!-- Notifications & Reminders -->
+                        <div class="card card--metal">
+                            <div class="card__title">🔔 Notifications & Reminders</div>
+                            <div class="notif__grid">
+                                <div class="notif__col">
+                                    <div class="notif__heading">Approvals</div>
+                                    <div class="notif__item">
+                                        <span class="dot dot--active" title="active"></span>
+                                        <div class="notif__body">Leave request pending approval — <a href="#" class="link">View Details</a></div>
+                                        <div class="notif__time muted">10/30/2025 10:05</div>
+                                    </div>
+                                    <div class="notif__item">
+                                        <span class="dot"></span>
+                                        <div class="notif__body">OT approval reminder — <a href="#" class="link">View Details</a></div>
+                                        <div class="notif__time muted">10/29/2025 17:20</div>
+                                    </div>
+                                </div>
+                                <div class="notif__col">
+                                    <div class="notif__heading">Reminders</div>
+                                    <div class="notif__item">
+                                        <span class="dot dot--active"></span>
+                                        <div class="notif__body">Payroll cutoff ends tomorrow — <a href="#" class="link">View Details</a></div>
+                                        <div class="notif__time muted">10/30/2025 08:00</div>
+                                    </div>
+                                    <div class="notif__item">
+                                        <span class="dot"></span>
+                                        <div class="notif__body">File SSS contribution by Nov 5 — <a href="#" class="link">Open</a></div>
+                                        <div class="notif__time muted">10/28/2025 16:00</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--silver" id="btnMarkAll">Mark All as Read</button>
+                            </div>
+                        </div>
+
+                        <!-- Activity History / Message Log -->
+                        <div class="card card--metal">
+                            <div class="card__title">📊 Activity History / Message Log</div>
+                            <div class="timeline" id="timeline">
+                                <div class="tl__item">
+                                    <div class="tl__time">10/30/2025 09:30</div>
+                                    <div class="tl__who">👤 Admin</div>
+                                    <div class="tl__msg">Approved OT policy update draft.</div>
+                                    <div class="tl__att">📎</div>
+                                </div>
+                                <div class="tl__item">
+                                    <div class="tl__time">10/29/2025 14:02</div>
+                                    <div class="tl__who">👤 HR</div>
+                                    <div class="tl__msg">Submitted feedback on payroll rounding rules.</div>
+                                    <div class="tl__att"></div>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--gold-outline" id="btnExportPdf">Export PDF</button>
+                                <button class="btn btn--gold-outline" id="btnExportCsv">Export CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer action bar -->
+                <section class="coord__footerbar">
+                    <div class="footer__actions">
+                        <button class="btn btn--gold" id="btnSaveAll">💾 Save Notes</button>
+                        <button class="btn btn--silver" id="btnRefresh">🔄 Refresh Feed</button>
+                        <button class="btn btn--gold-outline" id="btnExportLog">📤 Export Communications Log</button>
+                        <button class="btn btn--silver-outline" id="btnClearOld">🧹 Clear Old Messages</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div class="toast" id="coordToast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Page styles -->
+    <style>
+        :root {
+            --gold-500: #D4AF37;
+            --gold-600: #b88900;
+            --silver-200: #cfcfcf;
+            --silver-150: #e9e9e9;
+            --silver-100: #f7f7f7;
+            --text: #1a1a1a;
+            --muted: #5b5b5b;
+            --shadow: rgba(0,0,0,0.08);
+            --green: #198754;
+            --gray: #9a9a9a;
+        }
+
+        /* Header bar */
+        .coord__headerbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom: 2px solid var(--gold-500); border-radius: 10px; box-shadow: 0 2px 8px var(--shadow); padding: 12px; margin-bottom: 12px; }
+        .coord__title { font-weight: 800; color: var(--gold-600); }
+        .coord__subtitle { font-size: 12px; color: var(--muted); }
+        .coord__head-right { display: flex; gap: 8px; }
+
+        /* Grid */
+        .coord__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+        .coord__left, .coord__right { display: grid; gap: 12px; }
+
+        /* Card & form */
+        .card--metal { border: 1px solid var(--gold-500); border-radius: 14px; background: linear-gradient(180deg, #ffffff, var(--silver-100)); box-shadow: 0 2px 10px var(--shadow); padding: 12px; }
+        .card--metal:hover { box-shadow: 0 6px 18px var(--shadow); }
+        .card__title { font-weight: 700; color: var(--gold-600); margin-bottom: 8px; }
+        .form__row { display: grid; gap: 6px; margin-bottom: 8px; }
+        .form__label { font-weight: 600; }
+        .form__input { background: #fff; border: 1px solid var(--silver-200); border-radius: 10px; padding: 10px 12px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+        /* Buttons */
+        .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px var(--shadow); }
+        .btn--gold { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; }
+        .btn--gold-outline { background: transparent; color: var(--gold-600); border: 2px solid var(--gold-500); }
+        .btn--silver { background: linear-gradient(180deg, var(--silver-150), var(--silver-200)); color: #222; }
+        .btn--silver-outline { background: transparent; color: #222; border: 2px solid var(--silver-200); }
+        .link { background: transparent; border: none; color: var(--gold-600); font-weight: 600; cursor: pointer; }
+
+        /* Announcements */
+        .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--silver-150); margin-bottom: 8px; }
+        .tab { background: transparent; border: none; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+        .tab.is-active { color: var(--gold-600); }
+        .ann__list { display: grid; gap: 10px; }
+        .ann { border: 1px solid var(--silver-200); background: #fff; border-radius: 12px; padding: 10px; position: relative; }
+        .ann:hover { box-shadow: inset 4px 0 0 var(--gold-500); }
+        .ann--important { box-shadow: inset 4px 0 0 var(--gold-500); }
+        .ann__title { font-weight: 700; }
+        .ann__preview { margin: 6px 0; }
+
+        /* Notes */
+        .notes__controls { display: grid; gap: 8px; margin-bottom: 8px; }
+        .notes__add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .notes__list { display: grid; gap: 8px; }
+        .note { border: 1px dashed var(--silver-200); background: linear-gradient(180deg, #fffffe, #f9f9f9); border-radius: 12px; padding: 10px; box-shadow: 0 2px 6px var(--shadow); }
+        .note[data-pinned="true"] { border-style: solid; }
+        .note__meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+        .note__text { margin: 6px 0; }
+        .note__actions { display: flex; gap: 10px; }
+        .pin { color: var(--gold-600); }
+
+        /* Notifications */
+        .notif__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .notif__heading { font-weight: 700; color: var(--gold-600); margin-bottom: 6px; }
+        .notif__item { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--silver-200); border-radius: 10px; padding: 8px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #bdbdbd; box-shadow: 0 0 0 3px rgba(0,0,0,0.03) inset; }
+        .dot--active { background: var(--gold-600); }
+
+        /* Timeline */
+        .timeline { background: linear-gradient(180deg, var(--silver-100), #fff); border: 1px solid var(--silver-200); border-radius: 12px; padding: 10px; display: grid; gap: 10px; }
+        .tl__item { display: grid; grid-template-columns: 140px 80px 1fr 30px; gap: 8px; align-items: center; }
+        .tl__time { color: var(--muted); }
+        .tl__who { font-weight: 700; }
+
+        /* Footer bar */
+        .coord__footerbar { margin-top: 16px; }
+        .footer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        /* Toast */
+        .toast { position: fixed; right: 16px; bottom: 16px; background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); font-weight: 700; }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .coord__grid { grid-template-columns: 1fr; }
+            .notif__grid { grid-template-columns: 1fr; }
+            .tl__item { grid-template-columns: 120px 70px 1fr 30px; }
+        }
+    </style>
+
+    <!-- Page behavior -->
+    <script>
+        (function(){
+            const toast = document.getElementById('coordToast');
+            function showToast(msg){
+                toast.textContent = msg;
+                toast.removeAttribute('hidden');
+                setTimeout(()=> toast.setAttribute('hidden',''), 2000);
+            }
+
+            // Feedback form actions
+            const fbSubject = document.getElementById('fbSubject');
+            const fbBody = document.getElementById('fbBody');
+            const fbFile = document.getElementById('fbFile');
+            document.getElementById('btnSendFeedback').addEventListener('click', ()=>{
+                if(!fbSubject.value.trim() || !fbBody.value.trim()){
+                    showToast('Please fill in Subject and Message');
+                    return;
+                }
+                showToast('✅ Feedback sent successfully!');
+                fbSubject.value = ''; fbBody.value=''; fbFile.value='';
+            });
+            document.getElementById('btnClearFeedback').addEventListener('click', ()=>{ fbSubject.value=''; fbBody.value=''; fbFile.value=''; });
+
+            // Announcements filters & expand
+            const annList = document.getElementById('annList');
+            document.querySelectorAll('.tabs button').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('is-active'));
+                    btn.classList.add('is-active');
+                    const filter = btn.getAttribute('data-filter');
+                    annList.querySelectorAll('.ann').forEach(a=>{
+                        const status = a.getAttribute('data-status') || 'read';
+                        const isImportant = a.classList.contains('ann--important');
+                        const keep = filter==='all' || (filter==='unread' && status==='unread') || (filter==='important' && isImportant);
+                        a.style.display = keep ? '' : 'none';
+                    });
+                });
+            });
+            annList.querySelectorAll('.ann__toggle').forEach(tg=>{
+                tg.addEventListener('click', ()=>{
+                    const full = tg.nextElementSibling;
+                    const hidden = full.hasAttribute('hidden');
+                    full.toggleAttribute('hidden', !hidden ? true : false);
+                    tg.textContent = hidden ? 'Hide' : 'View Full';
+                });
+            });
+
+            // Notes add/edit/delete/pin and search
+            const notesList = document.getElementById('notesList');
+            const noteInput = document.getElementById('noteInput');
+            const noteSearch = document.getElementById('noteSearch');
+            function noteTemplate(text){
+                const now = new Date();
+                const ts = now.toLocaleDateString()+' '+now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+                const wrap = document.createElement('div');
+                wrap.className = 'note';
+                wrap.innerHTML = `
+                    <div class="note__meta"><span class="pin" aria-hidden="true"></span> <span class="time">${ts}</span></div>
+                    <div class="note__text" contenteditable="false"></div>
+                    <div class="note__actions">
+                        <button class="link" data-action="pin">Pin</button>
+                        <button class="link" data-action="edit">Edit</button>
+                        <button class="link" data-action="delete">Delete</button>
+                    </div>`;
+                wrap.querySelector('.note__text').textContent = text;
+                return wrap;
+            }
+            document.getElementById('btnAddNote').addEventListener('click', ()=>{
+                const val = noteInput.value.trim();
+                if(!val) return;
+                const el = noteTemplate(val);
+                notesList.appendChild(el);
+                noteInput.value = '';
+                showToast('Note added');
+            });
+            notesList.addEventListener('click', (e)=>{
+                const btn = e.target.closest('button[data-action]');
+                if(!btn) return;
+                const note = btn.closest('.note');
+                const action = btn.getAttribute('data-action');
+                if(action==='delete') { note.remove(); showToast('Note deleted'); return; }
+                if(action==='pin') { const pinned = note.getAttribute('data-pinned')==='true'; note.toggleAttribute('data-pinned', !pinned); if(!pinned) notesList.prepend(note); showToast(pinned? 'Unpinned' : 'Pinned'); return; }
+                if(action==='edit') {
+                    const txt = note.querySelector('.note__text');
+                    const isEdit = txt.getAttribute('contenteditable')==='true';
+                    txt.setAttribute('contenteditable', isEdit? 'false' : 'true');
+                    txt.focus();
+                    btn.textContent = isEdit? 'Edit' : 'Save';
+                    if(isEdit) showToast('Note saved');
+                }
+            });
+            noteSearch.addEventListener('input', ()=>{
+                const q = noteSearch.value.toLowerCase();
+                notesList.querySelectorAll('.note').forEach(n=>{
+                    const txt = n.querySelector('.note__text').textContent.toLowerCase();
+                    n.style.display = txt.includes(q) ? '' : 'none';
+                });
+            });
+
+            // Notifications
+            document.getElementById('btnMarkAll').addEventListener('click', ()=>{
+                document.querySelectorAll('.notif__item .dot').forEach(d=> d.classList.remove('dot--active'));
+                showToast('All notifications marked as read');
+            });
+
+            // Header quick actions
+            document.getElementById('btnNewMsg').addEventListener('click', ()=> showToast('New message composer opened'));
+            document.getElementById('btnViewNotifs').addEventListener('click', ()=> showToast('Showing notifications'));
+            document.getElementById('btnLogsHistory').addEventListener('click', ()=> showToast('Opening logs history'));
+
+            // Timeline export stubs
+            document.getElementById('btnExportPdf').addEventListener('click', ()=> showToast('Log exported to PDF'));
+            document.getElementById('btnExportCsv').addEventListener('click', ()=> showToast('Log exported to CSV'));
+
+            // Footer actions
+            document.getElementById('btnSaveAll').addEventListener('click', ()=> showToast('Notes saved'));
+            document.getElementById('btnRefresh').addEventListener('click', ()=> showToast('Feed refreshed'));
+            document.getElementById('btnExportLog').addEventListener('click', ()=> showToast('Communications log exported'));
+            document.getElementById('btnClearOld').addEventListener('click', ()=> { document.getElementById('timeline').innerHTML=''; showToast('Old messages cleared'); });
+        })();
+    </script>
+</body>
+</html>
+
+

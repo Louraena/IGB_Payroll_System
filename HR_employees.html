@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Employee Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        .nav__badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 6px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .badge.success {
+            background: #f2fff4;
+            color: #107a2e;
+            border: 1px solid #8ad09b;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item is-active" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                    <span class="nav__badge" id="updateRequestsBadge" style="display:none;">0</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Employee Management</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🧑‍💼 Employee Management</h2>
+                        <div style="display:flex; gap:8px; margin-top:12px;">
+                            <button class="btn" id="tabEmployeeList" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">📋 Employee List</button>
+                            <button class="btn" id="tabUpdateRequests">✏️ Profile Update Requests <span class="badge" id="pendingCountBadge" style="display:none;">0</span></button>
+                            <button class="btn" id="tabDocumentVerification">📄 Document Verification <span class="badge" id="docVerificationBadge" style="display:none;">0</span></button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employee List Section -->
+                <section id="employeeListSection" class="card" style="display:grid; grid-template-columns: 320px 1fr; gap:10px; align-items:start;">
+                    <!-- 🔍 Search & Filter Panel (Left Sidebar) -->
+                    <aside class="card" style="position:sticky; top:84px; align-self:start;">
+                        <h3 class="card__title" style="color: var(--brand);">🔍 Search & Filter</h3>
+                        <div class="grid" style="grid-template-columns:1fr; gap:8px;">
+                            <label class="field"><span>🔤 Search Employee</span><input id="fSearch" class="input" placeholder="Name or Employee ID"></label>
+                            <label class="field"><span>🏢 Department</span><input id="fDept" class="input" placeholder="Select department"></label>
+                            <label class="field"><span>💼 Position</span><input id="fPos" class="input" placeholder="Select position"></label>
+                            <label class="field"><span>⚙️ Status</span>
+                                <select id="fStatus" class="input">
+                                    <option>Active</option>
+                                    <option>Resigned</option>
+                                    <option>All</option>
+                                </select>
+                            </label>
+                            <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                                <label class="field"><span>📆 Hired From</span><input id="fFrom" class="input" type="date"></label>
+                                <label class="field"><span>📆 To</span><input id="fTo" class="input" type="date"></label>
+                            </div>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn" id="applyFiltersBtn" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">🔎 Apply Filters</button>
+                            <button class="btn" id="clearFiltersBtn">🔄 Clear Filters</button>
+                        </div>
+                    </aside>
+
+                    <!-- 📋 Employee List Table (Right Main Panel) -->
+                    <section class="card" aria-labelledby="empListTitle">
+                        <h3 class="card__title" id="empListTitle">📋 Employee List</h3>
+                        <div style="overflow:auto;">
+                            <table class="table" id="empTable">
+                                <thead>
+                                    <tr>
+                                        <th>Employee ID</th>
+                                        <th>Full Name</th>
+                                        <th>Department</th>
+                                        <th>Position</th>
+                                        <th>Employment Status</th>
+                                        <th>Rate</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-emp-id="EMP-001">
+                                        <td>EMP-001</td>
+                                        <td>Dela Cruz, Juan</td>
+                                        <td>IT</td>
+                                        <td>Software Dev</td>
+                                        <td><span class="badge success">Active</span></td>
+                                        <td>₱30,000</td>
+                                        <td><button class="btn" data-action="edit">✏️ Edit</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="modal__footer" style="justify-content:space-between;">
+                            <div class="muted">Showing 1–20 of 155</div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn">Prev</button>
+                                <button class="btn">Next</button>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- Profile Update Requests Section -->
+                <section id="updateRequestsSection" class="card" style="display:none;">
+                    <h3 class="card__title">✏️ Profile Update Requests</h3>
+                    
+                    <!-- Filters -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px; padding:12px; background:#f9fafb; border-radius:8px;">
+                        <label class="field">
+                            <span>📂 Category</span>
+                            <select id="filterCategory" class="input">
+                                <option value="">All Categories</option>
+                                <option value="Personal Info">Personal Info</option>
+                                <option value="Government IDs">Government IDs</option>
+                                <option value="Bank Info">Bank Info</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>📊 Status</span>
+                            <select id="filterStatus" class="input">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="more_info">Request More Info</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>📆 From Date</span>
+                            <input id="filterDateFrom" class="input" type="date">
+                        </label>
+                        <label class="field">
+                            <span>📆 To Date</span>
+                            <input id="filterDateTo" class="input" type="date">
+                        </label>
+                        <div style="display:flex; align-items:flex-end; gap:8px;">
+                            <button class="btn" id="clearUpdateFilters" style="margin-top:0;">🔄 Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Update Requests Table -->
+                    <div style="overflow:auto;">
+                        <table class="table" id="updateRequestsTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Category</th>
+                                    <th>Update Type</th>
+                                    <th>Current Value</th>
+                                    <th>New Value</th>
+                                    <th>Request Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="updateRequestsBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal__footer" style="justify-content:space-between; margin-top:12px;">
+                        <div class="muted" id="updateRequestsSummary">No update requests found</div>
+                    </div>
+                </section>
+
+                <!-- Document Verification Section -->
+                <section id="documentVerificationSection" class="card" style="display:none;">
+                    <h3 class="card__title">📄 Document Verification</h3>
+                    
+                    <!-- Filters -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px; padding:12px; background:#f9fafb; border-radius:8px;">
+                        <label class="field">
+                            <span>👤 Employee</span>
+                            <input id="filterDocEmployee" class="input" placeholder="Name or Employee ID">
+                        </label>
+                        <label class="field">
+                            <span>📄 Document Type</span>
+                            <select id="filterDocType" class="input">
+                                <option value="">All Types</option>
+                                <option value="Contract">Contract</option>
+                                <option value="ID">ID</option>
+                                <option value="Certificate">Certificate</option>
+                                <option value="License">License</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>📊 Status</span>
+                            <select id="filterDocStatus" class="input">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="verified">Verified</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>📆 From Date</span>
+                            <input id="filterDocDateFrom" class="input" type="date">
+                        </label>
+                        <label class="field">
+                            <span>📆 To Date</span>
+                            <input id="filterDocDateTo" class="input" type="date">
+                        </label>
+                        <div style="display:flex; align-items:flex-end; gap:8px;">
+                            <button class="btn" id="applyDocFilters" style="margin-top:0; background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">🔎 Apply Filters</button>
+                            <button class="btn" id="clearDocFilters" style="margin-top:0;">🔄 Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Documents Table -->
+                    <div style="overflow:auto;">
+                        <table class="table" id="docVerificationTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Employee ID</th>
+                                    <th>Document Name</th>
+                                    <th>Document Type</th>
+                                    <th>Upload Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="docVerificationBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal__footer" style="justify-content:space-between; margin-top:12px;">
+                        <div class="muted" id="docVerificationSummary">No documents pending verification</div>
+                    </div>
+                </section>
+
+                <!-- Floating Add Employee Button -->
+                <button id="addEmployeeBtn" class="btn" title="Add Employee" style="position:fixed; right:18px; bottom:18px; z-index:5; background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827; box-shadow:0 6px 16px rgba(212,175,55,0.35);">➕ Add Employee</button>
+
+                <!-- 🧾 Employee Profile & Information Panel -->
+                <dialog id="empModal" class="modal modal--lg">
+                    <form method="dialog" class="modal__body">
+                        <h3 class="modal__title">Employee Profile</h3>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap:10px;">
+                            <!-- 📇 Personal Details -->
+                            <section class="card">
+                                <div class="card__title">📇 Personal Details</div>
+                                <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
+                                    <img id="empPhoto" alt="Profile photo" style="width:72px; height:72px; border-radius:50%; object-fit:cover; border:1px solid var(--border);" />
+                                    <div class="hoverable" style="display:flex; gap:6px;">
+                                        <label class="btn" for="empPhotoInput" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">Change Photo</label>
+                                        <input id="empPhotoInput" type="file" accept="image/png,image/jpeg" style="display:none;">
+                                        <button id="removeEmpPhoto" class="btn" type="button">Remove</button>
+                                    </div>
+                                </div>
+                                <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                                    <label class="field"><span>Full Name</span><input class="input" id="pFullName"></label>
+                                    <label class="field"><span>Birthday</span><input class="input" id="pBirthday" type="date"></label>
+                                    <label class="field"><span>Gender</span><input class="input" id="pGender" placeholder="Male/Female"></label>
+                                    <label class="field"><span>Contact No.</span><input class="input" id="pContact"></label>
+                                    <label class="field" style="grid-column:1 / -1;"><span>Address</span><input class="input" id="pAddress"></label>
+                                </div>
+                            </section>
+
+                            <!-- 💼 Employment Details -->
+                            <section class="card">
+                                <div class="card__title">💼 Employment Details</div>
+                                <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                                    <label class="field"><span>Department</span><input class="input" id="eDept"></label>
+                                    <label class="field"><span>Position</span><input class="input" id="ePos"></label>
+                                    <label class="field"><span>Employment Type</span><input class="input" id="eType" placeholder="Regular/Contractual"></label>
+                                    <label class="field"><span>Date Hired</span><input class="input" id="eHired" type="date"></label>
+                                    <label class="field"><span>Status</span><input class="input" id="eStatus" placeholder="Active/Resigned"></label>
+                                    <label class="field"><span>Rate</span><input class="input" id="eRate" placeholder="₱ per day/month"></label>
+                                    <label class="field" style="grid-column:1 / -1;"><span>Supervisor / Immediate Head</span><input class="input" id="eHead"></label>
+                                </div>
+                            </section>
+
+                            <!-- 🏦 Government Details -->
+                            <section class="card" style="grid-column:1 / -1;">
+                                <div class="card__title">🏦 Government Details</div>
+                                <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                                    <label class="field"><span>SSS Number</span><input class="input" id="gSSS" placeholder="##-#######-#"></label>
+                                    <label class="field"><span>PhilHealth Number</span><input class="input" id="gPH" placeholder="####-#####-##"></label>
+                                    <label class="field"><span>Pag-IBIG Number</span><input class="input" id="gHDMF" placeholder="####-####-####"></label>
+                                    <label class="field"><span>TIN</span><input class="input" id="gTIN" placeholder="###-###-###"></label>
+                                </div>
+                            </section>
+
+                            <!-- 📂 Document Uploads -->
+                            <section class="card" style="grid-column:1 / -1;">
+                                <div class="card__title">📂 Document Uploads</div>
+                                <div class="upload-area" id="docDrop">
+                                    <div>Drag & drop files here or click to upload</div>
+                                    <div class="muted">Accepted: .pdf, .jpg, .png, .docx</div>
+                                </div>
+                                <div class="card" style="margin-top:8px;">
+                                    <table class="table" id="docTable">
+                                        <thead>
+                                            <tr><th>Document Name</th><th>Uploaded Date</th><th>Actions</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Employment Contract.pdf</td>
+                                                <td>Oct 1, 2025</td>
+                                                <td>
+                                                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                                        <button class="btn">View</button>
+                                                        <button class="btn">Replace</button>
+                                                        <button class="btn btn-danger">Delete</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="modal__footer" style="justify-content:space-between;">
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn" value="cancel">❌ Cancel / Close</button>
+                                <button class="btn" id="printEmpBtn">🧾 Print Employee Record</button>
+                                <button class="btn btn-danger" id="archiveEmpBtn">📦 Archive Employee</button>
+                            </div>
+                            <button class="btn" id="saveEmpBtn" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">💾 Save Changes</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Request More Info Modal -->
+                <dialog id="requestMoreInfoModal" class="modal modal--lg">
+                    <form method="dialog" class="modal__body">
+                        <h3 class="modal__title">📋 Request More Information</h3>
+                        <div class="field">
+                            <label>Request ID</label>
+                            <input type="text" id="reqInfoId" class="input" readonly>
+                        </div>
+                        <div class="field">
+                            <label>Employee</label>
+                            <input type="text" id="reqInfoEmployee" class="input" readonly>
+                        </div>
+                        <div class="field">
+                            <label>Additional Information Needed *</label>
+                            <textarea id="reqInfoMessage" class="input" rows="6" placeholder="Please specify what additional information or documents are needed..."></textarea>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn" id="submitRequestInfo" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">Submit Request</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Document Verification Modal -->
+                <dialog id="docVerificationModal" class="modal modal--lg">
+                    <form method="dialog" class="modal__body">
+                        <h3 class="modal__title">📄 Document Verification</h3>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px;">
+                            <div class="card">
+                                <div class="card__title">Employee Information</div>
+                                <div class="field">
+                                    <label>Employee Name</label>
+                                    <input type="text" id="docEmpName" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Employee ID</label>
+                                    <input type="text" id="docEmpId" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Department</label>
+                                    <input type="text" id="docEmpDept" class="input" readonly>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card__title">Document Information</div>
+                                <div class="field">
+                                    <label>Document Name</label>
+                                    <input type="text" id="docName" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Document Type</label>
+                                    <input type="text" id="docType" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Upload Date</label>
+                                    <input type="text" id="docUploadDate" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Status</label>
+                                    <input type="text" id="docStatus" class="input" readonly>
+                                </div>
+                            </div>
+                            <div class="card" style="grid-column:1 / -1;">
+                                <div class="card__title">Document Preview</div>
+                                <div style="padding:12px; background:#f9fafb; border-radius:8px; text-align:center;">
+                                    <a id="docViewLink" href="#" target="_blank" class="btn" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">📄 View Document</a>
+                                    <p class="muted" style="margin-top:8px; font-size:12px;" id="docDescription"></p>
+                                </div>
+                            </div>
+                            <div class="card" style="grid-column:1 / -1;" id="docRejectionSection" style="display:none;">
+                                <div class="card__title">HR Remarks / Rejection Reason</div>
+                                <div class="field">
+                                    <label>Reason for Rejection (if applicable)</label>
+                                    <textarea id="docRejectionReason" class="input" rows="3" placeholder="Specify reason for rejection or request replacement..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Close</button>
+                            <button class="btn btn-danger" id="docRejectBtn">❌ Reject Document</button>
+                            <button class="btn" id="docRequestReplaceBtn" style="background:linear-gradient(180deg, rgba(255,215,0,0.22), rgba(255,193,7,0.16)); border-color: rgba(255,215,0,0.45);">📝 Request Replacement</button>
+                            <button class="btn" id="docVerifyBtn" style="background:linear-gradient(180deg, rgba(34,197,94,0.22), rgba(22,163,74,0.16)); border-color: rgba(34,197,94,0.45); color:#111827;">✅ Verify Document</button>
+                        </div>
+                        <input type="hidden" id="docVerificationId">
+                    </form>
+                </dialog>
+
+                <!-- View Update Details Modal -->
+                <dialog id="viewUpdateModal" class="modal modal--lg">
+                    <form method="dialog" class="modal__body">
+                        <h3 class="modal__title">👁️ View Update Request Details</h3>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px;">
+                            <div class="card">
+                                <div class="card__title">Employee Information</div>
+                                <div class="field">
+                                    <label>Employee Name</label>
+                                    <input type="text" id="viewEmpName" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Employee ID</label>
+                                    <input type="text" id="viewEmpId" class="input" readonly>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card__title">Request Information</div>
+                                <div class="field">
+                                    <label>Request ID</label>
+                                    <input type="text" id="viewReqId" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Category</label>
+                                    <input type="text" id="viewCategory" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Status</label>
+                                    <input type="text" id="viewStatus" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Request Date</label>
+                                    <input type="text" id="viewReqDate" class="input" readonly>
+                                </div>
+                            </div>
+                            <div class="card" style="grid-column:1 / -1;">
+                                <div class="card__title">Update Details</div>
+                                <div class="field">
+                                    <label>Update Type</label>
+                                    <input type="text" id="viewUpdateType" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Current Value</label>
+                                    <input type="text" id="viewCurrentValue" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>New Value</label>
+                                    <input type="text" id="viewNewValue" class="input" readonly>
+                                </div>
+                                <div class="field">
+                                    <label>Reason for Change</label>
+                                    <textarea id="viewReason" class="input" rows="3" readonly></textarea>
+                                </div>
+                                <div class="field" id="viewProofSection" style="display:none;">
+                                    <label>Proof Document</label>
+                                    <div style="padding:12px; background:#f9fafb; border-radius:8px;">
+                                        <a id="viewProofLink" href="#" target="_blank" class="btn">📄 View Proof Document</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Close</button>
+                        </div>
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script>
+        // Global references for employee modal and table (will be used in employee management section)
+        const empModal = document.getElementById('empModal');
+        const empTable = document.getElementById('empTable');
+        const addBtn = document.getElementById('addEmployeeBtn');
+
+        // Photo upload controls
+        const empPhotoInput = document.getElementById('empPhotoInput');
+        const empPhoto = document.getElementById('empPhoto');
+        const removeEmpPhoto = document.getElementById('removeEmpPhoto');
+        function setDefaultEmpPhoto(){ empPhoto.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><circle cx="36" cy="36" r="36" fill="#e5e7eb"/><text x="50%" y="55%" text-anchor="middle" font-size="28" font-weight="700" fill="#374151">E</text></svg>'); }
+        setDefaultEmpPhoto();
+        empPhotoInput?.addEventListener('change', () => {
+            const f = empPhotoInput.files?.[0]; if (!f) return;
+            const reader = new FileReader();
+            reader.onload = e => empPhoto.src = e.target.result;
+            reader.readAsDataURL(f);
+        });
+        removeEmpPhoto?.addEventListener('click', setDefaultEmpPhoto);
+
+        // Basic drag-over styling for upload area
+        const docDrop = document.getElementById('docDrop');
+        docDrop?.addEventListener('dragover', e => { e.preventDefault(); docDrop.classList.add('is-dragover'); });
+        docDrop?.addEventListener('dragleave', () => docDrop.classList.remove('is-dragover'));
+        docDrop?.addEventListener('drop', e => { e.preventDefault(); docDrop.classList.remove('is-dragover'); /* handle files */ });
+
+        // ============================================
+        // EMPLOYEE MANAGEMENT FUNCTIONALITY
+        // ============================================
+        (function() {
+            // Storage helpers
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function setStore(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            // Generate unique employee ID
+            function generateEmployeeId() {
+                const employees = getStore('employees', []);
+                const existingIds = employees.map(e => {
+                    const match = e.id?.match(/EMP-(\d+)/);
+                    return match ? parseInt(match[1]) : 0;
+                });
+                const nextNum = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+                return `EMP-${String(nextNum).padStart(3, '0')}`;
+            }
+
+            let currentEmployeeId = null; // Track if we're editing an existing employee
+
+            // Load and render employees table
+            function renderEmployeeTable() {
+                const tbody = empTable?.querySelector('tbody');
+                if (!tbody) return;
+
+                const employees = getStore('employees', []);
+                const filtered = applyEmployeeFilters(employees);
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">No employees found</td></tr>';
+                    updateEmployeeSummary(filtered.length, employees.length);
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(emp => {
+                    const statusBadge = emp.status === 'Active' 
+                        ? '<span class="badge success">Active</span>'
+                        : '<span class="badge" style="background:#fee; color:#c00;">Resigned</span>';
+                    
+                    const rate = emp.rate ? `₱${parseFloat(emp.rate).toLocaleString()}` : 'N/A';
+
+                    return `
+                        <tr data-emp-id="${emp.id}">
+                            <td>${emp.id}</td>
+                            <td>${emp.name || 'N/A'}</td>
+                            <td>${emp.department || 'N/A'}</td>
+                            <td>${emp.position || 'N/A'}</td>
+                            <td>${statusBadge}</td>
+                            <td>${rate}</td>
+                            <td><button class="btn" data-action="edit" data-emp-id="${emp.id}">✏️ Edit</button></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Reattach event listeners
+                tbody.querySelectorAll('[data-action="edit"]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const empId = btn.getAttribute('data-emp-id');
+                        editEmployee(empId);
+                    });
+                });
+
+                updateEmployeeSummary(filtered.length, employees.length);
+            }
+
+            // Update summary text
+            function updateEmployeeSummary(shown, total) {
+                const summary = document.querySelector('#employeeListSection .modal__footer .muted');
+                if (summary) {
+                    summary.textContent = `Showing ${shown}–${Math.min(shown + 19, shown)} of ${total}`;
+                }
+            }
+
+            // Ensure Employee List tab is visible and active
+            function ensureEmployeeListTabVisible() {
+                const employeeListSection = document.getElementById('employeeListSection');
+                const tabEmployeeList = document.getElementById('tabEmployeeList');
+                
+                // Make sure section is visible
+                if (employeeListSection) {
+                    employeeListSection.style.display = 'grid';
+                }
+                
+                // Activate the Employee List tab button
+                if (tabEmployeeList) {
+                    tabEmployeeList.style.background = 'linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16))';
+                    tabEmployeeList.style.borderColor = 'rgba(212,175,55,0.45)';
+                    tabEmployeeList.style.color = '#111827';
+                }
+                
+                // Hide other sections
+                const updateRequestsSection = document.getElementById('updateRequestsSection');
+                const documentVerificationSection = document.getElementById('documentVerificationSection');
+                if (updateRequestsSection) updateRequestsSection.style.display = 'none';
+                if (documentVerificationSection) documentVerificationSection.style.display = 'none';
+                
+                // Reset other tab buttons
+                const tabUpdateRequests = document.getElementById('tabUpdateRequests');
+                const tabDocumentVerification = document.getElementById('tabDocumentVerification');
+                if (tabUpdateRequests) {
+                    tabUpdateRequests.style.background = '';
+                    tabUpdateRequests.style.borderColor = '';
+                    tabUpdateRequests.style.color = '';
+                }
+                if (tabDocumentVerification) {
+                    tabDocumentVerification.style.background = '';
+                    tabDocumentVerification.style.borderColor = '';
+                    tabDocumentVerification.style.color = '';
+                }
+            }
+
+            // Apply filters to employee list
+            function applyEmployeeFilters(employees) {
+                const searchTerm = (document.getElementById('fSearch')?.value || '').toLowerCase();
+                const deptFilter = (document.getElementById('fDept')?.value || '').toLowerCase();
+                const posFilter = (document.getElementById('fPos')?.value || '').toLowerCase();
+                const statusFilter = document.getElementById('fStatus')?.value || 'All';
+                const dateFrom = document.getElementById('fFrom')?.value || '';
+                const dateTo = document.getElementById('fTo')?.value || '';
+
+                return employees.filter(emp => {
+                    // Search filter
+                    if (searchTerm && !emp.id.toLowerCase().includes(searchTerm) && 
+                        !emp.name?.toLowerCase().includes(searchTerm)) {
+                        return false;
+                    }
+
+                    // Department filter
+                    if (deptFilter && !emp.department?.toLowerCase().includes(deptFilter)) {
+                        return false;
+                    }
+
+                    // Position filter
+                    if (posFilter && !emp.position?.toLowerCase().includes(posFilter)) {
+                        return false;
+                    }
+
+                    // Status filter
+                    if (statusFilter !== 'All' && emp.status !== statusFilter) {
+                        return false;
+                    }
+
+                    // Date range filter
+                    if (dateFrom || dateTo) {
+                        const hiredDate = emp.dateHired ? new Date(emp.dateHired) : null;
+                        if (!hiredDate) return false;
+                        if (dateFrom && hiredDate < new Date(dateFrom)) return false;
+                        if (dateTo && hiredDate > new Date(dateTo)) return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            // Update modal title
+            function updateModalTitle(isEditing) {
+                const modalTitle = document.querySelector('#empModal .modal__title');
+                if (modalTitle) {
+                    modalTitle.textContent = isEditing ? '✏️ Edit Employee Profile' : '➕ Add New Employee';
+                }
+            }
+
+            // Open modal for adding new employee
+            function addNewEmployee() {
+                currentEmployeeId = null;
+                clearEmployeeForm();
+                setDefaultEmpPhoto();
+                updateModalTitle(false);
+                empModal?.showModal();
+            }
+
+            // Open modal for editing existing employee
+            function editEmployee(empId) {
+                const employees = getStore('employees', []);
+                const emp = employees.find(e => e.id === empId);
+                if (!emp) {
+                    alert('Employee not found');
+                    return;
+                }
+
+                currentEmployeeId = empId;
+                populateEmployeeForm(emp);
+                updateModalTitle(true);
+                empModal?.showModal();
+            }
+
+            // Populate form with employee data
+            function populateEmployeeForm(emp) {
+                document.getElementById('pFullName').value = emp.name || '';
+                document.getElementById('pBirthday').value = emp.birthday || '';
+                document.getElementById('pGender').value = emp.gender || '';
+                document.getElementById('pContact').value = emp.contact || '';
+                document.getElementById('pAddress').value = emp.address || '';
+
+                document.getElementById('eDept').value = emp.department || '';
+                document.getElementById('ePos').value = emp.position || '';
+                document.getElementById('eType').value = emp.employmentType || '';
+                document.getElementById('eHired').value = emp.dateHired || '';
+                document.getElementById('eStatus').value = emp.status || 'Active';
+                document.getElementById('eRate').value = emp.rate || '';
+                document.getElementById('eHead').value = emp.supervisor || '';
+
+                document.getElementById('gSSS').value = emp.sss || '';
+                document.getElementById('gPH').value = emp.philHealth || '';
+                document.getElementById('gHDMF').value = emp.pagIbig || '';
+                document.getElementById('gTIN').value = emp.tin || '';
+
+                // Set photo if available
+                if (emp.photo) {
+                    empPhoto.src = emp.photo;
+                } else {
+                    setDefaultEmpPhoto();
+                }
+            }
+
+            // Clear employee form
+            function clearEmployeeForm() {
+                document.getElementById('pFullName').value = '';
+                document.getElementById('pBirthday').value = '';
+                document.getElementById('pGender').value = '';
+                document.getElementById('pContact').value = '';
+                document.getElementById('pAddress').value = '';
+
+                document.getElementById('eDept').value = '';
+                document.getElementById('ePos').value = '';
+                document.getElementById('eType').value = '';
+                document.getElementById('eHired').value = '';
+                document.getElementById('eStatus').value = 'Active';
+                document.getElementById('eRate').value = '';
+                document.getElementById('eHead').value = '';
+
+                document.getElementById('gSSS').value = '';
+                document.getElementById('gPH').value = '';
+                document.getElementById('gHDMF').value = '';
+                document.getElementById('gTIN').value = '';
+
+                document.getElementById('empPhotoInput').value = '';
+            }
+
+            // Save employee (create or update)
+            function saveEmployee() {
+                // Validate required fields
+                const fullName = document.getElementById('pFullName').value.trim();
+                if (!fullName) {
+                    alert('Please enter employee full name');
+                    return;
+                }
+
+                const employees = getStore('employees', []);
+                const photo = empPhoto.src.startsWith('data:') ? empPhoto.src : null;
+
+                const employeeData = {
+                    id: currentEmployeeId || generateEmployeeId(),
+                    name: fullName,
+                    birthday: document.getElementById('pBirthday').value,
+                    gender: document.getElementById('pGender').value,
+                    contact: document.getElementById('pContact').value,
+                    address: document.getElementById('pAddress').value,
+                    department: document.getElementById('eDept').value,
+                    position: document.getElementById('ePos').value,
+                    employmentType: document.getElementById('eType').value,
+                    dateHired: document.getElementById('eHired').value,
+                    status: document.getElementById('eStatus').value || 'Active',
+                    rate: document.getElementById('eRate').value,
+                    supervisor: document.getElementById('eHead').value,
+                    sss: document.getElementById('gSSS').value,
+                    philHealth: document.getElementById('gPH').value,
+                    pagIbig: document.getElementById('gHDMF').value,
+                    tin: document.getElementById('gTIN').value,
+                    photo: photo,
+                    createdAt: currentEmployeeId ? employees.find(e => e.id === currentEmployeeId)?.createdAt || new Date().toISOString() : new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                if (currentEmployeeId) {
+                    // Update existing employee
+                    const index = employees.findIndex(e => e.id === currentEmployeeId);
+                    if (index !== -1) {
+                        employees[index] = { ...employees[index], ...employeeData };
+                        alert('✅ Employee updated successfully!');
+                    }
+                } else {
+                    // Add new employee
+                    employees.push(employeeData);
+                    alert('✅ Employee added successfully!');
+                    
+                    // Clear filters after adding to ensure new employee is visible
+                    document.getElementById('fSearch').value = '';
+                    document.getElementById('fDept').value = '';
+                    document.getElementById('fPos').value = '';
+                    document.getElementById('fStatus').value = 'Active';
+                    document.getElementById('fFrom').value = '';
+                    document.getElementById('fTo').value = '';
+                    
+                    // Ensure Employee List tab is active and visible
+                    ensureEmployeeListTabVisible();
+                }
+
+                setStore('employees', employees);
+                renderEmployeeTable();
+                
+                // Highlight the newly added/edited employee row
+                setTimeout(() => {
+                    const newEmpRow = document.querySelector(`tr[data-emp-id="${employeeData.id}"]`);
+                    if (newEmpRow) {
+                        // Highlight the row briefly
+                        newEmpRow.style.backgroundColor = 'rgba(212, 175, 55, 0.2)';
+                        setTimeout(() => {
+                            newEmpRow.style.backgroundColor = '';
+                        }, 2000);
+                    }
+                }, 100);
+                
+                empModal?.close();
+                currentEmployeeId = null;
+            }
+
+            // Archive employee
+            function archiveEmployee() {
+                if (!currentEmployeeId) {
+                    alert('No employee selected');
+                    return;
+                }
+
+                if (!confirm('Are you sure you want to archive this employee? This action can be undone.')) {
+                    return;
+                }
+
+                const employees = getStore('employees', []);
+                const employee = employees.find(e => e.id === currentEmployeeId);
+                if (employee) {
+                    employee.status = 'Resigned';
+                    employee.archivedAt = new Date().toISOString();
+                    setStore('employees', employees);
+                    renderEmployeeTable();
+                    alert('✅ Employee archived successfully');
+                    empModal?.close();
+                }
+            }
+
+            // Print employee record
+            function printEmployeeRecord() {
+                if (!currentEmployeeId) {
+                    alert('Please open an employee record first');
+                    return;
+                }
+
+                const employees = getStore('employees', []);
+                const emp = employees.find(e => e.id === currentEmployeeId);
+                if (!emp) {
+                    alert('Employee not found');
+                    return;
+                }
+
+                // Create print window
+                const printWindow = window.open('', '_blank');
+                const printContent = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Employee Record - ${emp.name}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h1 { color: #d4af37; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+                            th { background: #f5f5f5; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Employee Record</h1>
+                        <table>
+                            <tr><th>Employee ID</th><td>${emp.id}</td></tr>
+                            <tr><th>Full Name</th><td>${emp.name}</td></tr>
+                            <tr><th>Department</th><td>${emp.department || 'N/A'}</td></tr>
+                            <tr><th>Position</th><td>${emp.position || 'N/A'}</td></tr>
+                            <tr><th>Status</th><td>${emp.status}</td></tr>
+                            <tr><th>Date Hired</th><td>${emp.dateHired || 'N/A'}</td></tr>
+                            <tr><th>Rate</th><td>${emp.rate || 'N/A'}</td></tr>
+                        </table>
+                    </body>
+                    </html>
+                `;
+                printWindow.document.write(printContent);
+                printWindow.document.close();
+                printWindow.print();
+            }
+
+            // Event listeners
+            const saveEmpBtn = document.getElementById('saveEmpBtn');
+            const archiveEmpBtn = document.getElementById('archiveEmpBtn');
+            const printEmpBtn = document.getElementById('printEmpBtn');
+            const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+            const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+            saveEmpBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                saveEmployee();
+            });
+
+            archiveEmpBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                archiveEmployee();
+            });
+
+            printEmpBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                printEmployeeRecord();
+            });
+
+            applyFiltersBtn?.addEventListener('click', () => {
+                renderEmployeeTable();
+            });
+
+            clearFiltersBtn?.addEventListener('click', () => {
+                document.getElementById('fSearch').value = '';
+                document.getElementById('fDept').value = '';
+                document.getElementById('fPos').value = '';
+                document.getElementById('fStatus').value = 'Active';
+                document.getElementById('fFrom').value = '';
+                document.getElementById('fTo').value = '';
+                renderEmployeeTable();
+            });
+
+            // Real-time search functionality
+            const searchInput = document.getElementById('fSearch');
+            let searchTimeout;
+            searchInput?.addEventListener('input', () => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    renderEmployeeTable();
+                }, 300); // Debounce search
+            });
+
+            // Update add button to use new function
+            if (addBtn) {
+                addBtn.removeEventListener('click', () => empModal?.showModal());
+                addBtn.addEventListener('click', addNewEmployee);
+            }
+
+            // Update table click handler to use edit function
+            if (empTable) {
+                empTable.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-action="edit"]');
+                    const row = e.target.closest('tr[data-emp-id]');
+                    if (btn) {
+                        const empId = btn.getAttribute('data-emp-id');
+                        editEmployee(empId);
+                    } else if (row) {
+                        const empId = row.getAttribute('data-emp-id');
+                        editEmployee(empId);
+                    }
+                });
+            }
+
+            // Initialize: Load sample employee if none exist
+            function initEmployees() {
+                const employees = getStore('employees', []);
+                if (employees.length === 0) {
+                    // Add sample employee
+                    const sampleEmployee = {
+                        id: 'EMP-001',
+                        name: 'Dela Cruz, Juan',
+                        birthday: '1990-01-15',
+                        gender: 'Male',
+                        contact: '+63 912 345 6789',
+                        address: '123 Main St, Manila',
+                        department: 'IT',
+                        position: 'Software Dev',
+                        employmentType: 'Regular',
+                        dateHired: '2020-01-15',
+                        status: 'Active',
+                        rate: '30000',
+                        supervisor: 'John Doe',
+                        sss: '12-3456789-0',
+                        philHealth: '1234-56789-01',
+                        pagIbig: '1234-5678-9012',
+                        tin: '123-456-789',
+                        createdAt: new Date('2020-01-15').toISOString(),
+                        updatedAt: new Date('2020-01-15').toISOString()
+                    };
+                    setStore('employees', [sampleEmployee]);
+                }
+                renderEmployeeTable();
+            }
+
+            // Make renderEmployeeTable accessible globally for tab switching
+            window.renderEmployeeTable = renderEmployeeTable;
+
+            // Listen for custom event to render table (from tab switching)
+            window.addEventListener('renderEmployeeTable', () => {
+                renderEmployeeTable();
+            });
+
+            // Initialize on page load
+            initEmployees();
+        })();
+
+        // ============================================
+        // PROFILE UPDATE REQUESTS FUNCTIONALITY
+        // ============================================
+        (function() {
+            // Storage helpers
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function setStore(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            function nowIso() {
+                return new Date().toISOString();
+            }
+
+            // Tab switching
+            const tabEmployeeList = document.getElementById('tabEmployeeList');
+            const tabUpdateRequests = document.getElementById('tabUpdateRequests');
+            const tabDocumentVerification = document.getElementById('tabDocumentVerification');
+            const employeeListSection = document.getElementById('employeeListSection');
+            const updateRequestsSection = document.getElementById('updateRequestsSection');
+            const documentVerificationSection = document.getElementById('documentVerificationSection');
+
+            function switchTab(tab) {
+                // Hide all sections
+                if (employeeListSection) employeeListSection.style.display = 'none';
+                if (updateRequestsSection) updateRequestsSection.style.display = 'none';
+                if (documentVerificationSection) documentVerificationSection.style.display = 'none';
+                
+                // Reset all button styles
+                [tabEmployeeList, tabUpdateRequests, tabDocumentVerification].forEach(btn => {
+                    if (btn) {
+                        btn.style.background = '';
+                        btn.style.borderColor = '';
+                        btn.style.color = '';
+                    }
+                });
+                
+                if (tab === 'list') {
+                    if (employeeListSection) {
+                        employeeListSection.style.display = 'grid';
+                    }
+                    if (tabEmployeeList) {
+                        tabEmployeeList.style.background = 'linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16))';
+                        tabEmployeeList.style.borderColor = 'rgba(212,175,55,0.45)';
+                        tabEmployeeList.style.color = '#111827';
+                    }
+                    // Ensure employee table is rendered when switching to list tab
+                    if (window.renderEmployeeTable) {
+                        window.renderEmployeeTable();
+                    } else {
+                        // Fallback: trigger a custom event that employee management can listen to
+                        window.dispatchEvent(new CustomEvent('renderEmployeeTable'));
+                    }
+                } else if (tab === 'requests') {
+                    if (updateRequestsSection) {
+                        updateRequestsSection.style.display = 'block';
+                    }
+                    if (tabUpdateRequests) {
+                        tabUpdateRequests.style.background = 'linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16))';
+                        tabUpdateRequests.style.borderColor = 'rgba(212,175,55,0.45)';
+                        tabUpdateRequests.style.color = '#111827';
+                    }
+                    renderUpdateRequests();
+                } else if (tab === 'docs') {
+                    if (documentVerificationSection) {
+                        documentVerificationSection.style.display = 'block';
+                    }
+                    if (tabDocumentVerification) {
+                        tabDocumentVerification.style.background = 'linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16))';
+                        tabDocumentVerification.style.borderColor = 'rgba(212,175,55,0.45)';
+                        tabDocumentVerification.style.color = '#111827';
+                    }
+                    if (window.renderDocuments) window.renderDocuments();
+                }
+            }
+
+            tabEmployeeList?.addEventListener('click', () => {
+                switchTab('list');
+                // Ensure table is rendered when Employee List tab is clicked
+                setTimeout(() => {
+                    if (window.renderEmployeeTable) {
+                        window.renderEmployeeTable();
+                    }
+                }, 50);
+            });
+            tabUpdateRequests?.addEventListener('click', () => switchTab('requests'));
+            tabDocumentVerification?.addEventListener('click', () => switchTab('docs'));
+
+            // Handle hash navigation (for dashboard links)
+            function handleHashNavigation() {
+                const hash = window.location.hash;
+                if (hash === '#profile-updates' || hash === '#profile-update-requests') {
+                    switchTab('requests');
+                } else if (hash === '#document-verification') {
+                    switchTab('docs');
+                } else if (hash === '#employees' || hash === '#employee-list') {
+                    switchTab('list');
+                }
+            }
+
+            // Check hash on page load
+            handleHashNavigation();
+
+            // Listen for hash changes
+            window.addEventListener('hashchange', handleHashNavigation);
+
+            // Filter elements
+            const filterCategory = document.getElementById('filterCategory');
+            const filterStatus = document.getElementById('filterStatus');
+            const filterDateFrom = document.getElementById('filterDateFrom');
+            const filterDateTo = document.getElementById('filterDateTo');
+            const clearUpdateFilters = document.getElementById('clearUpdateFilters');
+            const updateRequestsBody = document.getElementById('updateRequestsBody');
+            const updateRequestsSummary = document.getElementById('updateRequestsSummary');
+
+            // Modal elements
+            const requestMoreInfoModal = document.getElementById('requestMoreInfoModal');
+            const viewUpdateModal = document.getElementById('viewUpdateModal');
+            const submitRequestInfo = document.getElementById('submitRequestInfo');
+
+            // Apply filters
+            function applyFilters(requests) {
+                let filtered = [...requests];
+                const category = filterCategory?.value || '';
+                const status = filterStatus?.value || '';
+                const dateFrom = filterDateFrom?.value || '';
+                const dateTo = filterDateTo?.value || '';
+
+                if (category) {
+                    filtered = filtered.filter(r => r.category === category);
+                }
+                if (status) {
+                    filtered = filtered.filter(r => r.status === status);
+                }
+                if (dateFrom) {
+                    filtered = filtered.filter(r => new Date(r.requestDate) >= new Date(dateFrom));
+                }
+                if (dateTo) {
+                    const toDate = new Date(dateTo);
+                    toDate.setHours(23, 59, 59, 999);
+                    filtered = filtered.filter(r => new Date(r.requestDate) <= toDate);
+                }
+
+                return filtered;
+            }
+
+            // Render update requests table
+            function renderUpdateRequests() {
+                const allRequests = getStore('profileUpdateRequests', []);
+                const filtered = applyFilters(allRequests);
+                const pendingCount = allRequests.filter(r => r.status === 'pending').length;
+
+                // Update badge
+                const badge = document.getElementById('updateRequestsBadge');
+                const pendingBadge = document.getElementById('pendingCountBadge');
+                if (pendingCount > 0) {
+                    if (badge) {
+                        badge.textContent = pendingCount;
+                        badge.style.display = 'inline-block';
+                    }
+                    if (pendingBadge) {
+                        pendingBadge.textContent = pendingCount;
+                        pendingBadge.style.display = 'inline-block';
+                    }
+                } else {
+                    if (badge) badge.style.display = 'none';
+                    if (pendingBadge) pendingBadge.style.display = 'none';
+                }
+
+                if (filtered.length === 0) {
+                    updateRequestsBody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center; padding:24px;">No update requests found</td></tr>';
+                    updateRequestsSummary.textContent = 'No update requests found';
+                    return;
+                }
+
+                updateRequestsSummary.textContent = `Showing ${filtered.length} of ${allRequests.length} request(s)`;
+
+                const rows = filtered.map(request => {
+                    const statusBadge = {
+                        pending: '<span class="badge" style="background:#fff7d6; color:#9a7b00;">🟡 Pending</span>',
+                        approved: '<span class="badge success">✅ Approved</span>',
+                        rejected: '<span class="badge" style="background:#fee; color:#c00;">❌ Rejected</span>',
+                        more_info: '<span class="badge" style="background:#e3f2fd; color:#1976d2;">📋 More Info Requested</span>'
+                    }[request.status] || '<span class="badge">Unknown</span>';
+
+                    const actions = request.status === 'pending' ? `
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn" data-action="view" data-id="${request.id}" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">👁️ View</button>
+                            <button class="btn btn-success" data-action="approve" data-id="${request.id}">✅ Approve</button>
+                            <button class="btn" data-action="reject" data-id="${request.id}" style="background:#fee; color:#c00;">❌ Reject</button>
+                            <button class="btn" data-action="more-info" data-id="${request.id}">📋 Request Info</button>
+                        </div>
+                    ` : `
+                        <button class="btn" data-action="view" data-id="${request.id}" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">👁️ View</button>
+                    `;
+
+                    const currentValue = request.currentValue || 'N/A';
+                    const newValue = request.newValue || 'N/A';
+                    const updateType = request.updateType || request.category;
+
+                    return `
+                        <tr data-request-id="${request.id}">
+                            <td>${request.employeeName || 'Unknown'}</td>
+                            <td>${request.category}</td>
+                            <td>${updateType}</td>
+                            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${currentValue}">${currentValue}</td>
+                            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${newValue}">${newValue}</td>
+                            <td>${new Date(request.requestDate).toLocaleDateString()}</td>
+                            <td>${statusBadge}</td>
+                            <td>${actions}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                updateRequestsBody.innerHTML = rows;
+
+                // Attach event listeners
+                updateRequestsBody.querySelectorAll('[data-action]').forEach(btn => {
+                    btn.addEventListener('click', handleRequestAction);
+                });
+            }
+
+            // Handle request actions
+            function handleRequestAction(e) {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const action = btn.getAttribute('data-action');
+                const requestId = btn.getAttribute('data-id');
+                const requests = getStore('profileUpdateRequests', []);
+                const request = requests.find(r => r.id === requestId);
+                if (!request) return;
+
+                if (action === 'view') {
+                    showViewModal(request);
+                } else if (action === 'approve') {
+                    approveRequest(requestId);
+                } else if (action === 'reject') {
+                    rejectRequest(requestId);
+                } else if (action === 'more-info') {
+                    showRequestMoreInfoModal(request);
+                }
+            }
+
+            // Show view modal
+            function showViewModal(request) {
+                document.getElementById('viewEmpName').value = request.employeeName || 'Unknown';
+                document.getElementById('viewEmpId').value = request.employeeId || 'N/A';
+                document.getElementById('viewReqId').value = request.id;
+                document.getElementById('viewCategory').value = request.category;
+                document.getElementById('viewStatus').value = request.status;
+                document.getElementById('viewReqDate').value = new Date(request.requestDate).toLocaleString();
+                document.getElementById('viewUpdateType').value = request.updateType || request.category;
+                document.getElementById('viewCurrentValue').value = request.currentValue || 'N/A';
+                document.getElementById('viewNewValue').value = request.newValue || 'N/A';
+                document.getElementById('viewReason').value = request.reason || 'N/A';
+
+                const proofSection = document.getElementById('viewProofSection');
+                const proofLink = document.getElementById('viewProofLink');
+                if (request.proofDocument) {
+                    proofSection.style.display = 'block';
+                    proofLink.href = request.proofDocument;
+                } else {
+                    proofSection.style.display = 'none';
+                }
+
+                viewUpdateModal.showModal();
+            }
+
+            // Approve request
+            function approveRequest(requestId) {
+                if (!confirm('Are you sure you want to approve this update request?')) return;
+
+                const requests = getStore('profileUpdateRequests', []);
+                const request = requests.find(r => r.id === requestId);
+                if (!request) return;
+
+                // Update request status
+                const updated = requests.map(r => 
+                    r.id === requestId ? { ...r, status: 'approved', approvedDate: nowIso() } : r
+                );
+                setStore('profileUpdateRequests', updated);
+
+                // Update employee record if it exists in employees storage
+                const employees = getStore('employees', []);
+                const employee = employees.find(e => e.id === request.employeeId);
+                if (employee) {
+                    // Apply the update to employee record
+                    if (request.category === 'Personal Info') {
+                        // Handle personal info updates
+                        if (request.updateType === 'Full Name') employee.name = request.newValue;
+                        if (request.updateType === 'Contact Number') employee.contact = request.newValue;
+                        if (request.updateType === 'Email') employee.email = request.newValue;
+                        if (request.updateType === 'Address') employee.address = request.newValue;
+                    } else if (request.category === 'Government IDs') {
+                        // Handle government ID updates
+                        if (request.updateType === 'SSS') employee.sss = request.newValue;
+                        if (request.updateType === 'PhilHealth') employee.philHealth = request.newValue;
+                        if (request.updateType === 'Pag-IBIG') employee.pagIbig = request.newValue;
+                        if (request.updateType === 'TIN') employee.tin = request.newValue;
+                    } else if (request.category === 'Bank Info') {
+                        // Handle bank info updates
+                        employee.bankName = request.bankName || employee.bankName;
+                        employee.bankAccount = request.newValue || employee.bankAccount;
+                    }
+
+                    setStore('employees', employees);
+                }
+
+                alert('✅ Update request approved and employee record updated.');
+                renderUpdateRequests();
+            }
+
+            // Reject request
+            function rejectRequest(requestId) {
+                const reason = prompt('Please provide a reason for rejection:');
+                if (reason === null) return; // User cancelled
+
+                const requests = getStore('profileUpdateRequests', []);
+                const updated = requests.map(r => 
+                    r.id === requestId ? { ...r, status: 'rejected', rejectionReason: reason, rejectedDate: nowIso() } : r
+                );
+                setStore('profileUpdateRequests', updated);
+
+                alert('❌ Update request rejected.');
+                renderUpdateRequests();
+            }
+
+            // Show request more info modal
+            function showRequestMoreInfoModal(request) {
+                document.getElementById('reqInfoId').value = request.id;
+                document.getElementById('reqInfoEmployee').value = request.employeeName || 'Unknown';
+                document.getElementById('reqInfoMessage').value = '';
+                requestMoreInfoModal.showModal();
+            }
+
+            // Submit request more info
+            submitRequestInfo?.addEventListener('click', () => {
+                const requestId = document.getElementById('reqInfoId').value;
+                const message = document.getElementById('reqInfoMessage').value.trim();
+
+                if (!message) {
+                    alert('Please provide the additional information needed.');
+                    return;
+                }
+
+                const requests = getStore('profileUpdateRequests', []);
+                const updated = requests.map(r => 
+                    r.id === requestId ? { 
+                        ...r, 
+                        status: 'more_info', 
+                        moreInfoRequest: message,
+                        moreInfoDate: nowIso()
+                    } : r
+                );
+                setStore('profileUpdateRequests', updated);
+
+                alert('📋 Request for more information sent to employee.');
+                requestMoreInfoModal.close();
+                renderUpdateRequests();
+            });
+
+            // Clear filters
+            clearUpdateFilters?.addEventListener('click', () => {
+                filterCategory.value = '';
+                filterStatus.value = '';
+                filterDateFrom.value = '';
+                filterDateTo.value = '';
+                renderUpdateRequests();
+            });
+
+            // Filter change listeners
+            filterCategory?.addEventListener('change', renderUpdateRequests);
+            filterStatus?.addEventListener('change', renderUpdateRequests);
+            filterDateFrom?.addEventListener('change', renderUpdateRequests);
+            filterDateTo?.addEventListener('change', renderUpdateRequests);
+
+            // Initialize profile update requests with sample data
+            function initProfileUpdateRequests() {
+                const existingRequests = getStore('profileUpdateRequests', []);
+                
+                if (existingRequests.length === 0) {
+                    // Create sample profile update requests
+                    const sampleRequests = [
+                        {
+                            id: 'REQ-2025-0001',
+                            employeeId: 'EMP-001',
+                            employeeName: 'Dela Cruz, Juan',
+                            category: 'Government IDs',
+                            updateType: 'SSS',
+                            currentValue: '12-3456789-0',
+                            newValue: '12-3456789-1',
+                            requestDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
+                            status: 'pending',
+                            reason: 'Updated SSS number due to card renewal'
+                        },
+                        {
+                            id: 'REQ-2025-0002',
+                            employeeId: 'EMP-001',
+                            employeeName: 'Dela Cruz, Juan',
+                            category: 'Personal Info',
+                            updateType: 'Contact Number',
+                            currentValue: '+63 912 345 6789',
+                            newValue: '+63 912 345 6790',
+                            requestDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
+                            status: 'pending',
+                            reason: 'Changed mobile number'
+                        },
+                        {
+                            id: 'REQ-2025-0003',
+                            employeeId: 'EMP-001',
+                            employeeName: 'Dela Cruz, Juan',
+                            category: 'Bank Info',
+                            updateType: 'Bank Account',
+                            currentValue: '0000-0000-0001',
+                            newValue: '0000-0000-0002',
+                            requestDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days ago
+                            status: 'pending',
+                            reason: 'Switched to new bank account'
+                        }
+                    ];
+                    
+                    setStore('profileUpdateRequests', sampleRequests);
+                }
+            }
+
+            // Initialize profile update requests
+            initProfileUpdateRequests();
+
+            // Initial render
+            renderUpdateRequests();
+            
+            // Initialize tab on page load - Employee List is default
+            switchTab('list');
+            
+            // Ensure table is rendered when list tab is opened
+            // This ensures the table is available even if switchTab was called before employee management initialized
+            setTimeout(() => {
+                if (window.renderEmployeeTable && employeeListSection && employeeListSection.style.display !== 'none') {
+                    window.renderEmployeeTable();
+                }
+            }, 100);
+        })();
+
+        // ============================================
+        // DOCUMENT VERIFICATION FUNCTIONALITY
+        // ============================================
+        (function() {
+            const docVerificationBody = document.getElementById('docVerificationBody');
+            const docVerificationModal = document.getElementById('docVerificationModal');
+            
+            // Storage helper functions
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function setStore(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            let documents = []; // Store documents data
+
+            // Helper function to get status badge
+            function getStatusBadge(status) {
+                const badges = {
+                    pending: '<span class="badge" style="background:#fff7d6; color:#9a7b00; border:1px solid #f3d27a;">🟡 Pending</span>',
+                    verified: '<span class="badge success">✅ Verified</span>',
+                    rejected: '<span class="badge" style="background:#fff4f6; color:#d14; border:1px solid #efb1b1;">❌ Rejected</span>'
+                };
+                return badges[status] || badges.pending;
+            }
+
+            // Render documents table
+            window.renderDocuments = function() {
+                if (!docVerificationBody) return;
+                
+                docVerificationBody.innerHTML = '';
+                
+                if (documents.length === 0) {
+                    docVerificationBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;" class="muted">No documents found</td></tr>';
+                    updateDocVerificationSummary();
+                    return;
+                }
+                
+                documents.forEach(doc => {
+                    const row = document.createElement('tr');
+                    row.setAttribute('data-doc-id', doc.id);
+                    row.setAttribute('data-status', doc.status);
+                    row.setAttribute('data-employee', doc.employee);
+                    row.setAttribute('data-employee-id', doc.employeeId);
+                    row.setAttribute('data-type', doc.type);
+                    row.setAttribute('data-date', doc.uploadDate);
+                    
+                    row.innerHTML = `
+                        <td>${doc.employee}</td>
+                        <td>${doc.employeeId}</td>
+                        <td>${doc.name}</td>
+                        <td>${doc.type}</td>
+                        <td>${doc.uploadDate}</td>
+                        <td>${getStatusBadge(doc.status)}</td>
+                        <td>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn" data-action="view" data-doc-id="${doc.id}" style="background:linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border-color: rgba(212,175,55,0.45); color:#111827;">👁️ View</button>
+                                ${doc.status === 'pending' ? `
+                                    <button class="btn" data-action="verify" data-doc-id="${doc.id}" style="background:linear-gradient(180deg, rgba(34,197,94,0.22), rgba(22,163,74,0.16)); border-color: rgba(34,197,94,0.45); color:#111827;">✅ Verify</button>
+                                    <button class="btn" data-action="reject" data-doc-id="${doc.id}" style="background:linear-gradient(180deg, rgba(239,68,68,0.22), rgba(220,38,38,0.16)); border-color: rgba(239,68,68,0.45);">❌ Reject</button>
+                                    <button class="btn" data-action="replace" data-doc-id="${doc.id}" style="background:linear-gradient(180deg, rgba(255,215,0,0.22), rgba(255,193,7,0.16)); border-color: rgba(255,215,0,0.45);">📝 Request Replacement</button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    `;
+                    docVerificationBody.appendChild(row);
+                });
+                
+                // Attach event listeners
+                docVerificationBody.querySelectorAll('[data-action]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const action = btn.getAttribute('data-action');
+                        const docId = btn.getAttribute('data-doc-id');
+                        handleDocumentAction(docId, action);
+                    });
+                });
+                
+                updateDocVerificationSummary();
+                updateDocVerificationBadge();
+            };
+
+            // Handle document actions
+            function handleDocumentAction(docId, action) {
+                const doc = documents.find(d => d.id === docId);
+                if (!doc) return;
+                
+                if (action === 'view') {
+                    openDocVerificationModal(doc);
+                } else if (action === 'verify') {
+                    verifyDocument(docId);
+                } else if (action === 'reject') {
+                    openDocVerificationModal(doc);
+                    // Show rejection section and focus on reason
+                    const rejectionSection = document.getElementById('docRejectionSection');
+                    if (rejectionSection) rejectionSection.style.display = 'block';
+                    setTimeout(() => {
+                        const reasonField = document.getElementById('docRejectionReason');
+                        if (reasonField) reasonField.focus();
+                    }, 100);
+                } else if (action === 'replace') {
+                    requestDocumentReplacement(docId);
+                }
+            }
+
+            // Open document verification modal
+            function openDocVerificationModal(doc) {
+                if (!docVerificationModal) return;
+                
+                document.getElementById('docVerificationId').value = doc.id;
+                document.getElementById('docEmpName').value = doc.employee || '';
+                document.getElementById('docEmpId').value = doc.employeeId || '';
+                document.getElementById('docEmpDept').value = doc.department || '';
+                document.getElementById('docName').value = doc.name || '';
+                document.getElementById('docType').value = doc.type || '';
+                document.getElementById('docUploadDate').value = doc.uploadDate || '';
+                document.getElementById('docStatus').value = doc.status.charAt(0).toUpperCase() + doc.status.slice(1);
+                document.getElementById('docViewLink').href = doc.fileUrl || '#';
+                document.getElementById('docDescription').textContent = doc.description || 'No description provided';
+                document.getElementById('docRejectionReason').value = doc.rejectionReason || '';
+                
+                const rejectionSection = document.getElementById('docRejectionSection');
+                if (rejectionSection) {
+                    rejectionSection.style.display = doc.status === 'pending' ? 'block' : 'none';
+                }
+                
+                // Show/hide action buttons based on status
+                const verifyBtn = document.getElementById('docVerifyBtn');
+                const rejectBtn = document.getElementById('docRejectBtn');
+                const replaceBtn = document.getElementById('docRequestReplaceBtn');
+                
+                if (doc.status === 'pending') {
+                    if (verifyBtn) verifyBtn.style.display = 'inline-block';
+                    if (rejectBtn) rejectBtn.style.display = 'inline-block';
+                    if (replaceBtn) replaceBtn.style.display = 'inline-block';
+                } else {
+                    if (verifyBtn) verifyBtn.style.display = 'none';
+                    if (rejectBtn) rejectBtn.style.display = 'none';
+                    if (replaceBtn) replaceBtn.style.display = 'none';
+                }
+                
+                docVerificationModal.showModal();
+            }
+
+            // Save documents to localStorage
+            function saveDocuments() {
+                setStore('employeeDocuments', documents);
+            }
+
+            // Verify document
+            function verifyDocument(docId, reason = '') {
+                const doc = documents.find(d => d.id === docId);
+                if (!doc) return;
+                
+                doc.status = 'verified';
+                doc.verifiedDate = new Date().toLocaleDateString('en-US');
+                doc.verifiedBy = 'HR User'; // In real app, get from session
+                
+                saveDocuments(); // Sync to localStorage
+                window.renderDocuments();
+                docVerificationModal?.close();
+                
+                // Notify employee
+                if (window.storeNotification) {
+                    window.storeNotification({
+                        type: 'document_verified',
+                        employeeId: doc.employeeId,
+                        documentId: docId,
+                        message: `Your document "${doc.name}" has been verified by HR.`
+                    });
+                }
+                
+                showDocToast(`✅ Document "${doc.name}" verified successfully`);
+            }
+
+            // Reject document
+            function rejectDocument(docId, reason) {
+                if (!reason || reason.trim() === '') {
+                    alert('Please provide a reason for rejection');
+                    return;
+                }
+                
+                const doc = documents.find(d => d.id === docId);
+                if (!doc) return;
+                
+                doc.status = 'rejected';
+                doc.rejectionReason = reason;
+                doc.rejectedDate = new Date().toLocaleDateString('en-US');
+                doc.rejectedBy = 'HR User'; // In real app, get from session
+                
+                saveDocuments(); // Sync to localStorage
+                window.renderDocuments();
+                docVerificationModal?.close();
+                
+                // Notify employee
+                if (window.storeNotification) {
+                    window.storeNotification({
+                        type: 'document_rejected',
+                        employeeId: doc.employeeId,
+                        documentId: docId,
+                        message: `Your document "${doc.name}" has been rejected. Reason: ${reason}`
+                    });
+                }
+                
+                showDocToast(`❌ Document "${doc.name}" rejected`);
+            }
+
+            // Request document replacement
+            function requestDocumentReplacement(docId, reason = '') {
+                const doc = documents.find(d => d.id === docId);
+                if (!doc) return;
+                
+                const replacementReason = reason || document.getElementById('docRejectionReason')?.value || 'Document needs to be replaced';
+                
+                // Notify employee
+                if (window.storeNotification) {
+                    window.storeNotification({
+                        type: 'document_replacement_requested',
+                        employeeId: doc.employeeId,
+                        documentId: docId,
+                        message: `HR has requested a replacement for your document "${doc.name}". Reason: ${replacementReason}`
+                    });
+                }
+                
+                docVerificationModal?.close();
+                showDocToast(`📝 Replacement requested for document "${doc.name}"`);
+            }
+
+            // Document action button handlers
+            document.getElementById('docVerifyBtn')?.addEventListener('click', () => {
+                const docId = document.getElementById('docVerificationId').value;
+                verifyDocument(docId);
+            });
+            
+            document.getElementById('docRejectBtn')?.addEventListener('click', () => {
+                const docId = document.getElementById('docVerificationId').value;
+                const reason = document.getElementById('docRejectionReason').value.trim();
+                rejectDocument(docId, reason);
+            });
+            
+            document.getElementById('docRequestReplaceBtn')?.addEventListener('click', () => {
+                const docId = document.getElementById('docVerificationId').value;
+                const reason = document.getElementById('docRejectionReason').value.trim();
+                requestDocumentReplacement(docId, reason);
+            });
+
+            // Filter functionality
+            function applyDocFilters() {
+                const employeeFilter = document.getElementById('filterDocEmployee')?.value.toLowerCase().trim() || '';
+                const typeFilter = document.getElementById('filterDocType')?.value || '';
+                const statusFilter = document.getElementById('filterDocStatus')?.value || '';
+                const dateFrom = document.getElementById('filterDocDateFrom')?.value || '';
+                const dateTo = document.getElementById('filterDocDateTo')?.value || '';
+                
+                const rows = docVerificationBody?.querySelectorAll('tr[data-doc-id]') || [];
+                let visibleCount = 0;
+                
+                rows.forEach(row => {
+                    const employee = (row.getAttribute('data-employee') || '').toLowerCase();
+                    const employeeId = (row.getAttribute('data-employee-id') || '').toLowerCase();
+                    const type = row.getAttribute('data-type') || '';
+                    const status = row.getAttribute('data-status') || '';
+                    const date = row.getAttribute('data-date') || '';
+                    
+                    let visible = true;
+                    
+                    // Employee filter
+                    if (employeeFilter && !employee.includes(employeeFilter) && !employeeId.includes(employeeFilter)) {
+                        visible = false;
+                    }
+                    
+                    // Type filter
+                    if (typeFilter && type !== typeFilter) {
+                        visible = false;
+                    }
+                    
+                    // Status filter
+                    if (statusFilter && status !== statusFilter) {
+                        visible = false;
+                    }
+                    
+                    // Date filter
+                    if (dateFrom || dateTo) {
+                        const uploadDate = new Date(date);
+                        if (dateFrom && uploadDate < new Date(dateFrom)) visible = false;
+                        if (dateTo && uploadDate > new Date(dateTo)) visible = false;
+                    }
+                    
+                    row.style.display = visible ? '' : 'none';
+                    if (visible) visibleCount++;
+                });
+                
+                showDocToast(`🔎 Filters applied: ${visibleCount} document(s) found`);
+                updateDocVerificationSummary();
+            }
+            
+            document.getElementById('applyDocFilters')?.addEventListener('click', applyDocFilters);
+            
+            document.getElementById('clearDocFilters')?.addEventListener('click', () => {
+                document.getElementById('filterDocEmployee').value = '';
+                document.getElementById('filterDocType').value = '';
+                document.getElementById('filterDocStatus').value = '';
+                document.getElementById('filterDocDateFrom').value = '';
+                document.getElementById('filterDocDateTo').value = '';
+                
+                docVerificationBody?.querySelectorAll('tr[data-doc-id]').forEach(row => {
+                    row.style.display = '';
+                });
+                
+                updateDocVerificationSummary();
+                showDocToast('🔄 Filters cleared');
+            });
+
+            // Update summary text
+            function updateDocVerificationSummary() {
+                const summary = document.getElementById('docVerificationSummary');
+                if (!summary) return;
+                
+                const pendingCount = documents.filter(d => d.status === 'pending').length;
+                const verifiedCount = documents.filter(d => d.status === 'verified').length;
+                const rejectedCount = documents.filter(d => d.status === 'rejected').length;
+                const totalCount = documents.length;
+                
+                if (totalCount === 0) {
+                    summary.textContent = 'No documents pending verification';
+                } else {
+                    summary.textContent = `Total: ${totalCount} | Pending: ${pendingCount} | Verified: ${verifiedCount} | Rejected: ${rejectedCount}`;
+                }
+            }
+
+            // Update badge count
+            function updateDocVerificationBadge() {
+                const badge = document.getElementById('docVerificationBadge');
+                if (!badge) return;
+                
+                const pendingCount = documents.filter(d => d.status === 'pending').length;
+                if (pendingCount > 0) {
+                    badge.textContent = pendingCount;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            // Add new document (called when employee uploads)
+            window.addDocument = function(docData) {
+                const docId = docData.id || `DOC-${new Date().getFullYear()}-${String(documents.length + 1).padStart(4, '0')}`;
+                const today = new Date();
+                const uploadDate = docData.uploadDate || today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                
+                const newDoc = {
+                    id: docId,
+                    employee: docData.employee || 'Unknown Employee',
+                    employeeId: docData.employeeId || '—',
+                    department: docData.department || '—',
+                    name: docData.name || docData.docName || 'Untitled Document',
+                    type: docData.type || docData.docType || 'Other',
+                    uploadDate: uploadDate,
+                    fileUrl: docData.fileUrl || '#',
+                    description: docData.description || docData.docDescription || '',
+                    status: 'pending',
+                    uploadedDate: today.toISOString()
+                };
+                
+                documents.unshift(newDoc); // Add to beginning
+                saveDocuments(); // Sync to localStorage
+                window.renderDocuments();
+                showDocToast(`📄 New document "${newDoc.name}" received for verification`);
+                
+                return docId;
+            };
+
+            // Toast notification function
+            function showDocToast(message) {
+                const toast = document.createElement('div');
+                toast.style.cssText = 'position:fixed; right:16px; bottom:16px; background:linear-gradient(180deg, rgba(212,175,55,0.9), rgba(184,145,22,0.9)); color:#fff; padding:12px 16px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); font-weight:700; z-index:1000;';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3000);
+            }
+
+            // Initialize: Load sample documents or from storage
+            // In real app, this would fetch from API
+            function initDocuments() {
+                // Try to load from localStorage first
+                const storedDocs = getStore('employeeDocuments', []);
+                
+                if (storedDocs.length > 0) {
+                    documents = storedDocs;
+                } else {
+                    // Sample documents for demonstration (only if no stored docs exist)
+                    documents = [
+                        {
+                            id: 'DOC-2025-0001',
+                            employee: 'Dela Cruz, Juan',
+                            employeeId: 'EMP-001',
+                            department: 'IT',
+                            name: 'Employment Contract.pdf',
+                            type: 'Contract',
+                            uploadDate: 'Oct 25, 2025',
+                            fileUrl: '#',
+                            description: 'Signed employment contract',
+                            status: 'pending'
+                        },
+                        {
+                            id: 'DOC-2025-0002',
+                            employee: 'Santos, Maria',
+                            employeeId: 'EMP-1021',
+                            department: 'Finance',
+                            name: 'SSS ID Card.jpg',
+                            type: 'ID',
+                            uploadDate: 'Oct 28, 2025',
+                            fileUrl: '#',
+                            description: 'Front and back of SSS ID',
+                            status: 'pending'
+                        }
+                    ];
+                    // Save initial sample data
+                    saveDocuments();
+                }
+                
+                window.renderDocuments();
+            }
+
+            // Initialize on page load
+            initDocuments();
+        })();
+    </script>
+</body>
+</html>
+
+

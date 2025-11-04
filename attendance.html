@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item is-active" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Attendance</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <!-- Page Header -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title"><i class="fa-solid fa-calendar-check"></i> Attendance Management</h2>
+                        <div class="page__actions">
+                            <button class="btn" id="btnImport"><i class="fa-solid fa-file-import"></i> Import Logs</button>
+                            <button class="btn btn-primary" id="btnAddManual"><i class="fa-solid fa-plus"></i> Add Manual Record</button>
+                            <button class="btn" id="btnGenerate"><i class="fa-regular fa-file-lines"></i> Generate Report</button>
+                        </div>
+                    </div>
+                    <p class="muted">Dashboard / Attendance Management</p>
+                </section>
+
+                <!-- Summary Cards -->
+                <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+                    <div class="card" id="cardTotal">
+                        <div class="card__title">🧍‍♂️ Total Employees</div>
+                        <div style="font-size:24px;font-weight:700;"> <span id="statTotal">0</span> </div>
+                    </div>
+                    <div class="card" id="cardLate">
+                        <div class="card__title">🕒 Late Entries</div>
+                        <div style="font-size:24px;font-weight:700;color:#b45309;"> <span id="statLate">0</span> </div>
+                    </div>
+                    <div class="card" id="cardOntime">
+                        <div class="card__title">⏰ On Time</div>
+                        <div style="font-size:24px;font-weight:700;color:#166534;"> <span id="statOntime">0</span> </div>
+                    </div>
+                    <div class="card" id="cardAbsent">
+                        <div class="card__title">📅 Absentees</div>
+                        <div style="font-size:24px;font-weight:700;color:#991b1b;"> <span id="statAbsent">0</span> </div>
+                    </div>
+                </section>
+
+                <!-- Filters -->
+                <section class="card" style="display:grid;gap:8px;margin-bottom:12px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <label class="field"><span>Date From</span><input class="input" type="date" id="fFrom"></label>
+                        <label class="field"><span>Date To</span><input class="input" type="date" id="fTo"></label>
+                        <label class="field"><span>Department</span>
+                            <select class="input" id="fDept">
+                                <option value="">All</option>
+                                <option>HR</option><option>IT</option><option>Finance</option>
+                            </select>
+                        </label>
+                        <label class="field"><span>Shift</span>
+                            <select class="input" id="fShift">
+                                <option value="">All</option>
+                                <option>Morning</option><option>Mid</option><option>Night</option>
+                            </select>
+                        </label>
+                        <input class="input" type="search" id="fSearch" placeholder="Search by Name or Employee ID…" style="flex:1;min-width:220px;">
+                        <button class="btn btn-primary" id="btnApplyFilters"><i class="fa-solid fa-filter"></i> Apply Filters</button>
+                    </div>
+                </section>
+
+                <!-- Attendance Table -->
+                <section class="card">
+                    <table class="table" id="attTable">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Time In</th>
+                                <th>Time Out</th>
+                                <th>Late (mins)</th>
+                                <th>Undertime (mins)</th>
+                                <th>Status</th>
+                                <th style="width:140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+
+                <!-- Rules Panel -->
+                <section class="card" style="margin-top:12px;">
+                    <details open>
+                        <summary class="card__title" style="cursor:pointer;">⚙️ Attendance Rules & Settings</summary>
+                        <div class="grid" style="margin-top:8px;">
+                            <label class="field"><span>Grace Period (mins)</span><input class="input" type="number" id="rGrace" min="0" value="10"></label>
+                            <label class="field"><span>Late Computation</span>
+                                <select class="input" id="rLateRule"><option>Mark Only</option><option>Deduct Salary</option></select>
+                            </label>
+                            <label class="field"><span>Overtime Rule</span>
+                                <select class="input" id="rOT"><option>Pre-Approved</option><option>Auto-approved after hours</option></select>
+                            </label>
+                            <label class="field"><span>Half-day Cutoff (HH:MM)</span><input class="input" type="time" id="rHalf"></label>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn btn-primary" id="btnSaveRules">Save Changes</button>
+                        </div>
+                    </details>
+                </section>
+
+                <!-- Manual Adjustment Modal -->
+                <dialog id="manualModal" class="modal">
+                    <form method="dialog" class="modal__body" id="manualForm">
+                        <h3 class="modal__title">Manual Attendance</h3>
+                        <div class="grid">
+                            <label class="field"><span>Employee</span><input class="input" list="empList" name="employee" required></label>
+                            <label class="field"><span>Date</span><input class="input" type="date" name="date" required></label>
+                            <label class="field"><span>Time In</span><input class="input" type="time" name="timeIn"></label>
+                            <label class="field"><span>Time Out</span><input class="input" type="time" name="timeOut"></label>
+                            <label class="field" style="grid-column:1/-1;"><span>Remarks</span><input class="input" name="remarks"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Save</button>
+                        </div>
+                        <datalist id="empList"></datalist>
+                    </form>
+                </dialog>
+
+                <!-- Import Modal -->
+                <dialog id="importModal" class="modal modal--lg">
+                    <form method="dialog" class="modal__body" id="importForm">
+                        <h3 class="modal__title">Import Biometric Logs</h3>
+                        <div class="upload-area" id="dropArea">
+                            <p>Drag & drop CSV/Excel here, or click to choose file.</p>
+                            <input type="file" id="importFile" accept=".csv,.xlsx,.xls">
+                            <div style="margin-top:8px;">
+                                <a href="#" id="downloadTpl">Download Template.xlsx</a>
+                            </div>
+                        </div>
+                        <div style="margin-top:12px;">
+                            <table class="table" id="previewTable">
+                                <thead><tr><th>Employee ID</th><th>Date</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Import</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Report Modal -->
+                <dialog id="reportModal" class="modal">
+                    <form method="dialog" class="modal__body" id="reportForm">
+                        <h3 class="modal__title">Generate Attendance Report</h3>
+                        <div class="grid">
+                            <label class="field"><span>Date From</span><input class="input" type="date" name="from" required></label>
+                            <label class="field"><span>Date To</span><input class="input" type="date" name="to" required></label>
+                            <label class="field"><span>Report Type</span>
+                                <select class="input" name="type"><option>Summary</option><option>Detailed</option><option>Department-based</option></select>
+                            </label>
+                            <label class="field"><span>Format</span>
+                                <select class="input" name="format"><option>PDF</option><option>Excel</option></select>
+                            </label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Generate</button>
+                </div>
+                    </form>
+                </dialog>
+
+                <!-- Leave & Overtime Management -->
+                <section class="page" style="margin-top:16px;">
+                    <div class="page__header">
+                        <h2 class="page__title"><i class="fa-regular fa-calendar"></i> Leave & Overtime Management</h2>
+                        <div class="page__actions">
+                            <button class="btn" id="btnLeaveAdd"><i class="fa-solid fa-plus"></i> Add Leave Request</button>
+                            <button class="btn" id="btnOTAdd"><i class="fa-solid fa-plus"></i> Add Overtime Request</button>
+                            <button class="btn" id="btnLOReport"><i class="fa-regular fa-file-lines"></i> Generate Report</button>
+                        </div>
+                    </div>
+                    <p class="muted">Dashboard / Attendance / Leave & Overtime</p>
+                </section>
+
+                <!-- LO Summary Cards -->
+                <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+                    <div class="card"><div class="card__title">📅 Pending Requests</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="loPending">0</div><div class="muted" id="loPendingDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">✅ Approved</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="loApproved">0</div><div class="muted" id="loApprovedDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">❌ Rejected</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="loRejected">0</div><div class="muted" id="loRejectedDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">🕒 Overtime Hours</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="loOtHrs">0.0</div><div class="muted" id="loOtHrsDelta">(+0%)</div></div></div>
+                </section>
+
+                <!-- Tabs -->
+                <section class="card" style="padding:0;">
+                    <div style="display:flex;gap:6px;border-bottom:1px solid var(--border);padding:8px;">
+                        <button class="btn" id="tabLeave" aria-selected="true">Leave Requests</button>
+                        <button class="btn" id="tabOT" aria-selected="false">Overtime Requests</button>
+                    </div>
+                    <div style="padding:12px;">
+                        <!-- Leave Tab -->
+                        <div id="panelLeave" role="tabpanel">
+                            <div class="card" style="display:grid;gap:8px;margin-bottom:12px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                    <label class="field"><span>Date From</span><input class="input" type="date" id="lvFrom"></label>
+                                    <label class="field"><span>Date To</span><input class="input" type="date" id="lvTo"></label>
+                                    <label class="field"><span>Department</span>
+                                        <select class="input" id="lvDept"><option value="">All</option><option>HR</option><option>IT</option><option>Finance</option></select>
+                                    </label>
+                                    <label class="field"><span>Status</span>
+                                        <select class="input" id="lvStatus"><option value="">All</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+                                    </label>
+                                    <input class="input" type="search" id="lvSearch" placeholder="Search by Name or Employee ID…" style="flex:1;min-width:220px;">
+                                    <button class="btn btn-primary" id="btnLvFilter"><i class="fa-solid fa-filter"></i> Apply Filters</button>
+                                </div>
+                            </div>
+                            <table class="table" id="lvTable">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Leave Type</th>
+                                        <th>Date From</th>
+                                        <th>Date To</th>
+                                        <th>Days</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th style="width:160px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <!-- OT Tab -->
+                        <div id="panelOT" role="tabpanel" style="display:none;">
+                            <div class="card" style="display:grid;gap:8px;margin-bottom:12px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                    <label class="field"><span>Date From</span><input class="input" type="date" id="otFrom"></label>
+                                    <label class="field"><span>Date To</span><input class="input" type="date" id="otTo"></label>
+                                    <label class="field"><span>Department</span>
+                                        <select class="input" id="otDept"><option value="">All</option><option>HR</option><option>IT</option><option>Finance</option></select>
+                                    </label>
+                                    <label class="field"><span>Status</span>
+                                        <select class="input" id="otStatus"><option value="">All</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+                                    </label>
+                                    <input class="input" type="search" id="otSearch" placeholder="Search by Name or Employee ID…" style="flex:1;min-width:220px;">
+                                    <button class="btn btn-primary" id="btnOtFilter"><i class="fa-solid fa-filter"></i> Apply Filters</button>
+                                </div>
+                            </div>
+                            <table class="table" id="otTable">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Date</th>
+                                        <th>OT Hours</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th style="width:160px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Leave Credit Rules & Adjustments -->
+                <section class="card" style="margin-top:12px;">
+                    <details>
+                        <summary class="card__title" style="cursor:pointer;">Leave Credit Rules & Adjustments</summary>
+                        <div class="grid" style="margin-top:8px;">
+                            <label class="field"><span>Auto Accrual Frequency</span>
+                                <select class="input" id="lcFreq"><option>Monthly</option><option>Quarterly</option><option>Annually</option></select>
+                            </label>
+                            <label class="field"><span>Default Credit (days)</span><input class="input" type="number" step="0.01" min="0" id="lcDefault" value="1.25"></label>
+                            <label class="field"><span>Carry Over</span>
+                                <select class="input" id="lcCarry"><option>Enable</option><option>Disable</option></select>
+                            </label>
+                            <label class="field"><span>Max Balance (days)</span><input class="input" type="number" step="0.01" min="0" id="lcMax" value="15"></label>
+                        </div>
+                        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+                        <div class="grid">
+                            <label class="field"><span>Employee</span><input class="input" id="lcEmp" placeholder="Start typing name…"></label>
+                            <label class="field"><span>Adjustment Type</span>
+                                <select class="input" id="lcType"><option>Add</option><option>Deduct</option></select>
+                            </label>
+                            <label class="field"><span>Days</span><input class="input" type="number" step="0.01" min="0" id="lcDays"></label>
+                            <label class="field" style="grid-column:1/-1;"><span>Remarks</span><input class="input" id="lcRemarks"></label>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn btn-primary" id="btnLcSave">Save Adjustment</button>
+                        </div>
+                    </details>
+                </section>
+
+                <!-- Approve/Reject Modal -->
+                <dialog id="approveModal" class="modal">
+                    <form method="dialog" class="modal__body" id="approveForm">
+                        <h3 class="modal__title" id="approveTitle">Confirm Action</h3>
+                        <div class="grid">
+                            <label class="field" style="grid-column:1/-1;"><span>Remarks (optional)</span><input class="input" name="remarks"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" id="approveConfirm">Confirm</button>
+                        </div>
+                        <input type="hidden" name="refId">
+                        <input type="hidden" name="refType"> <!-- leave | ot -->
+                        <input type="hidden" name="action"> <!-- approve | reject | revert -->
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="attendance.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

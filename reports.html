@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item is-active" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Reports & Analytics</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <!-- Page Header -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">Reports & Analytics</h2>
+                        <div class="page__actions">
+                            <button class="btn" id="btnGenReport">📄 Generate New Report</button>
+                            <button class="btn" id="btnViewCharts">📊 View Charts</button>
+                            <button class="btn" id="btnReportSettings">⚙️ Report Settings</button>
+                        </div>
+                    </div>
+                    <p class="muted">Dashboard / Reports & Analytics</p>
+                </section>
+
+                <!-- Summary Cards -->
+                <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+                    <div class="card"><div class="card__title">💰 Total Payroll Cost</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="rPayCost">₱0</div><div class="muted" id="rPayCostDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">🧍‍♂️ Employees Covered</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="rEmp">0</div><div class="muted" id="rEmpDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">🕒 Total Overtime Hours</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="rOT">0 hrs</div><div class="muted" id="rOTDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">📅 Total Leaves Filed</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="rLeaves">0</div><div class="muted" id="rLeavesDelta">(+0%)</div></div></div>
+                </section>
+
+                <!-- Filters & Controls -->
+                <section class="card" style="display:grid;gap:8px;margin-bottom:12px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <label class="field"><span>Report Type</span>
+                            <select class="input" id="rType">
+                                <option>Payroll Summary</option><option>Payslip</option><option>Leave & OT</option><option>Tax Reports</option><option>Attendance</option><option>Cost Analysis</option>
+                            </select>
+                        </label>
+                        <label class="field"><span>From</span><input class="input" type="date" id="rFrom"></label>
+                        <label class="field"><span>To</span><input class="input" type="date" id="rTo"></label>
+                        <label class="field"><span>Department</span>
+                            <select class="input" id="rDept"><option>All</option><option>HR</option><option>IT</option><option>Finance</option></select>
+                        </label>
+                        <label class="field"><span>Format</span><select class="input" id="rFormat"><option>PDF</option><option>Excel</option><option>CSV</option></select></label>
+                        <div style="flex:1"></div>
+                        <button class="btn btn-primary" id="rGenerate">🔍 Generate Report</button>
+                        <button class="btn" id="rDownload">📥 Download</button>
+                    </div>
+                </section>
+
+                <!-- Report Tabs -->
+                <section class="card" style="padding:0;">
+                    <div style="display:flex;gap:6px;border-bottom:1px solid var(--border);padding:8px;">
+                        <button class="btn" id="tPayroll" aria-selected="true">Payroll Summary</button>
+                        <button class="btn" id="tPayslip" aria-selected="false">Payslip</button>
+                        <button class="btn" id="tLeaveOT" aria-selected="false">Leave & Overtime</button>
+                        <button class="btn" id="tTax" aria-selected="false">Tax & Remittance</button>
+                        <button class="btn" id="tAttend" aria-selected="false">Attendance</button>
+                        <button class="btn" id="tCost" aria-selected="false">Cost Analysis</button>
+                    </div>
+                    <div style="padding:12px;">
+                        <!-- Payroll Tab -->
+                        <div id="pPayroll">
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px;">
+                                <button class="btn" id="expPayrollPdf">PDF</button>
+                                <button class="btn" id="expPayrollXls">Excel</button>
+                                <button class="btn" id="expPayrollCsv">CSV</button>
+                            </div>
+                            <table class="table" id="tblPayroll">
+                                <thead><tr><th>Employee Name</th><th>Department</th><th>Basic Pay</th><th>Deductions</th><th>Contributions</th><th>Net Pay</th><th>Status</th></tr></thead>
+                                <tbody></tbody>
+                                <tfoot><tr><td colspan="7" id="payrollFooter" class="muted">Totals: —</td></tr></tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Payslip Tab -->
+                        <div id="pPayslip" style="display:none;">
+                            <div class="card" style="display:grid;gap:8px;margin-bottom:8px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                    <label class="field"><span>Employee(s)</span><input class="input" id="psEmps" placeholder="Type names…"></label>
+                                    <label class="field"><span>Cutoff Period</span><input class="input" type="text" id="psCutoff" placeholder="Oct 16–31, 2025"></label>
+                                    <button class="btn btn-primary" id="psGenerate">🧾 Generate Payslip</button>
+                                    <button class="btn" id="psDownloadAll">📦 Download All (ZIP)</button>
+                                </div>
+                            </div>
+                            <div id="psPreviews" class="log"></div>
+                        </div>
+
+                        <!-- Leave & OT Tab -->
+                        <div id="pLeaveOT" style="display:none;">
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                                <label class="field"><span>Leave Type</span><select class="input" id="loType"><option>All</option><option>Sick Leave</option><option>Vacation</option></select></label>
+                                <label class="field"><span>OT Type</span><select class="input" id="otType"><option>All</option><option>Regular OT</option><option>Rest Day OT</option></select></label>
+                                <label class="field"><span>Department</span><select class="input" id="loDept"><option>All</option><option>HR</option><option>IT</option><option>Finance</option></select></label>
+                                <button class="btn" id="loExportPdf">PDF</button>
+                                <button class="btn" id="loExportXls">Excel</button>
+                            </div>
+                            <table class="table" id="tblLeaveOT"><thead><tr><th>Employee</th><th>Leave Type</th><th>Days</th><th>OT Hours</th><th>Date Range</th><th>Status</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="6" id="loFooter" class="muted">Totals: —</td></tr></tfoot></table>
+                        </div>
+
+                        <!-- Tax & Remittance Tab -->
+                        <div id="pTax" style="display:none;">
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px;">
+                                <button class="btn" id="taxGen">🧾 Generate Report</button>
+                                <button class="btn" id="taxExport">📤 Export for Upload (CSV)</button>
+                            </div>
+                            <table class="table" id="tblTax"><thead><tr><th>Employee</th><th>SSS</th><th>PhilHealth</th><th>Pag-IBIG</th><th>Tax</th><th>Total</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="6" id="taxFooter" class="muted">Totals: —</td></tr></tfoot></table>
+                        </div>
+
+                        <!-- Attendance Tab -->
+                        <div id="pAttend" style="display:none;">
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px;">
+                                <button class="btn" id="attExportPdf">PDF</button>
+                                <button class="btn" id="attExportXls">Excel</button>
+                                <button class="btn" id="attExportCsv">CSV</button>
+                            </div>
+                            <table class="table" id="tblAttend"><thead><tr><th>Employee</th><th>Total Days</th><th>Present</th><th>Absent</th><th>Late</th><th>Undertime</th><th>OT Hours</th></tr></thead><tbody></tbody></table>
+                        </div>
+
+                        <!-- Cost Analysis Tab -->
+                        <div id="pCost" style="display:none;">
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px;">
+                                <button class="btn" id="chartCustomize">🎨 Customize Chart</button>
+                                <button class="btn" id="chartExportImg">📈 Export Chart Image (PNG)</button>
+                                <button class="btn" id="chartDownloadPdf">📊 Download Full Report (PDF)</button>
+                            </div>
+                            <div class="card">
+                                <div class="muted">[Charts placeholder: Pie, Bar, Line]</div>
+                            </div>
+                            <table class="table" id="tblCost" style="margin-top:8px;"><thead><tr><th>Department</th><th>Total Payroll</th><th>Total OT</th><th>Avg Net Pay</th></tr></thead><tbody></tbody></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Export Center -->
+                <section class="card" style="margin-top:12px;">
+                    <h3 class="card__title">📥 Export Center</h3>
+                    <table class="table">
+                        <thead><tr><th>Report Type</th><th>Description</th><th>File Format</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr><td>Payroll Register</td><td>Cutoff summary</td><td>PDF / Excel</td><td><button class="btn" id="ecPayroll">📄 Export</button></td></tr>
+                            <tr><td>Payslips</td><td>Batch export</td><td>PDF / ZIP</td><td><button class="btn" id="ecPayslips">🧾 Download</button></td></tr>
+                            <tr><td>Attendance Logs</td><td>Summary report</td><td>CSV</td><td><button class="btn" id="ecLogs">⏱️ Export</button></td></tr>
+                            <tr><td>Cost Analysis</td><td>Visual + table report</td><td>PDF</td><td><button class="btn" id="ecCost">📊 Export</button></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script src="reports.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

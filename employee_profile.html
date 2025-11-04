@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee • My Profile</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="shell.js"></script>
+    <style>
+        :root{
+            --gold:#D4AF37; --gold-strong:#b99116; --gold-soft:#e7c96f;
+            --silver:#C0C0C0; --silver-soft:#e6e6e6; --charcoal:#1E1E1E; --ink-soft:#4a4a4a;
+        }
+        body{ background: linear-gradient(180deg,#f7f7f7 0%, #ffffff 100%); }
+        .sidebar__nav .nav__item.is-active{ box-shadow: inset 0 -2px 0 var(--gold); }
+        .topbar{ background: linear-gradient(180deg,#f2f2f2,#fafafa); box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+        .topbar__title{ color:var(--gold); font-weight:800; }
+
+        /* Quick actions */
+        .quickbar{ margin-top:8px; background: linear-gradient(180deg,#f2f2f2,#fafafa); border:1px solid var(--silver-soft); border-top:3px solid var(--gold); border-radius:10px; padding:10px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .quickbar .spacer{ flex:1; }
+        .btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid transparent; background:#fff; cursor:pointer; font-weight:700; color:var(--charcoal); }
+        .btn--gold{ background: linear-gradient(180deg,#e2be52,var(--gold)); color:#222; box-shadow:0 2px 8px rgba(212,175,55,0.35); }
+        .btn--gold:hover{ background: linear-gradient(180deg,#d3a82c,var(--gold-strong)); }
+        .btn--silver{ background:#fff; border:1px solid var(--gold); color:var(--gold-strong); }
+        .btn--outline-gold{ background:transparent; border:1px solid var(--gold); color:var(--gold-strong); }
+
+        /* Cards & layout */
+        .grid{ display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; align-items:start; margin-top:12px; }
+        @media(max-width:1100px){ .grid{ grid-template-columns:1fr; } }
+        .section{ border:1px solid var(--silver-soft); border-radius:12px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); overflow:hidden; }
+        .section__title{ background: linear-gradient(90deg,#f1f1f1,#ffffff); border-top:3px solid var(--gold); padding:10px 12px; font-weight:800; color:var(--charcoal); }
+        .section__body{ padding:12px; }
+        .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+        @media(max-width:800px){ .two-col{ grid-template-columns:1fr; } }
+        .info-card{ border:1px solid var(--silver-soft); border-radius:10px; background: linear-gradient(180deg,#fcfcfc,#f6f6f6); padding:10px 12px; transition: box-shadow .15s; }
+        .info-card:hover{ box-shadow:0 6px 16px rgba(212,175,55,0.12); }
+        .label{ color:var(--gold-strong); font-weight:800; font-size:12px; }
+        .value{ color:var(--charcoal); font-weight:800; font-size:16px; }
+
+        /* Tables */
+        .table{ width:100%; border-collapse:collapse; }
+        .table thead th{ background:var(--gold); color:#fff; text-align:left; padding:10px; }
+        .table tbody td{ padding:10px; border-bottom:1px solid var(--silver-soft); }
+        .table tbody tr:nth-child(even){ background:#fbfbfb; }
+
+        /* Bank */
+        .lock{ color:var(--gold-strong); }
+        .masked{ letter-spacing:1px; }
+
+        /* Documents */
+        .doc-actions .btn{ padding:6px 10px; border-radius:8px; font-weight:700; }
+        .badge{ padding:4px 8px; border-radius:999px; font-weight:800; font-size:12px; }
+        .badge--ok{ background:#f2fff4; color:#107a2e; border:1px solid #8ad09b; }
+        .badge--pending{ background:#fff7d6; color:#9a7b00; }
+
+        /* Modal */
+        .modal{ position:fixed; top:0; left:0; right:0; bottom:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); z-index:50; padding:16px; }
+        .modal.is-open{ display:flex; }
+        .modal__panel{ position:relative; width:100%; max-width:720px; margin:auto; background:#fff; border:1px solid var(--gold); border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column; }
+        .modal__title{ background: linear-gradient(180deg, var(--gold), var(--gold-strong)); color:#fff; padding:12px 16px; font-weight:800; flex-shrink:0; display:flex; align-items:center; gap:8px; }
+        .modal__body{ padding:16px; overflow-y:auto; flex:1; }
+        .field{ margin-bottom:12px; }
+        .field label{ display:block; font-size:12px; font-weight:800; color:var(--charcoal); margin-bottom:6px; }
+        .field input, .field select, .field textarea{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; box-sizing:border-box; }
+
+        /* QR Code Modal */
+        .qr-modal__panel{ max-width:500px; }
+        .qr-info{ margin-bottom:16px; }
+        .qr-info-item{ margin-bottom:12px; }
+        .qr-info-label{ font-size:12px; font-weight:700; color:var(--charcoal); margin-bottom:4px; }
+        .qr-info-value{ font-size:14px; font-weight:600; color:var(--ink-soft); display:flex; align-items:center; gap:8px; }
+        .qr-info-value span{ color:var(--charcoal); }
+        .pin-toggle{ cursor:pointer; color:var(--gold-strong); font-size:16px; padding:4px; transition:color 0.15s; }
+        .pin-toggle:hover{ color:var(--gold-strong); opacity:0.8; }
+        .qr-code-container{ display:flex; justify-content:center; align-items:center; padding:24px; background:#f9f9f9; border-radius:12px; margin:16px 0; }
+        .qr-code-wrapper{ background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+        .qr-code-wrapper canvas{ display:block; }
+        .qr-instructions{ text-align:center; color:var(--ink-soft); font-size:13px; margin-top:12px; line-height:1.5; }
+        .qr-modal-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
+        
+        @media (max-width: 768px) {
+            .modal { padding:12px; }
+            .modal__panel { max-width:100%; max-height:95vh; }
+            .modal__title { padding:10px 12px; }
+            .modal__body { padding:12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item is-active" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee • My Profile</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🧍‍♀️ My Profile</h2>
+                        <div class="quickbar">
+                            <button class="btn btn--gold" id="requestUpdateBtn">✏️ Request Update</button>
+                            <button class="btn btn--silver" id="getQrCodeBtn">📱 Get QR Code</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid">
+                    <div>
+                        <!-- Personal Information -->
+                        <section class="section" aria-labelledby="pi-title">
+                            <div class="section__title" id="pi-title">👤 Personal Information</div>
+                            <div class="section__body two-col">
+                                <div class="info-card"><div class="label">Full Name</div><div class="value">Lou Guillena</div></div>
+                                <div class="info-card"><div class="label">Contact Number</div><div class="value">0912 345 6789</div></div>
+                                <div class="info-card"><div class="label">Email Address</div><div class="value">lou.guillena@igb.com</div></div>
+                                <div class="info-card" style="grid-column:1 / -1"><div class="label">Address</div><div class="value">123 Silver Street, Gingoog City</div></div>
+                                <div class="info-card"><div class="label">Birthday</div><div class="value">March 15, 2004</div></div>
+                            </div>
+                        </section>
+
+                        <!-- Government IDs -->
+                        <section class="section" aria-labelledby="gid-title" style="margin-top:12px;">
+                            <div class="section__title" id="gid-title">🪪 Government IDs</div>
+                            <div class="section__body">
+                                <table class="table">
+                                    <thead><tr><th>ID Type</th><th>Number</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>SSS</td><td>12-3456789-0</td><td><button class="btn btn--outline-gold updateIdBtn">Update</button></td></tr>
+                                        <tr><td>PhilHealth</td><td>09-876543210-1</td><td><button class="btn btn--outline-gold updateIdBtn">Update</button></td></tr>
+                                        <tr><td>Pag-IBIG</td><td>1234-5678-9012</td><td><button class="btn btn--outline-gold updateIdBtn">Update</button></td></tr>
+                                        <tr><td>TIN</td><td>123-456-789-000</td><td><button class="btn btn--outline-gold updateIdBtn">Update</button></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div>
+                        <!-- Employment Details -->
+                        <section class="section" aria-labelledby="emp-title">
+                            <div class="section__title" id="emp-title">💼 Employment Details</div>
+                            <div class="section__body two-col">
+                                <div class="info-card"><div class="label">Position</div><div class="value">Payroll Associate</div></div>
+                                <div class="info-card"><div class="label">Department</div><div class="value">Human Resources</div></div>
+                                <div class="info-card"><div class="label">Hire Date</div><div class="value">June 12, 2023</div></div>
+                                <div class="info-card"><div class="label">Employment Status</div><div class="value">Regular</div></div>
+                            </div>
+                        </section>
+
+                        <!-- Bank Account -->
+                        <section class="section" aria-labelledby="bank-title" style="margin-top:12px;">
+                            <div class="section__title" id="bank-title">🏦 Bank Account Information <i class="fa-solid fa-lock lock" title="Secure"></i></div>
+                            <div class="section__body two-col">
+                                <div class="info-card"><div class="label">Bank Name</div><div class="value">BDO</div></div>
+                                <div class="info-card"><div class="label">Account Name</div><div class="value">Lou Guillena</div></div>
+                                <div class="info-card" style="grid-column:1 / -1"><div class="label">Account Number</div><div class="value masked">••••-••••-••••-9012</div></div>
+                                <div><button class="btn btn--outline-gold" id="reqBankUpdate">Request Update</button></div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Documents -->
+                <section class="section" aria-labelledby="docs-title" style="margin-top:12px;">
+                    <div class="section__title" id="docs-title">🗂️ Uploaded Documents</div>
+                    <div class="section__body">
+                        <table class="table">
+                            <thead><tr><th>File Name</th><th>Type</th><th>Date Uploaded</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="docsBody">
+                                <tr data-doc="Employment Contract.pdf" data-type="Contract" data-date="Oct 20, 2025" data-status="verified"><td>Employment Contract.pdf</td><td>Contract</td><td>Oct 20, 2025</td><td><span class="badge badge--ok">✅ Verified</span></td><td class="doc-actions"><button class="btn btn--silver view-doc-btn" data-doc="Employment Contract.pdf">View</button> <button class="btn btn--outline-gold download-doc-btn" data-doc="Employment Contract.pdf">Download</button></td></tr>
+                                <tr data-doc="Company ID.jpg" data-type="ID" data-date="Oct 15, 2025" data-status="pending"><td>Company ID.jpg</td><td>ID</td><td>Oct 15, 2025</td><td><span class="badge badge--pending">🕓 Pending</span></td><td class="doc-actions"><button class="btn btn--silver view-doc-btn" data-doc="Company ID.jpg">View</button> <button class="btn btn--outline-gold delete-doc-btn" data-doc="Company ID.jpg">Delete</button></td></tr>
+                                <tr data-doc="Pag-IBIG Form.pdf" data-type="Form" data-date="Sep 28, 2025" data-status="verified"><td>Pag-IBIG Form.pdf</td><td>Form</td><td>Sep 28, 2025</td><td><span class="badge badge--ok">✅ Verified</span></td><td class="doc-actions"><button class="btn btn--silver view-doc-btn" data-doc="Pag-IBIG Form.pdf">View</button> <button class="btn btn--outline-gold download-doc-btn" data-doc="Pag-IBIG Form.pdf">Download</button></td></tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top:8px;"><button class="btn btn--gold" id="uploadDocBtn">📤 Upload Document</button></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <!-- Request Update Modal -->
+    <div class="modal" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="modalTitle">✏️ Request Update</div>
+            <div class="modal__body">
+                <div class="field"><label>Select Category</label>
+                    <select id="updateCategory">
+                        <option>Personal Info</option>
+                        <option>Government IDs</option>
+                        <option>Bank Info</option>
+                    </select>
+                </div>
+                <div class="field"><label>New Value(s)</label><textarea id="updateValues" rows="3" placeholder="Enter the new details..."></textarea></div>
+                <div class="field"><label>Reason for Change</label><input type="text" id="updateReason" placeholder="Why should this be updated?"></div>
+                <div class="field"><label>Upload Proof (optional)</label><input type="file" id="updateProof"></div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+                    <button class="btn btn--silver" id="closeModal">Cancel</button>
+                    <button class="btn btn--gold" id="submitUpdate">Submit</button>
+                </div>
+                <div class="muted" style="margin-top:8px; color:var(--ink-soft); font-size:12px;">Submitted requests are marked as Pending HR Approval.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Document Modal -->
+    <div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="uploadModalTitle">📤 Upload Document</div>
+            <div class="modal__body">
+                <div class="field">
+                    <label>Document Type</label>
+                    <select id="docType">
+                        <option value="">Select document type...</option>
+                        <option>Contract</option>
+                        <option>ID</option>
+                        <option>Form</option>
+                        <option>Certificate</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Document Name</label>
+                    <input type="text" id="docName" placeholder="e.g., Employment Contract, Company ID, etc.">
+                </div>
+                <div class="field">
+                    <label>Upload File</label>
+                    <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <div class="muted" style="margin-top:4px; font-size:11px;">Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max size: 5MB)</div>
+                </div>
+                <div class="field">
+                    <label>Description (optional)</label>
+                    <textarea id="docDescription" rows="3" placeholder="Add any additional notes or context about this document..."></textarea>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+                    <button class="btn btn--silver" id="closeUploadModal">Cancel</button>
+                    <button class="btn btn--gold" id="submitUpload">Upload Document</button>
+                </div>
+                <div class="muted" style="margin-top:8px; color:var(--ink-soft); font-size:12px;">
+                    📌 Uploaded documents will be reviewed by HR and marked as Pending until verification is complete.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal" id="qrCodeModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="modal__panel qr-modal__panel">
+            <div class="modal__title" id="qrModalTitle">
+                <i class="fa-solid fa-qrcode"></i> QR Code for Attendance
+            </div>
+            <div class="modal__body">
+                <div class="qr-info">
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">ID</div>
+                        <div class="qr-info-value">
+                            <span id="qrEmployeeId">d4892cf8-22f2-4e16-a522-ae72a20cb261</span>
+                        </div>
+                    </div>
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">PIN</div>
+                        <div class="qr-info-value">
+                            <span id="qrPinDisplay">••••</span>
+                            <i class="fa-solid fa-eye pin-toggle" id="pinToggle" title="Show/Hide PIN"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="qr-code-container">
+                    <div class="qr-code-wrapper">
+                        <div id="qrCodeCanvas"></div>
+                    </div>
+                </div>
+                <div class="qr-instructions">
+                    Scan this QR to record attendance or log in to the web portal.
+                </div>
+                <div class="qr-modal-actions">
+                    <button class="btn btn--gold" id="closeQrModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Document Modal -->
+    <div class="modal" id="viewDocModal" role="dialog" aria-modal="true" aria-labelledby="viewDocModalTitle">
+        <div class="modal__panel">
+            <div class="modal__title" id="viewDocModalTitle">👁️ View Document</div>
+            <div class="modal__body">
+                <div class="field" style="margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div>
+                            <div class="label" style="font-size:14px; margin-bottom:4px;">File Name</div>
+                            <div class="value" id="viewDocFileName" style="font-size:16px; color:var(--charcoal);"></div>
+                        </div>
+                        <span id="viewDocStatus" class="badge"></span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+                        <div class="info-card">
+                            <div class="label">Document Type</div>
+                            <div class="value" id="viewDocType"></div>
+                        </div>
+                        <div class="info-card">
+                            <div class="label">Date Uploaded</div>
+                            <div class="value" id="viewDocDate"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="field" style="margin-top:20px;">
+                    <div class="qr-code-container" style="min-height:300px; background:#f9f9f9; border:2px dashed var(--silver-soft); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px;">
+                        <div style="font-size:64px; margin-bottom:16px;">📄</div>
+                        <div style="text-align:center; color:var(--ink-soft); font-size:14px; margin-bottom:20px;">
+                            <strong style="color:var(--charcoal); display:block; margin-bottom:8px;" id="viewDocPreviewName"></strong>
+                            Document preview will be displayed here
+                        </div>
+                        <button class="btn btn--gold" id="downloadFromViewBtn">
+                            <i class="fa-solid fa-download"></i> Download Document
+                        </button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+                    <button class="btn btn--silver" id="closeViewDocModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Document Modal -->
+    <div class="modal" id="downloadDocModal" role="dialog" aria-modal="true" aria-labelledby="downloadDocModalTitle">
+        <div class="modal__panel" style="max-width:500px;">
+            <div class="modal__title" id="downloadDocModalTitle">📥 Download Document</div>
+            <div class="modal__body">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:48px; margin-bottom:12px;">📄</div>
+                    <div class="value" id="downloadDocFileName" style="font-size:16px; color:var(--charcoal); margin-bottom:8px;"></div>
+                    <div class="muted" style="font-size:12px; color:var(--ink-soft);" id="downloadDocInfo"></div>
+                </div>
+                <div class="info-card" style="margin-bottom:16px;">
+                    <div class="label">File Details</div>
+                    <div style="margin-top:8px;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Type:</span>
+                            <span id="downloadDocType" style="font-weight:600;"></span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Size:</span>
+                            <span id="downloadDocSize" style="font-weight:600;">--</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Uploaded:</span>
+                            <span id="downloadDocDate" style="font-weight:600;"></span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+                    <button class="btn btn--silver" id="closeDownloadDocModal">Cancel</button>
+                    <button class="btn btn--gold" id="confirmDownloadBtn">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Document Modal -->
+    <div class="modal" id="deleteDocModal" role="dialog" aria-modal="true" aria-labelledby="deleteDocModalTitle">
+        <div class="modal__panel" style="max-width:500px;">
+            <div class="modal__title" id="deleteDocModalTitle" style="background: linear-gradient(180deg, #e74c3c, #c0392b);">🗑️ Delete Document</div>
+            <div class="modal__body">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:48px; margin-bottom:12px;">⚠️</div>
+                    <div style="font-size:16px; font-weight:700; color:var(--charcoal); margin-bottom:8px;">Are you sure you want to delete this document?</div>
+                    <div class="value" id="deleteDocFileName" style="font-size:14px; color:var(--ink-soft); margin-bottom:12px;"></div>
+                    <div class="muted" style="font-size:12px; color:var(--ink-soft); padding:12px; background:#fff4f6; border:1px solid #f1b5b5; border-radius:8px;">
+                        <strong>⚠️ Warning:</strong> This action cannot be undone. The document will be permanently removed from your profile.
+                    </div>
+                </div>
+                <div class="info-card" style="margin-bottom:16px;">
+                    <div class="label">Document Information</div>
+                    <div style="margin-top:8px;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Type:</span>
+                            <span id="deleteDocType" style="font-weight:600;"></span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Uploaded:</span>
+                            <span id="deleteDocDate" style="font-weight:600;"></span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span style="color:var(--ink-soft);">Status:</span>
+                            <span id="deleteDocStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+                    <button class="btn btn--silver" id="closeDeleteDocModal">Cancel</button>
+                    <button class="btn" id="confirmDeleteBtn" style="background:linear-gradient(180deg, #e74c3c, #c0392b); color:#fff;">
+                        <i class="fa-solid fa-trash"></i> Delete Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // Storage helpers
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function setStore(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            function nowIso() {
+                return new Date().toISOString();
+            }
+
+            function generateId() {
+                return 'REQ-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            }
+
+            // Get current employee info (in real app, this would come from session/auth)
+            function getCurrentEmployee() {
+                // For demo, return default employee info
+                return {
+                    id: 'EMP-001',
+                    name: 'Lou Guillena',
+                    employeeId: 'EMP-001'
+                };
+            }
+
+            // Modal toggles
+            const modal = document.getElementById('updateModal');
+            const updateCategory = document.getElementById('updateCategory');
+            const updateValues = document.getElementById('updateValues');
+            const updateReason = document.getElementById('updateReason');
+            const updateProof = document.getElementById('updateProof');
+            const closeModal = document.getElementById('closeModal');
+            const submitUpdate = document.getElementById('submitUpdate');
+
+            // Handle different button clicks
+            const requestUpdateBtn = document.getElementById('requestUpdateBtn');
+            const updateIdButtons = document.querySelectorAll('.updateIdBtn');
+            const reqBankUpdateBtn = document.getElementById('reqBankUpdate');
+
+            // Generic open modal function
+            function openUpdateModal(category, updateType, currentValue) {
+                updateCategory.value = category;
+                updateCategory.disabled = (category !== '');
+                updateValues.value = '';
+                updateReason.value = '';
+                updateProof.value = '';
+                
+                // Store current values for later use
+                modal.dataset.updateType = updateType || '';
+                modal.dataset.currentValue = currentValue || '';
+                
+                modal.classList.add('is-open');
+            }
+
+            // Request Update button (general)
+            if (requestUpdateBtn) {
+                requestUpdateBtn.addEventListener('click', () => {
+                    updateCategory.disabled = false;
+                    modal.dataset.updateType = '';
+                    modal.dataset.currentValue = '';
+                    modal.classList.add('is-open');
+                });
+            }
+
+            // Update ID buttons
+            updateIdButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const row = btn.closest('tr');
+                    const idType = row.querySelector('td:first-child')?.textContent.trim() || '';
+                    const currentNumber = row.querySelector('td:nth-child(2)')?.textContent.trim() || '';
+                    openUpdateModal('Government IDs', idType, currentNumber);
+                });
+            });
+
+            // Bank update button
+            if (reqBankUpdateBtn) {
+                reqBankUpdateBtn.addEventListener('click', () => {
+                    // Get current bank info from the page
+                    const bankSection = document.querySelector('#bank-title')?.closest('.section');
+                    const bankName = bankSection?.querySelector('.info-card:nth-child(1) .value')?.textContent.trim() || '';
+                    const accountNumber = bankSection?.querySelector('.info-card:nth-child(3) .value')?.textContent.trim() || '';
+                    const currentBankInfo = `${bankName} - ${accountNumber}`;
+                    openUpdateModal('Bank Info', 'Bank Account', currentBankInfo);
+                });
+            }
+
+            // Close modal
+            if (closeModal) {
+                closeModal.addEventListener('click', () => {
+                    modal.classList.remove('is-open');
+                    updateCategory.disabled = false;
+                });
+            }
+
+            // Submit update request
+            if (submitUpdate) {
+                submitUpdate.addEventListener('click', () => {
+                    const category = updateCategory.value;
+                    const newValue = updateValues.value.trim();
+                    const reason = updateReason.value.trim();
+                    const updateType = modal.dataset.updateType || category;
+                    const currentValue = modal.dataset.currentValue || '';
+                    const proofFile = updateProof.files?.[0];
+
+                    if (!category || !newValue) {
+                        alert('Please fill in Category and New Value(s).');
+                        return;
+                    }
+
+                    const employee = getCurrentEmployee();
+                    const requestId = generateId();
+
+                    // Handle proof document if uploaded
+                    let proofDocument = null;
+                    if (proofFile) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            proofDocument = e.target.result; // In real app, upload to server
+                            saveUpdateRequest(requestId, category, updateType, currentValue, newValue, reason, proofDocument, employee);
+                        };
+                        reader.readAsDataURL(proofFile);
+                    } else {
+                        saveUpdateRequest(requestId, category, updateType, currentValue, newValue, reason, null, employee);
+                    }
+                });
+            }
+
+            // Save update request to storage
+            function saveUpdateRequest(requestId, category, updateType, currentValue, newValue, reason, proofDocument, employee) {
+                const requests = getStore('profileUpdateRequests', []);
+                
+                // For bank info, parse the values
+                let bankName = '';
+                let bankAccount = '';
+                if (category === 'Bank Info') {
+                    const parts = newValue.split(/[-\n]/);
+                    bankName = parts[0]?.trim() || '';
+                    bankAccount = parts[1]?.trim() || newValue;
+                }
+
+                const request = {
+                    id: requestId,
+                    employeeId: employee.id,
+                    employeeName: employee.name,
+                    category: category,
+                    updateType: updateType || category,
+                    currentValue: currentValue,
+                    newValue: newValue,
+                    bankName: bankName, // For bank updates
+                    bankAccount: bankAccount, // For bank updates
+                    reason: reason,
+                    proofDocument: proofDocument,
+                    requestDate: nowIso(),
+                    status: 'pending'
+                };
+
+                requests.unshift(request);
+                setStore('profileUpdateRequests', requests);
+
+                alert('✅ Update request submitted. Pending HR approval.');
+                modal.classList.remove('is-open');
+                updateCategory.disabled = false;
+                
+                // Reset form
+                updateCategory.value = '';
+                updateValues.value = '';
+                updateReason.value = '';
+                updateProof.value = '';
+                modal.dataset.updateType = '';
+                modal.dataset.currentValue = '';
+            }
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('is-open');
+                    updateCategory.disabled = false;
+                }
+            });
+
+            // Upload Document Modal
+            const uploadModal = document.getElementById('uploadModal');
+            const uploadDocBtn = document.getElementById('uploadDocBtn');
+            const closeUploadModal = document.getElementById('closeUploadModal');
+            const submitUpload = document.getElementById('submitUpload');
+            
+            if (uploadDocBtn) {
+                uploadDocBtn.addEventListener('click', () => uploadModal.classList.add('is-open'));
+            }
+            if (closeUploadModal) {
+                closeUploadModal.addEventListener('click', () => uploadModal.classList.remove('is-open'));
+            }
+            if (submitUpload) {
+                submitUpload.addEventListener('click', () => {
+                    const docType = document.getElementById('docType').value;
+                    const docName = document.getElementById('docName').value;
+                    const docFile = document.getElementById('docFile').files[0];
+                    
+                    if (!docType || !docName || !docFile) {
+                        alert('Please fill in all required fields: Document Type, Document Name, and select a file.');
+                        return;
+                    }
+                    
+                    alert(`Document "${docName}" uploaded successfully! It will be reviewed by HR.`);
+                    uploadModal.classList.remove('is-open');
+                    // Reset form
+                    document.getElementById('docType').value = '';
+                    document.getElementById('docName').value = '';
+                    document.getElementById('docFile').value = '';
+                    document.getElementById('docDescription').value = '';
+                });
+            }
+            uploadModal.addEventListener('click', (e) => {
+                if (e.target === uploadModal) uploadModal.classList.remove('is-open');
+            });
+
+            // QR Code Modal
+            const qrCodeModal = document.getElementById('qrCodeModal');
+            const getQrCodeBtn = document.getElementById('getQrCodeBtn');
+            const closeQrModal = document.getElementById('closeQrModal');
+            const pinToggle = document.getElementById('pinToggle');
+            const qrPinDisplay = document.getElementById('qrPinDisplay');
+            let qrCodeInstance = null;
+            let isPinVisible = false;
+            
+            // Generate a sample PIN (in real app, this would come from backend)
+            const employeePin = '1234';
+            
+            // Function to generate QR code
+            function generateQRCode() {
+                const canvasContainer = document.getElementById('qrCodeCanvas');
+                const employeeId = document.getElementById('qrEmployeeId').textContent;
+                
+                // Clear previous QR code if exists
+                if (qrCodeInstance) {
+                    canvasContainer.innerHTML = '';
+                }
+                
+                // Generate QR code with employee ID and PIN
+                const qrData = JSON.stringify({
+                    id: employeeId,
+                    pin: employeePin
+                });
+                
+                qrCodeInstance = new QRCode(canvasContainer, {
+                    text: qrData,
+                    width: 256,
+                    height: 256,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+            
+            // Open QR Code Modal
+            if (getQrCodeBtn) {
+                getQrCodeBtn.addEventListener('click', () => {
+                    qrCodeModal.classList.add('is-open');
+                    // Generate QR code when modal opens
+                    setTimeout(() => {
+                        generateQRCode();
+                    }, 100);
+                });
+            }
+            
+            // Close QR Code Modal
+            if (closeQrModal) {
+                closeQrModal.addEventListener('click', () => {
+                    qrCodeModal.classList.remove('is-open');
+                });
+            }
+            
+            // Toggle PIN visibility
+            if (pinToggle) {
+                pinToggle.addEventListener('click', () => {
+                    isPinVisible = !isPinVisible;
+                    if (isPinVisible) {
+                        qrPinDisplay.textContent = employeePin;
+                        pinToggle.classList.remove('fa-eye');
+                        pinToggle.classList.add('fa-eye-slash');
+                    } else {
+                        qrPinDisplay.textContent = '••••';
+                        pinToggle.classList.remove('fa-eye-slash');
+                        pinToggle.classList.add('fa-eye');
+                    }
+                });
+            }
+            
+            // Close modal when clicking outside
+            qrCodeModal.addEventListener('click', (e) => {
+                if (e.target === qrCodeModal) {
+                    qrCodeModal.classList.remove('is-open');
+                }
+            });
+
+            // Document View/Download/Delete Modals
+            function getDocRowData(docName) {
+                const row = document.querySelector(`tr[data-doc="${docName}"]`);
+                if (!row) return null;
+                return {
+                    name: row.getAttribute('data-doc'),
+                    type: row.getAttribute('data-type'),
+                    date: row.getAttribute('data-date'),
+                    status: row.getAttribute('data-status')
+                };
+            }
+
+            // View Document Modal
+            const viewDocModal = document.getElementById('viewDocModal');
+            const closeViewDocModal = document.getElementById('closeViewDocModal');
+            document.querySelectorAll('.view-doc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const docName = btn.getAttribute('data-doc');
+                    const docData = getDocRowData(docName);
+                    if (docData) {
+                        document.getElementById('viewDocFileName').textContent = docData.name;
+                        document.getElementById('viewDocPreviewName').textContent = docData.name;
+                        document.getElementById('viewDocType').textContent = docData.type;
+                        document.getElementById('viewDocDate').textContent = docData.date;
+                        const statusBadge = document.getElementById('viewDocStatus');
+                        if (docData.status === 'verified') {
+                            statusBadge.className = 'badge badge--ok';
+                            statusBadge.textContent = '✅ Verified';
+                        } else {
+                            statusBadge.className = 'badge badge--pending';
+                            statusBadge.textContent = '🕓 Pending';
+                        }
+                        viewDocModal.classList.add('is-open');
+                    }
+                });
+            });
+            if (closeViewDocModal) {
+                closeViewDocModal.addEventListener('click', () => viewDocModal.classList.remove('is-open'));
+            }
+            viewDocModal.addEventListener('click', (e) => {
+                if (e.target === viewDocModal) viewDocModal.classList.remove('is-open');
+            });
+
+            // Download from View Modal
+            const downloadFromViewBtn = document.getElementById('downloadFromViewBtn');
+            if (downloadFromViewBtn) {
+                downloadFromViewBtn.addEventListener('click', () => {
+                    const docName = document.getElementById('viewDocFileName').textContent;
+                    const downloadBtn = document.querySelector(`.download-doc-btn[data-doc="${docName}"]`);
+                    if (downloadBtn) downloadBtn.click();
+                });
+            }
+
+            // Download Document Modal
+            const downloadDocModal = document.getElementById('downloadDocModal');
+            const closeDownloadDocModal = document.getElementById('closeDownloadDocModal');
+            const confirmDownloadBtn = document.getElementById('confirmDownloadBtn');
+            
+            document.querySelectorAll('.download-doc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const docName = btn.getAttribute('data-doc');
+                    const docData = getDocRowData(docName);
+                    if (docData) {
+                        document.getElementById('downloadDocFileName').textContent = docData.name;
+                        document.getElementById('downloadDocType').textContent = docData.type;
+                        document.getElementById('downloadDocDate').textContent = docData.date;
+                        document.getElementById('downloadDocSize').textContent = docData.name.endsWith('.pdf') ? '245 KB' : docData.name.endsWith('.jpg') ? '1.2 MB' : '--';
+                        downloadDocModal.classList.add('is-open');
+                    }
+                });
+            });
+            if (closeDownloadDocModal) {
+                closeDownloadDocModal.addEventListener('click', () => downloadDocModal.classList.remove('is-open'));
+            }
+            if (confirmDownloadBtn) {
+                confirmDownloadBtn.addEventListener('click', () => {
+                    const docName = document.getElementById('downloadDocFileName').textContent;
+                    alert(`📥 Downloading "${docName}"...`);
+                    downloadDocModal.classList.remove('is-open');
+                });
+            }
+            downloadDocModal.addEventListener('click', (e) => {
+                if (e.target === downloadDocModal) downloadDocModal.classList.remove('is-open');
+            });
+
+            // Delete Document Modal
+            const deleteDocModal = document.getElementById('deleteDocModal');
+            const closeDeleteDocModal = document.getElementById('closeDeleteDocModal');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            
+            document.querySelectorAll('.delete-doc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const docName = btn.getAttribute('data-doc');
+                    const docData = getDocRowData(docName);
+                    if (docData) {
+                        document.getElementById('deleteDocFileName').textContent = docData.name;
+                        document.getElementById('deleteDocType').textContent = docData.type;
+                        document.getElementById('deleteDocDate').textContent = docData.date;
+                        const statusBadge = document.getElementById('deleteDocStatus');
+                        if (docData.status === 'verified') {
+                            statusBadge.className = 'badge badge--ok';
+                            statusBadge.textContent = '✅ Verified';
+                        } else {
+                            statusBadge.className = 'badge badge--pending';
+                            statusBadge.textContent = '🕓 Pending';
+                        }
+                        deleteDocModal.classList.add('is-open');
+                    }
+                });
+            });
+            if (closeDeleteDocModal) {
+                closeDeleteDocModal.addEventListener('click', () => deleteDocModal.classList.remove('is-open'));
+            }
+            if (confirmDeleteBtn) {
+                confirmDeleteBtn.addEventListener('click', () => {
+                    const docName = document.getElementById('deleteDocFileName').textContent;
+                    const row = document.querySelector(`tr[data-doc="${docName}"]`);
+                    if (row) {
+                        row.remove();
+                        alert(`🗑️ Document "${docName}" has been deleted.`);
+                    }
+                    deleteDocModal.classList.remove('is-open');
+                });
+            }
+            deleteDocModal.addEventListener('click', (e) => {
+                if (e.target === deleteDocModal) deleteDocModal.classList.remove('is-open');
+            });
+        })();
+    </script>
+</body>
+</html>
+
+

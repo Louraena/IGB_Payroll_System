@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item is-active" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employees</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <section class="page employees-page">
+                    <div class="page__header">
+                        <h2 class="page__title"><i class="fa-solid fa-user-tie"></i> Employee Management</h2>
+                        <div class="page__actions">
+                            <div class="summary" id="empSummary" aria-live="polite">Total Employees: 0</div>
+                            <button class="btn btn-primary" data-action="addEmployee"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
+                            <input class="input" type="search" placeholder="Search name/email" data-filter="q" aria-label="Search employees">
+                            <select class="input" data-filter="status" aria-label="Filter by status">
+                                <option value="">All status</option>
+                                <option value="active">Active</option>
+                                <option value="resigned">Resigned</option>
+                            </select>
+                            <select class="input" data-filter="category" aria-label="Filter by category">
+                                <option value="">All categories</option>
+                                <option>Full-Time</option>
+                                <option>Part-Time</option>
+                                <option>Seasonal</option>
+                                <option>Temporary</option>
+                                <option>Casual</option>
+                                <option>Fixed-Term</option>
+                                <option>Probationary</option>
+                                <option>Contractual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-chips" id="empChips" aria-label="Filters" role="group"></div>
+
+                    <div class="card">
+                        <table class="table" id="employeesTable" aria-describedby="empHelp">
+                            <thead>
+                                <tr>
+                                    <th>ID Number</th>
+                                    <th>Name</th>
+                                    <th>Position</th>
+                                    <th>Department</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th style="width:420px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <h3 class="card__title"><i class="fa-regular fa-clipboard"></i> Activity Log</h3>
+                        <ul id="empActivity" class="log"></ul>
+                    </div>
+                </section>
+
+                <dialog id="empModal" class="modal">
+                    <form method="dialog" class="modal__body" id="empForm">
+                        <h3 class="modal__title"><span data-modal-title>Add Employee</span></h3>
+                        <div class="grid">
+                            <label class="field">
+                                <span><i class="fa-regular fa-id-card"></i> Full name</span>
+                                <input class="input" name="name" required>
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-regular fa-envelope"></i> Email</span>
+                                <input class="input" name="email" type="email">
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-solid fa-briefcase"></i> Position</span>
+                                <input class="input" name="position" required>
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-solid fa-building"></i> Department</span>
+                                <input class="input" name="department" required>
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-solid fa-peso-sign"></i> Salary rate</span>
+                                <input class="input" name="salary" type="number" step="0.01" min="0" placeholder="0.00">
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-solid fa-tags"></i> Employment Category</span>
+                                <select class="input" name="category" required>
+                                    <option>Full-Time</option>
+                                    <option>Part-Time</option>
+                                    <option>Seasonal</option>
+                                    <option>Temporary</option>
+                                    <option>Casual</option>
+                                    <option>Fixed-Term</option>
+                                    <option>Probationary</option>
+                                    <option>Contractual</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span><i class="fa-regular fa-circle-check"></i> Employment Status</span>
+                                <select class="input" name="status" required>
+                                    <option value="active">Active</option>
+                                    <option value="resigned">Resigned</option>
+                                </select>
+                            </label>
+                            <label class="field" style="grid-column:1/-1;">
+                                <span><i class="fa-regular fa-file-lines"></i> Documents (names only)</span>
+                                <input class="input" name="documents" placeholder="e.g., Contract.pdf, ID.jpg">
+                            </label>
+                            <label class="field" style="grid-column:1/-1;">
+                                <span><i class="fa-solid fa-upload"></i> Upload documents (demo only, not saved)</span>
+                                <input class="input" type="file" name="docFiles" id="docFiles" multiple>
+                                <div class="muted" style="font-size:12px;">Selected files will preview below but won't be stored.</div>
+                                <ul id="docPreview" class="log" style="max-height:120px;"></ul>
+                            </label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-submit>Save</button>
+                        </div>
+                        <input type="hidden" name="id">
+                    </form>
+                </dialog>
+
+                <dialog id="docsModal" class="modal modal--xl">
+                    <div class="modal__body">
+                        <h3 class="modal__title"><i class="fa-regular fa-folder-open"></i> Upload Documents</h3>
+                        <div class="card" style="margin-bottom:12px;">
+                            <div class="upload-area" id="docsDrop" tabindex="0" aria-label="Upload area">
+                                <div><i class="fa-solid fa-cloud-arrow-up"></i> Drag & drop files here or</div>
+                                <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
+                                    <input class="input" id="docTitle" placeholder="Document title (optional)">
+                                    <select class="input" id="docType">
+                                        <option>Contract</option>
+                                        <option>ID</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <input class="input" type="file" id="docPicker" multiple>
+                                    <button class="btn btn-primary" id="docUploadBtn"><i class="fa-solid fa-upload"></i> Upload</button>
+                                    <button class="btn" id="openDocsListFromUpload"><i class="fa-regular fa-eye"></i> View All</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" id="docsClose">Close</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <dialog id="docsListModal" class="modal modal--full">
+                    <div class="modal__body">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                            <h3 class="modal__title" style="margin:0;"><i class="fa-regular fa-folder"></i> Documents</h3>
+                            <button class="btn btn-primary" id="openUploadFromList"><i class="fa-solid fa-upload"></i> Upload</button>
+                        </div>
+                        <div class="card">
+                            <table class="table" id="docsTableList">
+                                <colgroup>
+                                    <col style="width:32%">
+                                    <col style="width:30%">
+                                    <col style="width:12%">
+                                    <col style="width:16%">
+                                    <col style="width:10%">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Filename</th>
+                                        <th>Type</th>
+                                        <th>Upload Date</th>
+                                        <th style="width:160px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" id="docsListClose">Close</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <dialog id="qrModal" class="modal">
+                    <div class="modal__body">
+                        <h3 class="modal__title"><i class="fa-solid fa-qrcode"></i> QR Code for Attendance</h3>
+                        <div class="qr-box">
+                            <div class="qr-meta"><strong>ID:</strong> <span id="qrEmpId"></span></div>
+                            <div class="qr-meta" style="display:flex;align-items:center;gap:8px;"><strong>PIN:</strong> <span id="qrEmpPin" aria-label="PIN hidden">••••</span>
+                                <button class="btn btn-ghost" id="qrToggle" aria-label="Show PIN" title="Show/Hide PIN"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                            <img id="qrImage" alt="QR code" class="qr-image">
+                            <div class="muted" style="text-align:center;margin-top:8px;">Scan this QR to record attendance or log in to the web portal.</div>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" id="qrClose">Close</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <dialog id="docViewModal" class="modal modal--xl">
+                    <div class="modal__body">
+                        <h3 class="modal__title"><i class="fa-regular fa-eye"></i> <span id="docViewTitle">View Document</span></h3>
+                        <div class="card" style="display:grid;place-items:center;min-height:260px;">
+                            <div id="docPreviewBox" style="text-align:center;">
+                                <!-- content injected by JS -->
+                            </div>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" id="docViewClose">Close</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <dialog id="credModal" class="modal">
+                    <form method="dialog" class="modal__body" id="credForm">
+                        <h3 class="modal__title"><i class="fa-solid fa-user-gear"></i> Edit Credentials</h3>
+                        <div class="grid">
+                            <label class="field" style="grid-column:1/-1;">
+                                <span><i class="fa-regular fa-id-badge"></i> ID Number</span>
+                                <input class="input" name="id" required>
+                            </label>
+                            <label class="field" style="grid-column:1/-1;">
+                                <span><i class="fa-regular fa-envelope"></i> Email</span>
+                                <input class="input" name="email" type="email">
+                            </label>
+                            <label class="field" style="grid-column:1/-1;">
+                                <span><i class="fa-solid fa-key"></i> Password</span>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input class="input" id="credPassword" name="password" type="password" placeholder="Set or update password" style="flex:1;">
+                                    <button class="btn btn-ghost" id="credToggle" aria-label="Show password" title="Show/Hide password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Save</button>
+                        </div>
+                        <input type="hidden" name="originalId">
+                    </form>
+                </dialog>
+            </main>
+            <link rel="stylesheet" href="usermanagement.css">
+            <script src="employees.js"></script>
+        </div>
+    </div>
+    <script src="shell.js"></script>
+</body>
+</html>
+

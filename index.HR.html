@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="shell.js"></script>
+    <style>
+        .accent-red { border-color: var(--brand); box-shadow: 0 0 0 1px rgba(212,175,55,0.25) inset; }
+        .btn-red { background: linear-gradient(180deg, rgba(212,175,55,0.22), rgba(245,217,122,0.16)); border:1px solid rgba(212,175,55,0.45); color:#111827; }
+        .badge-red { display:inline-block; padding:2px 8px; font-size:12px; border-radius:999px; background: linear-gradient(180deg, rgba(212,175,55,0.18), rgba(212,175,55,0.10)); color:#111827; border:1px solid rgba(212,175,55,0.45); }
+        .progress { height:10px; border-radius:999px; background:#f3f4f6; overflow:hidden; border:1px solid #e5e7eb; }
+        .progress > div { height:100%; width:0%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width 250ms ease; }
+        .topbar-clock { font-size:13px; color:#374151; border:1px solid #e5e7eb; border-radius:8px; padding:6px 10px; background:#fff; }
+        .icon-badge { position:relative; }
+        .icon-badge > .notif { position:absolute; top:-6px; right:-6px; background: var(--brand); color:#111827; border-radius:999px; font-size:10px; line-height:1; padding:3px 6px; border:2px solid #fff; }
+        .announcement-item.is-read { opacity: 0.6; }
+        .announcement-item.is-read .btn-mark-read { display: none; }
+        .reminder-item.filtered { display: none; }
+        .reminder-item.highlight { background: rgba(212, 175, 55, 0.1); border-radius: 4px; padding: 4px; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item is-active" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR Dashboard</div>
+                <div class="topbar__spacer"></div>
+                <div id="hrClock" class="topbar-clock" aria-live="polite">--:-- -- | -- --, ----</div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon icon-badge" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="notif" aria-hidden="true">3</span></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <!-- 🧭 Page Overview -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🏠 HR Dashboard – Main Content Layout</h2>
+                    </div>
+                </section>
+
+                <!-- 📅 Today’s Attendance Overview -->
+                <section class="card accent-red" aria-labelledby="attTodayTitle">
+                    <h3 class="card__title" id="attTodayTitle">📅 Today’s Attendance Overview</h3>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+                        <div class="card"><div class="card__title">👥 Total Employees</div><div style="font-weight:700;font-size:22px;">155</div></div>
+                        <div class="card"><div class="card__title">🧑‍💼 On Duty</div><div style="font-weight:700;font-size:22px;">128</div></div>
+                        <div class="card"><div class="card__title">⏰ Late</div><div style="font-weight:700;font-size:22px;color:#b45309;">15</div></div>
+                        <div class="card"><div class="card__title">🚫 Absent</div><div style="font-weight:700;font-size:22px;color:#b91c1c;">10</div></div>
+                        <div class="card"><div class="card__title">🏖️ On Leave</div><div style="font-weight:700;font-size:22px;">2</div></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                        <div class="card">
+                            <div class="card__title">Distribution (Pie)</div>
+                            <div class="muted">Attendance breakdown</div>
+                            <div style="height:180px; position:relative;">
+                                <canvas id="attendancePieChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">Today vs. Yesterday</div>
+                            <div class="muted">Attendance comparison</div>
+                            <div style="height:180px; position:relative;">
+                                <canvas id="todayYesterdayBarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal__footer" style="justify-content:flex-start;">
+                        <a class="btn btn-red" href="HR_attendance.html" title="Open attendance logs">View Attendance Logs</a>
+                        <span class="muted">Updates automatically every 30 seconds.</span>
+                    </div>
+                </section>
+
+                <!-- 📝 Pending Requests -->
+                <section class="card" style="margin-top:12px;" aria-labelledby="pendingReqTitle">
+                    <h3 class="card__title" id="pendingReqTitle">📝 Pending Requests</h3>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+                        <div class="card">
+                            <div class="card__title">🗓️ Leave Requests <span class="badge-red" id="leaveRequestsBadge">0 pending</span></div>
+                            <div class="muted" id="leaveRequestsDesc">No pending requests</div>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <a class="btn btn-red" href="HR_leave.html" title="Open Leave Approval Page">View All</a>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">⏱️ Overtime Requests <span class="badge-red" id="overtimeRequestsBadge">0 pending</span></div>
+                            <div class="muted" id="overtimeRequestsDesc">No pending requests</div>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <a class="btn btn-red" href="HR_leave.html" title="Open Overtime Approval Page">View All</a>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">🕓 Time Adjustments <span class="badge-red" id="timeAdjustmentsBadge">0 waiting</span></div>
+                            <div class="muted" id="timeAdjustmentsDesc">No pending adjustments</div>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <a class="btn btn-red" href="HR_attendance.html#timeadjustments" title="Open Time Adjustments">View All</a>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">✏️ Profile Update Requests <span class="badge-red" id="profileUpdateRequestsBadge">0 pending</span></div>
+                            <div class="muted" id="profileUpdateRequestsDesc">No pending updates</div>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <a class="btn btn-red" href="HR_employees.html#profile-updates" title="Open Profile Update Requests">View All</a>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">📄 Document Verification <span class="badge-red" id="documentVerificationBadge">0 pending</span></div>
+                            <div class="muted" id="documentVerificationDesc">No documents pending</div>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <a class="btn btn-red" href="HR_employees.html#document-verification" title="Open Document Verification">View All</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 💰 Current Payroll Cutoff Progress -->
+                <section class="card" style="margin-top:12px;" aria-labelledby="payrollProgTitle">
+                    <h3 class="card__title" id="payrollProgTitle">💰 Current Payroll Cutoff Progress</h3>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                        <div class="card"><div class="card__title">Cutoff Period</div><div>Oct 16–31, 2025</div></div>
+                        <div class="card"><div class="card__title">Payroll Stage</div><div id="payrollStage">Under Review</div></div>
+                        <div class="card"><div class="card__title">Total Employees Included</div><div>155</div></div>
+                        <div class="card"><div class="card__title">Progress</div><div class="progress"><div id="payrollProgress" style="width:75%"></div></div></div>
+                    </div>
+                    <div class="modal__footer" style="justify-content:flex-start;">
+                        <a class="btn btn-red" href="HR_payroll.html" title="Run payroll computation">Generate Payroll</a>
+                        <span class="muted">Progress updates when validations are completed.</span>
+                    </div>
+                </section>
+
+                <!-- 🔗 Quick Links / Shortcuts -->
+                <section class="card" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;" aria-labelledby="quickLinksTitle">
+                    <h3 class="card__title" id="quickLinksTitle" style="width:100%">🔗 Quick Links / Shortcuts</h3>
+                    <a class="btn btn-red" href="HR_payroll.html" title="Start payroll generation">💰 Generate Payroll</a>
+                    <a class="btn btn-red" href="HR_leave.html" title="Open Leave Approval Page">✅ Leave Approvals</a>
+                    <a class="btn btn-red" href="HR_leave.html" title="Open Overtime Requests">⏱️ Overtime Requests</a>
+                    <a class="btn btn-red" href="HR_attendance.html" title="Open Attendance Logs">🕓 Attendance Logs</a>
+                    <a class="btn btn-red" href="HR_attendance.html" title="Open DTR Summary">🧾 View DTR Summary</a>
+                    <a class="btn btn-red" href="HR_shift.html" title="Open Employee Schedule">📅 Employee Schedule</a>
+                </section>
+
+                <!-- 📢 Announcements & Reminders -->
+                <section class="card" style="margin-top:12px;" aria-labelledby="announceTitle">
+                    <h3 class="card__title" id="announceTitle">📢 Announcements & Reminders</h3>
+                    <div class="grid" style="grid-template-columns:2fr 1fr; gap:10px;">
+                        <div class="card">
+                            <div class="card__title">🧭 Administrator Announcements <span class="badge-red" id="announcementsBadge">Important</span></div>
+                            <ul class="log" id="announcementsList">
+                                <li data-announcement-id="1" class="announcement-item">
+                                    System Maintenance on Nov 5, 2025.
+                                    <span style="float:right;display:flex;gap:6px;">
+                                        <button class="btn btn-mark-read" data-id="1" onclick="markAnnouncementAsRead(1)">Mark as Read</button>
+                                        <button class="btn btn-archive" data-id="1" onclick="archiveAnnouncement(1)">Archive</button>
+                                    </span>
+                                </li>
+                                <li data-announcement-id="2" class="announcement-item">
+                                    Cutoff adjustment notice – Early payroll generation for November.
+                                    <span style="float:right;display:flex;gap:6px;">
+                                        <button class="btn btn-mark-read" data-id="2" onclick="markAnnouncementAsRead(2)">Mark as Read</button>
+                                        <button class="btn btn-archive" data-id="2" onclick="archiveAnnouncement(2)">Archive</button>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">⏰ Reminders</div>
+                            <ul class="log" id="remindersList">
+                                <li data-reminder-id="1" class="reminder-item">3 employees haven't submitted DTR corrections.</li>
+                                <li data-reminder-id="2" class="reminder-item">Check unverified attendance logs for October 30.</li>
+                            </ul>
+                            <div class="modal__footer" style="justify-content:flex-start;">
+                                <button class="btn" id="filterRemindersBtn" onclick="toggleReminderFilter()">Filter</button>
+                                <button class="btn" id="viewOlderRemindersBtn" onclick="loadOlderReminders()">View Older</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script>
+        (function(){
+            const clockEl = document.getElementById('hrClock');
+            function pad(n){ return String(n).padStart(2,'0'); }
+            function fmt(){
+                const d = new Date();
+                const h = d.getHours();
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                const hh = ((h + 11) % 12 + 1);
+                const time = `${pad(hh)}:${pad(d.getMinutes())} ${ampm}`;
+                const date = d.toLocaleDateString(undefined, { month:'short', day:'2-digit', year:'numeric' });
+                return `${time} | ${date}`;
+            }
+            function tick(){ if (clockEl) clockEl.textContent = fmt(); }
+            tick(); setInterval(tick, 1000);
+
+            // Storage helper functions
+            function getStore(key, fallback) {
+                try {
+                    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            // ============================================
+            // PENDING REQUESTS DASHBOARD INTEGRATION
+            // ============================================
+            function updatePendingRequests() {
+                // Profile Update Requests
+                const profileUpdateRequests = getStore('profileUpdateRequests', []);
+                const pendingProfileUpdates = profileUpdateRequests.filter(r => r.status === 'pending');
+                const profileBadge = document.getElementById('profileUpdateRequestsBadge');
+                const profileDesc = document.getElementById('profileUpdateRequestsDesc');
+                
+                if (profileBadge) {
+                    const count = pendingProfileUpdates.length;
+                    profileBadge.textContent = count === 1 ? '1 pending' : `${count} pending`;
+                    if (count === 0) {
+                        profileBadge.style.display = 'none';
+                    } else {
+                        profileBadge.style.display = 'inline-block';
+                    }
+                }
+                
+                if (profileDesc && pendingProfileUpdates.length > 0) {
+                    const deptGroups = {};
+                    pendingProfileUpdates.forEach(req => {
+                        // Try to get department from employee data or default
+                        const employees = getStore('employees', []);
+                        const employee = employees.find(e => e.id === req.employeeId);
+                        const dept = employee?.department || 'Various';
+                        if (!deptGroups[dept]) deptGroups[dept] = 0;
+                        deptGroups[dept]++;
+                    });
+                    const deptList = Object.keys(deptGroups).slice(0, 2).join(', ');
+                    profileDesc.textContent = deptList ? `Pending from ${deptList}` : `${pendingProfileUpdates.length} pending request${pendingProfileUpdates.length > 1 ? 's' : ''}`;
+                } else if (profileDesc) {
+                    profileDesc.textContent = 'No pending updates';
+                }
+
+                // Document Verification
+                // Check if documents are stored in localStorage
+                let documents = getStore('employeeDocuments', []);
+                // If not in storage, try to get from sample data (matches HR_employees.html structure)
+                if (documents.length === 0) {
+                    // For now, we'll rely on localStorage. When documents are uploaded/verified,
+                    // they should be stored with key 'employeeDocuments'
+                    documents = [];
+                }
+                const pendingDocuments = documents.filter(d => d.status === 'pending');
+                const docBadge = document.getElementById('documentVerificationBadge');
+                const docDesc = document.getElementById('documentVerificationDesc');
+                
+                if (docBadge) {
+                    const count = pendingDocuments.length;
+                    docBadge.textContent = count === 1 ? '1 pending' : `${count} pending`;
+                    if (count === 0) {
+                        docBadge.style.display = 'none';
+                    } else {
+                        docBadge.style.display = 'inline-block';
+                    }
+                }
+                
+                if (docDesc && pendingDocuments.length > 0) {
+                    const typeGroups = {};
+                    pendingDocuments.forEach(doc => {
+                        const type = doc.type || 'Document';
+                        if (!typeGroups[type]) typeGroups[type] = 0;
+                        typeGroups[type]++;
+                    });
+                    const typeList = Object.keys(typeGroups).slice(0, 2).join(', ');
+                    docDesc.textContent = typeList ? `${pendingDocuments.length} pending (${typeList})` : `${pendingDocuments.length} document${pendingDocuments.length > 1 ? 's' : ''} pending`;
+                } else if (docDesc) {
+                    docDesc.textContent = 'No documents pending';
+                }
+
+                // Leave Requests (if stored)
+                const leaveRequests = getStore('leaveRequests', []);
+                const pendingLeaves = leaveRequests.filter(r => r.status === 'pending' || r.status === 'submitted');
+                const leaveBadge = document.getElementById('leaveRequestsBadge');
+                const leaveDesc = document.getElementById('leaveRequestsDesc');
+                
+                if (leaveBadge) {
+                    const count = pendingLeaves.length;
+                    leaveBadge.textContent = count === 1 ? '1 pending' : `${count} pending`;
+                    if (count === 0) {
+                        leaveBadge.style.display = 'none';
+                    } else {
+                        leaveBadge.style.display = 'inline-block';
+                    }
+                }
+                
+                if (leaveDesc && pendingLeaves.length > 0) {
+                    const deptGroups = {};
+                    pendingLeaves.forEach(req => {
+                        const employees = getStore('employees', []);
+                        const employee = employees.find(e => e.id === req.employeeId);
+                        const dept = employee?.department || 'Various';
+                        if (!deptGroups[dept]) deptGroups[dept] = 0;
+                        deptGroups[dept]++;
+                    });
+                    const deptList = Object.keys(deptGroups).slice(0, 2).join(', ');
+                    leaveDesc.textContent = deptList ? `Pending from ${deptList}` : `${pendingLeaves.length} pending request${pendingLeaves.length > 1 ? 's' : ''}`;
+                } else if (leaveDesc) {
+                    leaveDesc.textContent = 'No pending requests';
+                }
+
+                // Overtime Requests (if stored)
+                const overtimeRequests = getStore('overtimeRequests', []);
+                const pendingOvertime = overtimeRequests.filter(r => r.status === 'pending' || r.status === 'submitted');
+                const overtimeBadge = document.getElementById('overtimeRequestsBadge');
+                const overtimeDesc = document.getElementById('overtimeRequestsDesc');
+                
+                if (overtimeBadge) {
+                    const count = pendingOvertime.length;
+                    overtimeBadge.textContent = count === 1 ? '1 pending' : `${count} pending`;
+                    if (count === 0) {
+                        overtimeBadge.style.display = 'none';
+                    } else {
+                        overtimeBadge.style.display = 'inline-block';
+                    }
+                }
+                
+                if (overtimeDesc && pendingOvertime.length > 0) {
+                    const deptGroups = {};
+                    pendingOvertime.forEach(req => {
+                        const employees = getStore('employees', []);
+                        const employee = employees.find(e => e.id === req.employeeId);
+                        const dept = employee?.department || 'Various';
+                        if (!deptGroups[dept]) deptGroups[dept] = 0;
+                        deptGroups[dept]++;
+                    });
+                    const deptList = Object.keys(deptGroups).slice(0, 2).join(', ');
+                    overtimeDesc.textContent = deptList ? `Pending from ${deptList}` : `${pendingOvertime.length} pending request${pendingOvertime.length > 1 ? 's' : ''}`;
+                } else if (overtimeDesc) {
+                    overtimeDesc.textContent = 'No pending requests';
+                }
+
+                // Time Adjustments (if stored)
+                const timeAdjustments = getStore('timeAdjustments', []);
+                const pendingAdjustments = timeAdjustments.filter(r => r.status === 'pending' || r.status === 'submitted');
+                const timeBadge = document.getElementById('timeAdjustmentsBadge');
+                const timeDesc = document.getElementById('timeAdjustmentsDesc');
+                
+                if (timeBadge) {
+                    const count = pendingAdjustments.length;
+                    timeBadge.textContent = count === 1 ? '1 waiting' : `${count} waiting`;
+                    if (count === 0) {
+                        timeBadge.style.display = 'none';
+                    } else {
+                        timeBadge.style.display = 'inline-block';
+                    }
+                }
+                
+                if (timeDesc && pendingAdjustments.length > 0) {
+                    timeDesc.textContent = `${pendingAdjustments.length} adjustment${pendingAdjustments.length > 1 ? 's' : ''} awaiting HR validation`;
+                } else if (timeDesc) {
+                    timeDesc.textContent = 'No pending adjustments';
+                }
+            }
+
+            // Initialize and update pending requests on page load
+            updatePendingRequests();
+
+            // Update pending requests every 30 seconds (same as attendance refresh)
+            setInterval(() => {
+                updatePendingRequests();
+            }, 30000);
+
+            // Also listen for storage changes (in case data is updated in another tab/window)
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'profileUpdateRequests' || 
+                    e.key === 'employeeDocuments' || 
+                    e.key === 'leaveRequests' || 
+                    e.key === 'overtimeRequests' || 
+                    e.key === 'timeAdjustments') {
+                    updatePendingRequests();
+                }
+            });
+
+            // ============================================
+            // ATTENDANCE PIE CHART
+            // ============================================
+            let attendanceChart = null;
+
+            function updateAttendanceChart() {
+                // Parse attendance data from the displayed statistics cards
+                const statCards = document.querySelectorAll('.accent-red .card');
+                let parsedOnDuty = 128, parsedLate = 15, parsedAbsent = 10, parsedOnLeave = 2;
+                
+                statCards.forEach(card => {
+                    const title = card.querySelector('.card__title')?.textContent || '';
+                    const valueEl = card.querySelector('[style*="font-weight:700"]');
+                    if (valueEl) {
+                        const value = parseInt(valueEl.textContent.trim()) || 0;
+                        if (title.includes('On Duty')) parsedOnDuty = value;
+                        else if (title.includes('Late')) parsedLate = value;
+                        else if (title.includes('Absent')) parsedAbsent = value;
+                        else if (title.includes('On Leave')) parsedOnLeave = value;
+                    }
+                });
+
+                const ctx = document.getElementById('attendancePieChart');
+                if (!ctx) return;
+
+                // Destroy existing chart if it exists
+                if (attendanceChart) {
+                    attendanceChart.destroy();
+                }
+
+                // Create new chart
+                attendanceChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['On Duty', 'Late', 'Absent', 'On Leave'],
+                        datasets: [{
+                            data: [parsedOnDuty, parsedLate, parsedAbsent, parsedOnLeave],
+                            backgroundColor: [
+                                'rgba(34, 197, 94, 0.8)',      // Green for On Duty
+                                'rgba(245, 158, 11, 0.8)',     // Orange/Amber for Late
+                                'rgba(239, 68, 68, 0.8)',      // Red for Absent
+                                'rgba(59, 130, 246, 0.8)'      // Blue for On Leave
+                            ],
+                            borderColor: [
+                                'rgba(34, 197, 94, 1)',
+                                'rgba(245, 158, 11, 1)',
+                                'rgba(239, 68, 68, 1)',
+                                'rgba(59, 130, 246, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 10,
+                                    font: {
+                                        size: 11,
+                                        family: 'Inter'
+                                    },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.parsed || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                },
+                                font: {
+                                    family: 'Inter',
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Initialize chart on page load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', updateAttendanceChart);
+            } else {
+                updateAttendanceChart();
+            }
+
+            // Simulate 30s data refresh tick for attendance
+            setInterval(() => {
+                // Update chart when attendance data refreshes
+                updateAttendanceChart();
+            }, 30000);
+
+            // ============================================
+            // TODAY VS YESTERDAY BAR CHART
+            // ============================================
+            let todayYesterdayChart = null;
+
+            function updateTodayYesterdayChart() {
+                // Mock data: Today's attendance (from the displayed stats)
+                const statCards = document.querySelectorAll('.accent-red .card');
+                let todayOnDuty = 128, todayLate = 15, todayAbsent = 10, todayOnLeave = 2;
+                
+                statCards.forEach(card => {
+                    const title = card.querySelector('.card__title')?.textContent || '';
+                    const valueEl = card.querySelector('[style*="font-weight:700"]');
+                    if (valueEl) {
+                        const value = parseInt(valueEl.textContent.trim()) || 0;
+                        if (title.includes('On Duty')) todayOnDuty = value;
+                        else if (title.includes('Late')) todayLate = value;
+                        else if (title.includes('Absent')) todayAbsent = value;
+                        else if (title.includes('On Leave')) todayOnLeave = value;
+                    }
+                });
+
+                // Mock data: Yesterday's attendance (slightly different for comparison)
+                const yesterdayOnDuty = 125;
+                const yesterdayLate = 18;
+                const yesterdayAbsent = 12;
+                const yesterdayOnLeave = 0;
+
+                const ctx = document.getElementById('todayYesterdayBarChart');
+                if (!ctx) return;
+
+                // Destroy existing chart if it exists
+                if (todayYesterdayChart) {
+                    todayYesterdayChart.destroy();
+                }
+
+                // Create new bar chart
+                todayYesterdayChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['On Duty', 'Late', 'Absent', 'On Leave'],
+                        datasets: [
+                            {
+                                label: 'Today',
+                                data: [todayOnDuty, todayLate, todayAbsent, todayOnLeave],
+                                backgroundColor: 'rgba(212, 175, 55, 0.6)',
+                                borderColor: 'rgba(212, 175, 55, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Yesterday',
+                                data: [yesterdayOnDuty, yesterdayLate, yesterdayAbsent, yesterdayOnLeave],
+                                backgroundColor: 'rgba(156, 163, 175, 0.6)',
+                                borderColor: 'rgba(156, 163, 175, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 8,
+                                    font: {
+                                        size: 11,
+                                        family: 'Inter'
+                                    },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.parsed.y}`;
+                                    }
+                                },
+                                font: {
+                                    family: 'Inter',
+                                    size: 12
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 10
+                                    },
+                                    stepSize: 10
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 10
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Initialize bar chart on page load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', updateTodayYesterdayChart);
+            } else {
+                updateTodayYesterdayChart();
+            }
+
+            // Update bar chart when attendance data refreshes (every 30 seconds)
+            setInterval(() => {
+                updateTodayYesterdayChart();
+            }, 30000);
+        })();
+
+        // ============================================
+        // ANNOUNCEMENTS & REMINDERS MOCK FUNCTIONS
+        // ============================================
+        
+        // Storage keys for announcements and reminders
+        const ANNOUNCEMENTS_KEY = 'hrAnnouncements';
+        const REMINDERS_KEY = 'hrReminders';
+        const READ_ANNOUNCEMENTS_KEY = 'hrReadAnnouncements';
+        const ARCHIVED_ANNOUNCEMENTS_KEY = 'hrArchivedAnnouncements';
+
+        // Initialize announcements and reminders data
+        function initAnnouncementsData() {
+            if (!localStorage.getItem(ANNOUNCEMENTS_KEY)) {
+                const announcements = [
+                    { id: 1, text: 'System Maintenance on Nov 5, 2025.', date: '2025-10-31', read: false, archived: false },
+                    { id: 2, text: 'Cutoff adjustment notice – Early payroll generation for November.', date: '2025-10-30', read: false, archived: false }
+                ];
+                localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(announcements));
+            }
+            
+            if (!localStorage.getItem(REMINDERS_KEY)) {
+                const reminders = [
+                    { id: 1, text: '3 employees haven\'t submitted DTR corrections.', date: '2025-10-31', type: 'urgent' },
+                    { id: 2, text: 'Check unverified attendance logs for October 30.', date: '2025-10-30', type: 'normal' }
+                ];
+                localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
+            } else {
+                // Ensure existing reminders in DOM have proper types in localStorage
+                const existingReminders = JSON.parse(localStorage.getItem(REMINDERS_KEY));
+                const domReminders = document.querySelectorAll('.reminder-item');
+                domReminders.forEach(li => {
+                    const id = parseInt(li.getAttribute('data-reminder-id'));
+                    const reminder = existingReminders.find(r => r.id === id);
+                    if (!reminder) {
+                        // Add reminder type if missing (default to 'normal')
+                        if (id === 1) {
+                            existingReminders.push({ id: 1, text: li.textContent.trim(), date: '2025-10-31', type: 'urgent' });
+                        } else if (id === 2) {
+                            existingReminders.push({ id: 2, text: li.textContent.trim(), date: '2025-10-30', type: 'normal' });
+                        }
+                    }
+                });
+                localStorage.setItem(REMINDERS_KEY, JSON.stringify(existingReminders));
+            }
+        }
+
+        // Mark announcement as read
+        function markAnnouncementAsRead(id) {
+            initAnnouncementsData();
+            
+            const item = document.querySelector(`[data-announcement-id="${id}"]`);
+            if (!item) return;
+
+            // Update localStorage
+            const announcements = JSON.parse(localStorage.getItem(ANNOUNCEMENTS_KEY) || '[]');
+            const announcement = announcements.find(a => a.id === id);
+            if (announcement) {
+                announcement.read = true;
+                localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(announcements));
+            }
+
+            // Update UI
+            item.classList.add('is-read');
+            const markReadBtn = item.querySelector('.btn-mark-read');
+            if (markReadBtn) {
+                markReadBtn.style.display = 'none';
+            }
+
+            // Update badge count
+            updateAnnouncementsBadge();
+
+            // Mock: Show feedback
+            console.log(`Announcement ${id} marked as read`);
+        }
+
+        // Archive announcement
+        function archiveAnnouncement(id) {
+            initAnnouncementsData();
+            
+            const item = document.querySelector(`[data-announcement-id="${id}"]`);
+            if (!item) return;
+
+            // Update localStorage
+            const announcements = JSON.parse(localStorage.getItem(ANNOUNCEMENTS_KEY) || '[]');
+            const archived = announcements.filter(a => a.id === id);
+            const remaining = announcements.filter(a => a.id !== id);
+            
+            localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(remaining));
+            
+            const archivedList = JSON.parse(localStorage.getItem(ARCHIVED_ANNOUNCEMENTS_KEY) || '[]');
+            archivedList.push(...archived);
+            localStorage.setItem(ARCHIVED_ANNOUNCEMENTS_KEY, JSON.stringify(archivedList));
+
+            // Animate removal
+            item.style.transition = 'opacity 0.3s, transform 0.3s';
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(20px)';
+            
+            setTimeout(() => {
+                item.remove();
+                updateAnnouncementsBadge();
+            }, 300);
+
+            // Mock: Show feedback
+            console.log(`Announcement ${id} archived`);
+        }
+
+        // Update announcements badge
+        function updateAnnouncementsBadge() {
+            const announcements = JSON.parse(localStorage.getItem(ANNOUNCEMENTS_KEY) || '[]');
+            const unreadCount = announcements.filter(a => !a.read && !a.archived).length;
+            const badge = document.getElementById('announcementsBadge');
+            
+            if (badge) {
+                if (unreadCount === 0) {
+                    badge.textContent = 'All read';
+                    badge.style.opacity = '0.6';
+                } else {
+                    badge.textContent = unreadCount === 1 ? '1 unread' : `${unreadCount} unread`;
+                    badge.style.opacity = '1';
+                }
+            }
+        }
+
+        // Reminder filter state
+        let reminderFilterState = 'all'; // 'all', 'urgent', 'normal'
+
+        // Toggle reminder filter
+        function toggleReminderFilter() {
+            initAnnouncementsData();
+            
+            const filterBtn = document.getElementById('filterRemindersBtn');
+            const reminders = document.querySelectorAll('.reminder-item');
+            
+            // Cycle through filter states
+            if (reminderFilterState === 'all') {
+                reminderFilterState = 'urgent';
+                filterBtn.textContent = 'Show: Urgent Only';
+            } else if (reminderFilterState === 'urgent') {
+                reminderFilterState = 'normal';
+                filterBtn.textContent = 'Show: Normal Only';
+            } else {
+                reminderFilterState = 'all';
+                filterBtn.textContent = 'Filter';
+            }
+
+            // Apply filter
+            reminders.forEach(reminder => {
+                reminder.classList.remove('filtered');
+                const id = reminder.getAttribute('data-reminder-id');
+                const reminderData = JSON.parse(localStorage.getItem(REMINDERS_KEY) || '[]').find(r => r.id == id);
+                
+                if (reminderFilterState === 'urgent' && reminderData?.type !== 'urgent') {
+                    reminder.classList.add('filtered');
+                } else if (reminderFilterState === 'normal' && reminderData?.type !== 'normal') {
+                    reminder.classList.add('filtered');
+                }
+            });
+
+            // Mock: Show feedback
+            console.log(`Filter set to: ${reminderFilterState}`);
+        }
+
+        // Load older reminders
+        function loadOlderReminders() {
+            initAnnouncementsData();
+            
+            const remindersList = document.getElementById('remindersList');
+            const viewOlderBtn = document.getElementById('viewOlderRemindersBtn');
+            
+            if (!remindersList) return;
+
+            // Get existing reminders from localStorage
+            const currentReminders = JSON.parse(localStorage.getItem(REMINDERS_KEY) || '[]');
+            const existingIds = currentReminders.map(r => r.id);
+
+            // Mock older reminders
+            const olderReminders = [
+                { id: 3, text: 'Review pending leave requests from last week.', date: '2025-10-29', type: 'normal' },
+                { id: 4, text: 'Follow up on payroll discrepancies.', date: '2025-10-28', type: 'urgent' },
+                { id: 5, text: 'Update employee schedules for next month.', date: '2025-10-27', type: 'normal' }
+            ];
+
+            // Filter out reminders that are already loaded
+            const newReminders = olderReminders.filter(r => !existingIds.includes(r.id));
+
+            if (newReminders.length === 0) {
+                // No more reminders to load
+                viewOlderBtn.disabled = true;
+                viewOlderBtn.textContent = 'No more reminders';
+                viewOlderBtn.style.opacity = '0.6';
+                viewOlderBtn.style.cursor = 'not-allowed';
+                return;
+            }
+
+            // Add new reminders to the list
+            newReminders.forEach(reminder => {
+                const li = document.createElement('li');
+                li.className = 'reminder-item';
+                li.setAttribute('data-reminder-id', reminder.id);
+                li.textContent = reminder.text;
+                remindersList.appendChild(li);
+            });
+
+            // Update localStorage
+            const allReminders = [...currentReminders, ...newReminders];
+            localStorage.setItem(REMINDERS_KEY, JSON.stringify(allReminders));
+
+            // Disable button after loading all older reminders
+            if (newReminders.length === olderReminders.length) {
+                viewOlderBtn.disabled = true;
+                viewOlderBtn.textContent = 'No more reminders';
+                viewOlderBtn.style.opacity = '0.6';
+                viewOlderBtn.style.cursor = 'not-allowed';
+            }
+
+            // Mock: Show feedback
+            console.log(`Loaded ${newReminders.length} older reminder(s)`);
+        }
+
+        // Initialize on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                initAnnouncementsData();
+                updateAnnouncementsBadge();
+            });
+        } else {
+            initAnnouncementsData();
+            updateAnnouncementsBadge();
+        }
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - IGB Payroll</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login-container { max-width: 420px; margin: 10vh auto; padding: 24px; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); background: #ffffff; text-align: center; }
+    .login-title { margin: 0 0 8px; font-size: 26px; }
+    .login-subtitle { margin: 0 0 24px; color: #666; font-size: 14px; }
+    .role-buttons { display: grid; gap: 12px; }
+    .role-buttons a { display: inline-block; padding: 12px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid transparent; }
+    .btn-employee { background: #e8f5e9; color: #1b5e20; border-color: #c8e6c9; }
+    .btn-hr { background: #e3f2fd; color: #0d47a1; border-color: #bbdefb; }
+    .btn-admin { background: #ffebee; color: #b71c1c; border-color: #ffcdd2; }
+    .role-buttons a:hover { filter: brightness(0.98); }
+  </style>
+  <link rel="icon" href="image/cyndi.jpg">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d47a1">
+  
+</head>
+<body>
+  <main class="login-container" role="main">
+    <h1 class="login-title">IGB Payroll</h1>
+    <p class="login-subtitle">Choose your portal to continue</p>
+    <div class="role-buttons">
+      <a class="btn-employee" href="index_employee.html" aria-label="Log in as Employee">LOG IN as Employee</a>
+      <a class="btn-hr" href="index.HR.html" aria-label="Log in as HR">LOG IN as HR</a>
+      <a class="btn-admin" href="index.html" aria-label="Log in as Admin">LOG IN as Admin</a>
+    </div>
+  </main>
+</body>
+</html>
+
+

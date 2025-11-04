@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Payslips & Remittances</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item is-active" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Payslips & Remittances</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🧾 Payslips & Remittances</h2>
+                    </div>
+                </section>
+
+                <!-- Page Toolbar -->
+                <section class="psl__toolbar" aria-label="Payslips toolbar">
+                    <div class="psl__title">
+                        <div class="psl__title-text">Payslips & Remittances</div>
+                        <div class="psl__subtitle muted">Search, generate, and export payslips and government remittances</div>
+                    </div>
+                    <div class="psl__tools">
+                        <div class="psl__search">
+                            <input type="text" id="pslSearch" placeholder="Search employee or payroll period…" aria-label="Search">
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn--silver-outline" id="btnExportPdf">📤 PDF</button>
+                            <button class="btn btn--silver-outline" id="btnExportExcel">📤 Excel</button>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn--silver" id="btnSettings">⚙️ Settings</button>
+                            <div class="dropdown__menu" id="settingsMenu" role="menu" hidden>
+                                <button class="dropdown__item" role="menuitem" id="remittanceTemplates">Remittance templates</button>
+                                <button class="dropdown__item" role="menuitem" id="formSettings">Form settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Two-column responsive grid -->
+                <section class="psl__grid">
+                    <!-- Left Panel: Actions & Filters -->
+                    <div class="psl__left">
+                        <div class="card card--metal">
+                            <div class="card__title">🧾 Generate Payslips</div>
+                            <div class="form__row">
+                                <label class="form__label" for="payrollPeriod">Payroll Period</label>
+                                <select id="payrollPeriod" class="form__input">
+                                    <option>Oct 1–15, 2025</option>
+                                    <option>Oct 16–31, 2025</option>
+                                    <option>Nov 1–15, 2025</option>
+                                </select>
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="filterDept">Department</label>
+                                <select id="filterDept" class="form__input">
+                                    <option value="">All</option>
+                                    <option>Finance</option>
+                                    <option>IT</option>
+                                    <option>HR</option>
+                                    <option>Operations</option>
+                                    <option>Sales</option>
+                                </select>
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="filterEmp">Employee</label>
+                                <input id="filterEmp" class="form__input" type="text" placeholder="Name or ID (optional)">
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="includeBonuses" checked>
+                                <span>✅ Include bonuses or 13th month pay</span>
+                            </label>
+                            <div class="actions">
+                                <button class="btn btn--gold" id="btnGenerateBatch">🧮 Generate Batch Payslips</button>
+                                <button class="btn btn--gold-outline" id="btnViewIndividual">📄 View Individual Payslip</button>
+                            </div>
+                        </div>
+
+                        <div class="card card--metal">
+                            <div class="card__title">🏦 Government Contributions</div>
+                            <div class="checks">
+                                <label class="check"><input type="checkbox" id="chkSSS" checked> <span>SSS (R3 / R5)</span></label>
+                                <label class="check"><input type="checkbox" id="chkPH" checked> <span>PhilHealth (RF-1)</span></label>
+                                <label class="check"><input type="checkbox" id="chkPAGIBIG"> <span>Pag-IBIG (MCRF / MP2)</span></label>
+                                <label class="check"><input type="checkbox" id="chkBIR"> <span>BIR (1601-C)</span></label>
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="remitPeriod">Month/Cutoff</label>
+                                <select id="remitPeriod" class="form__input">
+                                    <option>October 2025</option>
+                                    <option>November 2025</option>
+                                    <option>December 2025</option>
+                                </select>
+                            </div>
+                            <div class="form__row">
+                                <label class="form__label" for="remitDept">Department</label>
+                                <select id="remitDept" class="form__input">
+                                    <option value="">All</option>
+                                    <option>Finance</option>
+                                    <option>IT</option>
+                                    <option>HR</option>
+                                </select>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--gold" id="btnGenerateRemits">📊 Generate Reports</button>
+                            </div>
+                        </div>
+
+                        <div class="card card--metal">
+                            <div class="card__title">💳 Salary Loans & Advances</div>
+                            <div class="table__wrap">
+                                <table class="table table--metal">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Type</th>
+                                            <th>Balance</th>
+                                            <th>Deduction / cutoff</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>De la Cruz, Ana</td>
+                                            <td>Salary Loan</td>
+                                            <td>₱18,000.00</td>
+                                            <td>₱3,000.00</td>
+                                            <td><span class="status status--active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Reyes, Paolo</td>
+                                            <td>Cash Advance</td>
+                                            <td>₱5,500.00</td>
+                                            <td>₱1,100.00</td>
+                                            <td><span class="status status--paused">Paused</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--silver" id="btnAddLoan">➕ Add New Loan/Advance</button>
+                                <button class="btn btn--silver-outline" id="btnViewHistory">🧾 View Payment History</button>
+                            </div>
+                        </div>
+
+                        <div class="card card--metal">
+                            <div class="card__title">🧾 Payslip Preview</div>
+                            <div class="payslip">
+                                <div class="payslip__header">
+                                    <div class="payslip__logo">IGB</div>
+                                    <div class="payslip__company">
+                                        <div class="company__name">IGB Accounting and Business Consultancy</div>
+                                        <div class="company__sub muted">Official Payslip</div>
+                                    </div>
+                                </div>
+                                <div class="payslip__meta">
+                                    <div><strong>Employee:</strong> Santos, Maria • Analyst</div>
+                                    <div><strong>Period:</strong> Oct 1–15, 2025</div>
+                                    <div><strong>Employee ID:</strong> EMP-1021</div>
+                                </div>
+                                <div class="payslip__grid">
+                                    <div class="payslip__section">
+                                        <div class="payslip__section-title">Income</div>
+                                        <div class="kv"><span>Basic Pay</span><span>₱20,000.00</span></div>
+                                        <div class="kv"><span>Overtime</span><span>₱1,400.00</span></div>
+                                        <div class="kv"><span>Allowances</span><span>₱2,000.00</span></div>
+                                        <div class="kv kv--total"><span>Total Income</span><span>₱23,400.00</span></div>
+                                    </div>
+                                    <div class="payslip__section">
+                                        <div class="payslip__section-title">Deductions</div>
+                                        <div class="kv"><span>SSS</span><span>₱900.00</span></div>
+                                        <div class="kv"><span>PhilHealth</span><span>₱450.00</span></div>
+                                        <div class="kv"><span>Pag-IBIG</span><span>₱200.00</span></div>
+                                        <div class="kv"><span>Withholding Tax</span><span>₱1,500.00</span></div>
+                                        <div class="kv"><span>Loan</span><span>₱1,100.00</span></div>
+                                        <div class="kv kv--total"><span>Total Deductions</span><span>₱4,150.00</span></div>
+                                    </div>
+                                </div>
+                                <div class="payslip__net">
+                                    <div class="net__label">Net Pay</div>
+                                    <div class="net__value">₱19,250.00</div>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--silver" id="btnPrintPayslip">🖨️ Print Payslip</button>
+                                <button class="btn btn--gold" id="btnSavePdfPayslip">💾 Save as PDF</button>
+                            </div>
+                        </div>
+
+                        <div class="card card--metal">
+                            <div class="card__title">📤 Remittance Summary</div>
+                            <div class="table__wrap">
+                                <table class="table table--metal">
+                                    <thead>
+                                        <tr>
+                                            <th>Agency</th>
+                                            <th>Period</th>
+                                            <th>Total Employees</th>
+                                            <th>Total Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>SSS</td>
+                                            <td>October 2025</td>
+                                            <td>45</td>
+                                            <td>₱68,400.00</td>
+                                            <td><span class="status status--pending">Pending</span></td>
+                                            <td>
+                                                <button class="btn btn--silver-outline small">📑 View Form</button>
+                                                <button class="btn btn--gold small">📤 Export</button>
+                                                <button class="btn btn--silver small">🔁 Upload Ack</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>PhilHealth</td>
+                                            <td>October 2025</td>
+                                            <td>45</td>
+                                            <td>₱20,250.00</td>
+                                            <td><span class="status status--approved">Filed</span></td>
+                                            <td>
+                                                <button class="btn btn--silver-outline small">📑 View Form</button>
+                                                <button class="btn btn--gold small">📤 Export</button>
+                                                <button class="btn btn--silver small">🔁 Upload Ack</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card card--metal">
+                            <div class="card__title">📈 Summary Analytics</div>
+                            <div class="analytics">
+                                <div class="donut" role="img" aria-label="Contribution distribution">
+                                    <svg viewBox="0 0 36 36">
+                                        <defs>
+                                            <linearGradient id="goldGrad2" x1="0" x2="1" y1="0" y2="0">
+                                                <stop offset="0%" stop-color="#f0cf6a"/>
+                                                <stop offset="100%" stop-color="#b88900"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path class="donut__bg" d="M18 2a16 16 0 1 1 0 32 16 16 0 0 1 0-32"/>
+                                        <path class="donut__seg donut__seg--gold" d="M18 2a16 16 0 1 1 0 32 16 16 0 0 1 0-32"/>
+                                        <text x="18" y="20" text-anchor="middle" class="donut__label">SSS 40%</text>
+                                    </svg>
+                                </div>
+                                <div class="bars">
+                                    <div class="bar" style="--val: 80%"><span>Oct</span></div>
+                                    <div class="bar" style="--val: 65%"><span>Nov</span></div>
+                                    <div class="bar" style="--val: 50%"><span>Dec</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="psl__footer muted">© 2025 PayrollPro System — Secure Remittance Management</footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="pslToast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Page-scoped styles: Gold & Silver theme -->
+    <style>
+        :root {
+            --gold-500: #D4AF37; /* main */
+            --gold-600: #b88900; /* deep */
+            --silver-200: #e6e6e6;
+            --silver-150: #f2f2f2;
+            --silver-100: #fafafa;
+            --text: #1a1a1a;
+            --muted: #5b5b5b;
+            --shadow: rgba(0,0,0,0.08);
+            --green: #198754;
+            --red: #c03b3b;
+        }
+
+        /* Toolbar */
+        .psl__toolbar { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; background: linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom: 2px solid var(--gold-500); border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 8px var(--shadow); }
+        .psl__title-text { font-weight: 800; color: var(--gold-600); }
+        .psl__subtitle { font-size: 12px; color: var(--muted); }
+        .psl__tools { display: flex; align-items: center; gap: 8px; }
+        .psl__search input { width: 280px; max-width: 42vw; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--silver-200); background: white; }
+        .dropdown { position: relative; }
+        .dropdown__menu { position: absolute; right: 0; top: calc(100% + 6px); background: white; border: 1px solid var(--silver-200); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px; display: none; gap: 4px; min-width: 220px; z-index: 1000; }
+        .dropdown__menu:not([hidden]) { display: grid; }
+        .dropdown__item { background: transparent; border: none; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+        .dropdown__item:hover { background: var(--silver-150); }
+
+        /* Grid */
+        .psl__grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; max-width: 1000px; margin: 0 auto; }
+        .psl__left { display: grid; gap: 16px; }
+        .psl__right { display: none; }
+
+        /* Cards */
+        .card--metal { border: 1px solid var(--gold-500); border-radius: 14px; background: linear-gradient(180deg, #ffffff, var(--silver-100)); box-shadow: 0 2px 10px var(--shadow); padding: 12px; }
+        .card--metal:hover { box-shadow: 0 6px 18px var(--shadow); }
+        .card__title { font-weight: 700; color: var(--gold-600); margin-bottom: 8px; }
+
+        /* Forms */
+        .form__row { display: grid; gap: 6px; margin-bottom: 8px; }
+        .form__label { font-weight: 600; color: var(--text); }
+        .form__input { background: #fff; border: 1px solid var(--silver-200); border-radius: 10px; padding: 10px 12px; }
+        .toggle { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 8px; cursor: pointer; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .checks { display: grid; gap: 6px; margin-bottom: 8px; }
+        .check { display: inline-flex; align-items: center; gap: 8px; }
+
+        /* Table */
+        .table__wrap { overflow: auto; border-radius: 10px; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table thead th { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; text-align: left; padding: 10px; }
+        .table tbody td { padding: 10px; border-bottom: 1px solid var(--silver-200); background: #fff; }
+        .table tbody tr:nth-child(odd) td { background: var(--silver-150); }
+        .status { padding: 4px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .status--pending { color: #a67800; background: #fff6d6; border: 1px solid #f3d27a; }
+        .status--approved { color: #0a6b43; background: #e6f6ef; border: 1px solid #a6e0c6; }
+        .status--active { color: #0a6b43; background: #e6f6ef; border: 1px solid #a6e0c6; }
+        .status--paused { color: #6b3c0a; background: #fff0da; border: 1px solid #f1c48a; }
+
+        /* Payslip */
+        .payslip { background: #fff; border: 1px solid var(--silver-200); border-radius: 12px; padding: 12px; }
+        .payslip__header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--silver-200); padding-bottom: 8px; }
+        .payslip__logo { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; }
+        .company__name { font-weight: 800; }
+        .company__sub { font-size: 12px; }
+        .payslip__meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 0; }
+        .payslip__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .payslip__section-title { font-weight: 700; margin-bottom: 6px; color: var(--gold-600); }
+        .kv { display: flex; justify-content: space-between; padding: 6px 8px; background: var(--silver-150); border-radius: 8px; }
+        .kv + .kv { margin-top: 6px; }
+        .kv--total { background: #fff; border: 1px solid var(--silver-200); font-weight: 700; }
+        .payslip__net { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px; border-top: 2px solid var(--gold-500); }
+        .net__label { font-weight: 800; color: var(--muted); }
+        .net__value { font-weight: 900; color: var(--gold-600); font-size: 20px; }
+
+        /* Buttons */
+        .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px var(--shadow); }
+        .btn.small { padding: 6px 10px; font-weight: 600; }
+        .btn--gold { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; }
+        .btn--gold-outline { background: transparent; color: var(--gold-600); border: 2px solid var(--gold-500); }
+        .btn--silver { background: linear-gradient(180deg, var(--silver-150), var(--silver-200)); color: #222; }
+        .btn--silver-outline { background: transparent; color: #222; border: 2px solid var(--silver-200); }
+
+        /* Analytics */
+        .analytics { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: center; }
+        .donut svg { width: 160px; height: 160px; }
+        .donut__bg { fill: none; stroke: #e1e1e1; stroke-width: 6; }
+        .donut__seg { fill: none; stroke: url(#goldGrad2); stroke-width: 6; stroke-dasharray: 100 100; }
+        .donut__label { font-weight: 700; fill: var(--text); font-size: 6px; }
+        .bars { display: grid; gap: 8px; }
+        .bar { position: relative; height: 12px; width: var(--val); background: linear-gradient(90deg, var(--gold-500), var(--gold-600)); border-radius: 8px; box-shadow: 0 2px 6px var(--shadow); }
+        .bar span { position: absolute; top: -18px; left: 0; font-size: 12px; color: var(--muted); }
+
+        /* Footer */
+        .psl__footer { margin-top: 16px; text-align: center; }
+
+        /* Toast */
+        .toast { position: fixed; right: 16px; bottom: 16px; background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); font-weight: 700; }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .psl__grid { max-width: 100%; padding: 0 12px; }
+            .payslip__meta { grid-template-columns: 1fr; }
+            .analytics { grid-template-columns: 1fr; }
+            .psl__search input { width: 200px; }
+        }
+        
+        @media (max-width: 768px) {
+            .psl__grid { padding: 0 8px; }
+            .psl__toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+            .psl__tools { flex-wrap: wrap; }
+            .psl__search input { width: 100%; }
+            .payslip__grid { grid-template-columns: 1fr; }
+        }
+        
+        /* Ensure sidebar sticks on the side while scrolling */
+        .sidebar {
+            position: sticky !important;
+            top: 0 !important;
+            align-self: start !important;
+            height: 100vh !important;
+            overflow-y: auto !important;
+        }
+    </style>
+
+    <!-- Page behavior -->
+    <script>
+        (function() {
+            const toast = document.getElementById('pslToast');
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.removeAttribute('hidden');
+                setTimeout(() => toast.setAttribute('hidden', ''), 2000);
+            }
+
+            // Toolbar
+            const btnSettings = document.getElementById('btnSettings');
+            const menu = document.getElementById('settingsMenu');
+            
+            // Ensure menu is hidden on page load
+            menu.setAttribute('hidden', '');
+            
+            // Toggle menu on button click
+            btnSettings.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = menu.hasAttribute('hidden');
+                if (isHidden) {
+                    menu.removeAttribute('hidden');
+                } else {
+                    menu.setAttribute('hidden', '');
+                }
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.dropdown')) {
+                    menu.setAttribute('hidden', '');
+                }
+            });
+
+            // Actions
+            document.getElementById('btnExportPdf').addEventListener('click', () => showToast('📤 Exported PDF'));
+            document.getElementById('btnExportExcel').addEventListener('click', () => showToast('📤 Exported Excel'));
+            document.getElementById('btnGenerateBatch').addEventListener('click', () => showToast('🧮 Batch payslips generated'));
+            document.getElementById('btnViewIndividual').addEventListener('click', () => showToast('📄 Opening individual payslip'));
+            document.getElementById('btnGenerateRemits').addEventListener('click', () => showToast('📊 Remittance reports generated'));
+            document.getElementById('btnAddLoan').addEventListener('click', () => showToast('➕ New loan/advance added'));
+            document.getElementById('btnViewHistory').addEventListener('click', () => showToast('🧾 Showing payment history'));
+            document.getElementById('btnPrintPayslip').addEventListener('click', () => { window.print(); });
+            document.getElementById('btnSavePdfPayslip').addEventListener('click', () => showToast('💾 Payslip saved as PDF'));
+
+            // Simple donut value (demo): set 40%
+            const circumference = 2 * Math.PI * 16; // radius 16
+            const seg = document.querySelector('.donut__seg');
+            const dash = Math.round(circumference * 0.4);
+            seg.setAttribute('stroke-dasharray', `${dash} ${circumference - dash}`);
+        })();
+    </script>
+</body>
+</html>
+
+

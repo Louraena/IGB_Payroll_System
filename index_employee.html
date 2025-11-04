@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        .card--note { border-color:#e5e7eb; box-shadow:0 0 0 1px rgba(17,24,39,0.04) inset; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item is-active" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_notification.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-regular fa-bell"></i></span>
+                    <span class="nav__label">Notifications & Chat</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee Dashboard</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🏠 Employee Dashboard</h2>
+                    </div>
+                </section>
+
+                <!-- Greeting Header Bar -->
+                <section class="emp__headerbar" aria-label="Greeting">
+                    <div class="emp__greet">
+                        <div class="emp__title">Good day, Cyndilou! 👋</div>
+                        <div class="emp__subtitle muted">Here’s a quick overview of your work and payroll updates.</div>
+                    </div>
+                    <div class="emp__tools">
+                        <button class="btn btn--silver" id="empNotif">🔔 Notifications</button>
+                        <button class="btn btn--silver-outline" id="empCalendar">📅 Calendar View</button>
+                        <div class="dropdown">
+                            <button class="btn btn--gold-outline" id="empProfileMenuBtn">⚙️ Profile & Settings</button>
+                            <div class="dropdown-menu" id="empProfileMenu" role="menu">
+                                <a class="dropdown__item" href="employee_profile.html" role="menuitem">Profile</a>
+                                <button class="dropdown__item" id="empChangePass" role="menuitem">Change Password</button>
+                                <a class="dropdown__item" href="login.html" role="menuitem">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employee Overview Card -->
+                <section class="card card--metal">
+                    <div class="card__title">👩‍💼 Employee Overview</div>
+                    <div class="overview">
+                        <div class="overview__left">
+                            <div class="avatar__wrap">
+                                <div class="avatar__ph" aria-label="Default Employee avatar">E</div>
+                            </div>
+                        </div>
+                        <div class="overview__right">
+                            <div class="grid2">
+                                <div class="kv"><span class="kv__k">🧾 Full Name</span><span class="kv__v">Cyndilou Guillena</span></div>
+                                <div class="kv"><span class="kv__k">🏢 Position</span><span class="kv__v">Web Developer</span></div>
+                                <div class="kv"><span class="kv__k">🧭 Department</span><span class="kv__v">IT Department</span></div>
+                                <div class="kv"><span class="kv__k">🆔 Employee ID</span><span class="kv__v">EMP-0452</span></div>
+                                <div class="kv"><span class="kv__k">📅 Date Joined</span><span class="kv__v">June 1, 2023</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Stats -->
+                <section class="emp__stats">
+                    <div class="stat card--metal" title="Remaining leave balance">
+                        <div class="stat__icon">🌴</div>
+                        <div class="stat__meta">
+                            <div class="stat__label">🌿 Leave Credits</div>
+                            <div class="stat__value" data-count="10">10 Days</div>
+                        </div>
+                    </div>
+                    <div class="stat card--metal" title="Summary of last payroll">
+                        <div class="stat__icon">🧾</div>
+                        <div class="stat__meta">
+                            <div class="stat__label">💰 Latest Payslip</div>
+                            <div class="stat__value" data-count="32850">₱32,850.00 (Net)</div>
+                        </div>
+                    </div>
+                    <div class="stat card--metal" title="Current cutoff attendance summary">
+                        <div class="stat__icon">⏰</div>
+                        <div class="stat__meta">
+                            <div class="stat__label">🕒 Attendance Summary</div>
+                            <div class="stat__value">Present: <span data-count="9">9</span> • Absent: <span data-count="1">1</span> • Late: <span data-count="2">2</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notifications & Announcements -->
+                <section class="card card--metal">
+                    <div class="card__title">🔔 Recent Notifications</div>
+                    <div class="tabs tabs--filters" role="tablist" aria-label="Notifications filter">
+                        <button class="tab is-active" data-filter="all">All</button>
+                        <button class="tab" data-filter="approved">Approved</button>
+                        <button class="tab" data-filter="rejected">Rejected</button>
+                        <button class="tab" data-filter="ann">Announcements</button>
+                        <div class="spacer"></div>
+                        <button class="btn btn--silver-outline" id="viewAllNotifs">View all notifications</button>
+                        <button class="btn btn--silver-outline" id="markAllRead">Mark all as read</button>
+                    </div>
+                    <div class="notifs" id="notifList">
+                        <div class="notif" data-type="approved">✅ Your leave request for Oct 25 has been approved.</div>
+                        <div class="notif" data-type="rejected">❌ Overtime request for Oct 27 was rejected.</div>
+                        <div class="notif" data-type="ann">📢 Payroll release scheduled for Oct 31.</div>
+                        <div class="notif" data-type="approved">✅ Payslip available for Oct 1–15.</div>
+                    </div>
+                </section>
+
+                <!-- Shortcuts -->
+                <section class="emp__shortcuts">
+                    <button class="btn btn--gold" onclick="location.href='employee_leave.html'">🗓️ File Leave</button>
+                    <button class="btn btn--gold" onclick="location.href='employee_attendance.html'">🕓 View DTR</button>
+                    <button class="btn btn--gold" onclick="location.href='employee_payroll.html'">💵 Download Payslip</button>
+                </section>
+
+                <!-- Attendance Overview -->
+                <section class="card card--metal">
+                    <div class="card__title">📅 Attendance Overview</div>
+                    <div class="attn">
+                        <div class="attn__chart" role="img" aria-label="Attendance mini chart">
+                            <div class="bar bar--present" style="--w:90%" data-label="✅ Present"></div>
+                            <div class="bar bar--late" style="--w:20%" data-label="⚠️ Late"></div>
+                            <div class="bar bar--absent" style="--w:10%" data-label="⛔ Absent"></div>
+                        </div>
+                        <div class="muted">You have attended 9 of 10 workdays this cutoff.</div>
+                    </div>
+                </section>
+
+                <!-- Messages / Feedback -->
+                <section class="card card--metal">
+                    <div class="card__title">💬 Quick Message to HR</div>
+                    <div class="msg">
+                        <input id="msgInput" class="form__input" type="text" placeholder="Send quick message to HR…">
+                        <button class="btn btn--gold" id="msgSend">📤 Send Message</button>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="empToast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Scoped styles for dashboard -->
+    <style>
+        :root {
+            --gold-500: #D4AF37;
+            --gold-600: #b88900;
+            --silver-200: #c0c0c0;
+            --silver-150: #e9e9e9;
+            --silver-100: #f7f7f7;
+            --text: #1E1E1E;
+            --muted: #666;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        /* Header bar */
+        .emp__headerbar { display:flex; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom:2px solid var(--gold-500); border-radius:10px; box-shadow:0 2px 8px var(--shadow); padding:12px; margin-bottom:12px; }
+        .emp__title { font-weight:800; color:var(--gold-600); }
+        .emp__subtitle { font-size:12px; color:var(--muted); }
+        .emp__tools { display:flex; align-items:center; gap:8px; }
+        .dropdown { position:relative; }
+        .dropdown-menu { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:1px solid var(--silver-200); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.12); padding:6px; gap:4px; min-width:220px; display:none; }
+        .dropdown.is-open > .dropdown-menu { display:grid; }
+        .dropdown__item { background:transparent; border:none; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer; }
+        .dropdown__item:hover { background:var(--silver-150); }
+
+        /* Cards and layout */
+        .card--metal { border:1px solid var(--gold-500); border-radius:14px; background:linear-gradient(180deg, #ffffff, var(--silver-100)); box-shadow:0 2px 10px var(--shadow); padding:12px; }
+        .card--metal:hover { box-shadow:0 6px 18px var(--shadow); }
+        .card__title { font-weight:700; color:var(--gold-600); margin-bottom:8px; }
+        .overview { display:grid; grid-template-columns:200px 1fr; gap:16px; align-items:center; }
+        .avatar__ph { width:140px; height:140px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:48px; color:#fff; background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); border:4px solid var(--gold-500); box-shadow:0 4px 16px var(--shadow); }
+        .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+        .kv { display:grid; grid-template-columns:180px 1fr; gap:8px; align-items:center; padding:8px; border-radius:10px; background:var(--silver-100); }
+        .kv__k { font-weight:700; color:#333; }
+        .kv__v { font-weight:600; color:var(--text); }
+
+        /* Buttons */
+        .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px var(--shadow); }
+        .btn--gold { background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; }
+        .btn--gold:hover { filter:brightness(1.05); }
+        .btn--gold:active { transform:translateY(1px); }
+        .btn--gold-outline { background:transparent; color:var(--gold-600); border:2px solid var(--gold-500); }
+        .btn--silver { background:linear-gradient(180deg, var(--silver-150), var(--silver-200)); color:#222; }
+        .btn--silver-outline { background:transparent; color:#222; border:2px solid var(--silver-200); }
+
+        /* Stats */
+        .emp__stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0; }
+        .stat { display:flex; align-items:center; gap:12px; padding:12px; }
+        .stat__icon { font-size:28px; }
+        .stat__label { font-weight:700; color:#333; }
+        .stat__value { font-weight:900; color:var(--gold-600); }
+
+        /* Notifications */
+        .tabs { display:flex; gap:8px; border-bottom:2px solid var(--silver-150); margin-bottom:8px; align-items:center; }
+        .tabs .spacer { flex:1; }
+        .tab { background:transparent; border:none; padding:8px 12px; font-weight:700; cursor:pointer; }
+        .tab.is-active { color:var(--gold-600); }
+        .notifs { display:grid; gap:8px; max-height:180px; overflow:auto; }
+        .notif { background:#fff; border:1px solid var(--silver-200); border-radius:10px; padding:8px 10px; }
+
+        /* Shortcuts */
+        .emp__shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+
+        /* Attendance */
+        .attn { display:grid; gap:8px; }
+        .attn__chart { display:grid; gap:10px; }
+        .bar { position:relative; width:100%; height:32px; background:#ececec; border-radius:8px; box-shadow:0 1px 2px var(--shadow) inset; overflow:hidden; }
+        .bar::before { content:attr(data-label); position:absolute; left:10px; top:50%; transform:translateY(-50%); z-index:2; font-weight:700; font-size:12px; color:#222; text-shadow:0 1px 2px rgba(255,255,255,0.8); }
+        .bar::after { content:''; position:absolute; left:0; top:0; height:100%; width:var(--w); border-radius:8px; transition:width 0.3s ease; }
+        .bar--present::after { background:linear-gradient(90deg, #c9f7d5, #87d4a3); }
+        .bar--late::after { background:linear-gradient(90deg, #fff1c2, #ffd46e); }
+        .bar--absent::after { background:linear-gradient(90deg, #ffdada, #ff9f9f); }
+
+        /* Message */
+        .msg { display:grid; grid-template-columns:1fr auto; gap:8px; }
+        .form__input { background:#fff; border:1px solid var(--silver-200); border-radius:10px; padding:10px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+        .form__input:focus { outline:none; box-shadow:0 0 0 3px rgba(212,175,55,0.25); }
+
+
+        /* Toast */
+        .toast { position:fixed; right:16px; bottom:16px; background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; padding:10px 14px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); font-weight:700; }
+
+        /* Responsive */
+        @media (max-width: 1100px){
+            .overview { grid-template-columns:1fr; }
+            .grid2 { grid-template-columns:1fr; }
+            .emp__stats { grid-template-columns:1fr; }
+        }
+
+        /* Calendar modal */
+        .cal-modal { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; }
+        .cal-modal.is-open { display: grid; }
+        .cal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
+        .cal-card { position: relative; width: min(760px, 92vw); background: #fff; border: 1px solid var(--silver-200); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); overflow: hidden; }
+        .cal-header { display:flex; align-items:center; gap:8px; justify-content:space-between; padding:12px 16px; background:linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom:1px solid var(--silver-200); }
+        .cal-title { font-weight:800; color: var(--gold-600); }
+        .cal-nav { display:flex; gap:8px; }
+        .cal-btn { border:none; border-radius:8px; padding:8px 10px; background:linear-gradient(180deg, var(--silver-150), var(--silver-200)); cursor:pointer; }
+        .cal-body { padding:12px 16px; }
+        .cal-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+        .cal-cell { border:1px solid var(--silver-200); border-radius:8px; background:#fff; min-height:64px; padding:6px; display:grid; align-content:start; font-size:12px; }
+        .cal-wd { font-weight:800; text-align:center; background:#fafafa; border:none; }
+        .cal-num { font-weight:800; }
+        .is-today { border-color: var(--gold-500); box-shadow: 0 0 0 2px rgba(212,175,55,0.25) inset; }
+        .is-other { color:#9aa0a6; background:#fbfbfb; }
+        .cal-close { margin-left:auto; background:transparent; border:none; font-size:18px; cursor:pointer; color:#333; }
+        .cal-selected { outline: 2px solid rgba(212,175,55,0.65); }
+        .evt-dot { width:8px; height:8px; border-radius:50%; background: var(--gold-600); margin-top:4px; }
+        .evt-list { margin-top:10px; border-top:1px solid var(--silver-200); padding-top:10px; display:grid; gap:6px; max-height:160px; overflow:auto; }
+        .evt-item { display:flex; gap:8px; align-items:flex-start; background:#fff; border:1px solid var(--silver-200); border-radius:8px; padding:8px; }
+        .evt-item .t { font-weight:800; }
+        .cal-form { margin-top:10px; display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; align-items:center; }
+        .cal-form select, .cal-form input, .cal-form textarea { padding:8px 10px; border:1px solid var(--silver-200); border-radius:8px; }
+        .cal-form textarea { grid-column: 1 / -1; min-height:56px; }
+        .cal-form .btn { border:none; border-radius:8px; padding:8px 12px; font-weight:700; cursor:pointer; background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; }
+
+        /* Calendar responsive */
+        @media (max-width: 768px) {
+            .cal-card { width: 98vw; max-height: 95vh; display:flex; flex-direction:column; }
+            .cal-header { flex-wrap:wrap; padding:8px 12px; }
+            .cal-title { font-size:14px; }
+            .cal-nav { order:3; width:100%; justify-content:center; margin-top:4px; }
+            .cal-close { order:2; }
+            .cal-body { padding:8px 12px; overflow-y:auto; flex:1; }
+            .cal-grid { gap:4px; }
+            .cal-cell { min-height:48px; padding:4px; font-size:11px; }
+            .cal-num { font-size:13px; }
+            .evt-dot { width:6px; height:6px; }
+            .cal-form { grid-template-columns: 1fr; gap:6px; }
+            .cal-form .btn { width:100%; }
+            .evt-list { max-height:120px; }
+            .evt-item { flex-wrap:wrap; font-size:12px; }
+            .evt-item button { width:100%; margin-top:4px; }
+        }
+        @media (max-width: 480px) {
+            .cal-cell { min-height:40px; padding:3px; font-size:10px; }
+            .cal-num { font-size:11px; }
+            .cal-wd { font-size:10px; padding:4px 2px; }
+        }
+
+        /* Password change modal */
+        .pwd-modal { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; }
+        .pwd-modal.is-open { display: grid; }
+        .pwd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
+        .pwd-card { position: relative; width: min(480px, 92vw); background: #fff; border: 1px solid var(--silver-200); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); overflow: hidden; }
+        .pwd-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom:1px solid var(--silver-200); }
+        .pwd-title { font-weight:800; color: var(--gold-600); }
+        .pwd-close { background:transparent; border:none; font-size:18px; cursor:pointer; color:#333; }
+        .pwd-body { padding:16px; display:grid; gap:12px; }
+        .pwd-field { display:grid; gap:6px; }
+        .pwd-field label { font-weight:700; color:#333; font-size:12px; }
+        .pwd-field input { padding:10px 12px; border:1px solid var(--silver-200); border-radius:8px; }
+        .pwd-footer { padding:12px 16px; display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--silver-200); }
+        .pwd-footer .btn { border:none; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; }
+        .pwd-footer .btn--gold { background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; }
+        .pwd-footer .btn--silver { background:linear-gradient(180deg, var(--silver-150), var(--silver-200)); color:#222; }
+    </style>
+
+    <!-- Page behavior -->
+    <script>
+        (function(){
+            const toast = document.getElementById('empToast');
+            function notify(msg){ toast.textContent = msg; toast.removeAttribute('hidden'); setTimeout(()=>toast.setAttribute('hidden',''), 2000); }
+
+            // Dropdown is handled globally in shell.js via .dropdown/.dropdown-menu
+
+            // Header tools
+            document.getElementById('empNotif').addEventListener('click', ()=> { location.href = 'employee_notification.html'; });
+            // Calendar modal
+            const calModal = (()=>{
+                const modal = document.createElement('div');
+                modal.className = 'cal-modal';
+                modal.innerHTML = `
+                    <div class="cal-overlay" data-close></div>
+                    <div class="cal-card">
+                        <div class="cal-header">
+                            <div class="cal-title" id="calTitle">Calendar</div>
+                            <div class="cal-nav">
+                                <button class="cal-btn" id="calPrev">◀</button>
+                                <button class="cal-btn" id="calToday">Today</button>
+                                <button class="cal-btn" id="calNext">▶</button>
+                            </div>
+                            <button class="cal-close" data-close>✕</button>
+                        </div>
+                        <div class="cal-body">
+                            <div class="cal-grid" id="calGrid"></div>
+                            <div class="cal-form" id="calForm">
+                                <select id="evtType" aria-label="Type">
+                                    <option value="event">Event</option>
+                                    <option value="note">Note</option>
+                                    <option value="reminder">Reminder</option>
+                                </select>
+                                <input id="evtTitle" type="text" placeholder="Title (e.g., Team Meeting)" aria-label="Title">
+                                <input id="evtTime" type="time" aria-label="Time">
+                                <textarea id="evtDesc" placeholder="Details / notes…" aria-label="Details"></textarea>
+                                <button class="btn" id="evtAdd">Add</button>
+                            </div>
+                            <div class="evt-list" id="evtList" aria-live="polite"></div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return modal;
+            })();
+
+            const calGrid = () => document.getElementById('calGrid');
+            const calTitle = () => document.getElementById('calTitle');
+            let calRef = new Date();
+            let selectedDate; // Date object
+            const eventsByDate = {}; // key: YYYY-MM-DD -> [{type,title,time,desc}]
+
+            function startOfMonth(d){ const x = new Date(d.getFullYear(), d.getMonth(), 1); return x; }
+            function endOfMonth(d){ const x = new Date(d.getFullYear(), d.getMonth()+1, 0); return x; }
+            function pad(n){ return n.toString().padStart(2,'0'); }
+
+            function ymd(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+            function renderEvents(date){
+                const list = document.getElementById('evtList');
+                if (!list) return;
+                const key = ymd(date);
+                const items = eventsByDate[key] || [];
+                list.innerHTML = items.length ? '' : `<div class="muted">No items for ${date.toDateString()}.</div>`;
+                items.forEach((it, idx)=>{
+                    const row = document.createElement('div');
+                    row.className = 'evt-item';
+                    const badge = it.type==='note' ? '📝' : (it.type==='reminder' ? '⏰' : '📌');
+                    row.innerHTML = `<div>${badge}</div><div><div class="t">${it.time? it.time+' • ' : ''}${it.title}</div><div class="d muted">${it.desc||''}</div></div><div style="margin-left:auto;"><button class="btn btn--silver" data-del="${idx}">Remove</button></div>`;
+                    list.appendChild(row);
+                });
+                list.querySelectorAll('button[data-del]').forEach(btn=> btn.addEventListener('click', (e)=>{
+                    const i = Number(e.currentTarget.getAttribute('data-del'));
+                    eventsByDate[key].splice(i,1);
+                    renderEvents(date);
+                    renderCalendar(calRef);
+                }));
+            }
+
+            function renderCalendar(ref){
+                const grid = calGrid(); if(!grid) return;
+                const first = startOfMonth(ref);
+                const last = endOfMonth(ref);
+                const firstWeekday = (first.getDay()+6)%7; // make Monday=0
+                const daysInMonth = last.getDate();
+                const prevMonth = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
+                const today = new Date(); today.setHours(0,0,0,0);
+                calTitle().textContent = `${first.toLocaleString('default',{month:'long'})} ${first.getFullYear()}`;
+                grid.innerHTML = '';
+                const wds = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+                wds.forEach(w=>{ const h=document.createElement('div'); h.className='cal-cell cal-wd'; h.textContent=w; grid.appendChild(h); });
+                // leading days
+                for(let i=firstWeekday-1;i>=0;i--){
+                    const d = prevMonth - i;
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-cell is-other';
+                    cell.innerHTML = `<div class="cal-num">${d}</div>`;
+                    grid.appendChild(cell);
+                }
+                // current month days
+                for(let d=1; d<=daysInMonth; d++){
+                    const cellDate = new Date(ref.getFullYear(), ref.getMonth(), d);
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-cell';
+                    if (+cellDate === +today) cell.classList.add('is-today');
+                    const key = ymd(cellDate);
+                    const has = (eventsByDate[key]||[]).length > 0;
+                    cell.innerHTML = `<div class="cal-num">${d}</div>${has? '<div class="evt-dot"></div>':''}`;
+                    cell.setAttribute('data-date', key);
+                    cell.addEventListener('click', ()=>{
+                        selectedDate = cellDate;
+                        grid.querySelectorAll('.cal-cell').forEach(c=> c.classList.remove('cal-selected'));
+                        cell.classList.add('cal-selected');
+                        renderEvents(selectedDate);
+                    });
+                    grid.appendChild(cell);
+                }
+                // trailing days to complete 7x6 grid
+                const totalCells = 7 + firstWeekday + daysInMonth; // 7 headers + days made so far
+                const rowsNeeded = Math.ceil((totalCells)/7);
+                const fillTo = rowsNeeded*7 - (7 + firstWeekday + daysInMonth);
+                for(let d=1; d<=fillTo; d++){
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-cell is-other';
+                    cell.innerHTML = `<div class="cal-num">${d}</div>`;
+                    grid.appendChild(cell);
+                }
+                if (!selectedDate || selectedDate.getMonth()!==ref.getMonth() || selectedDate.getFullYear()!==ref.getFullYear()) {
+                    selectedDate = today;
+                }
+                const selKey = ymd(selectedDate);
+                const selCell = grid.querySelector(`.cal-cell[data-date='${selKey}']`);
+                if (selCell) selCell.classList.add('cal-selected');
+                renderEvents(selectedDate);
+            }
+
+            function openCalendar(){ calModal.classList.add('is-open'); renderCalendar(calRef); }
+            function closeCalendar(){ calModal.classList.remove('is-open'); }
+
+            document.getElementById('empCalendar').addEventListener('click', openCalendar);
+            calModal.addEventListener('click', (e)=>{ if(e.target.hasAttribute('data-close')) closeCalendar(); });
+            document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeCalendar(); });
+            document.addEventListener('click', (e)=>{ if(calModal.classList.contains('is-open') && !e.target.closest('.cal-card') && !e.target.closest('#empCalendar')) closeCalendar(); });
+            document.addEventListener('click', (e)=>{
+                if(e.target && e.target.id==='calPrev'){ calRef = new Date(calRef.getFullYear(), calRef.getMonth()-1, 1); renderCalendar(calRef); }
+                if(e.target && e.target.id==='calNext'){ calRef = new Date(calRef.getFullYear(), calRef.getMonth()+1, 1); renderCalendar(calRef); }
+                if(e.target && e.target.id==='calToday'){ calRef = new Date(); renderCalendar(calRef); }
+            });
+            document.addEventListener('click', (e)=>{
+                if(e.target && e.target.id==='evtAdd'){
+                    if(!selectedDate) selectedDate = new Date();
+                    const type = document.getElementById('evtType').value;
+                    const title = document.getElementById('evtTitle').value.trim();
+                    const time = document.getElementById('evtTime').value;
+                    const desc = document.getElementById('evtDesc').value.trim();
+                    if(!title){ notify('Please enter a title'); return; }
+                    const key = ymd(selectedDate);
+                    (eventsByDate[key] = eventsByDate[key] || []).push({ type, title, time, desc });
+                    document.getElementById('evtTitle').value = '';
+                    document.getElementById('evtTime').value = '';
+                    document.getElementById('evtDesc').value = '';
+                    renderEvents(selectedDate);
+                    renderCalendar(calRef);
+                }
+            });
+            // Password change modal
+            const pwdModal = (()=>{
+                const modal = document.createElement('div');
+                modal.className = 'pwd-modal';
+                modal.innerHTML = `
+                    <div class="pwd-overlay" data-close></div>
+                    <div class="pwd-card">
+                        <div class="pwd-header">
+                            <div class="pwd-title">🔑 Change Password</div>
+                            <button class="pwd-close" data-close>✕</button>
+                        </div>
+                        <div class="pwd-body">
+                            <div class="pwd-field">
+                                <label for="pwdCurrent">Current Password</label>
+                                <input id="pwdCurrent" type="password" placeholder="Enter current password" aria-label="Current Password">
+                            </div>
+                            <div class="pwd-field">
+                                <label for="pwdNew">New Password</label>
+                                <input id="pwdNew" type="password" placeholder="Enter new password" aria-label="New Password">
+                            </div>
+                            <div class="pwd-field">
+                                <label for="pwdConfirm">Confirm New Password</label>
+                                <input id="pwdConfirm" type="password" placeholder="Confirm new password" aria-label="Confirm Password">
+                            </div>
+                            <div class="muted" style="font-size:11px;">Password must be at least 8 characters with uppercase, number, and special character.</div>
+                        </div>
+                        <div class="pwd-footer">
+                            <button class="btn btn--silver" data-close>Cancel</button>
+                            <button class="btn btn--gold" id="pwdSubmit">Update Password</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return modal;
+            })();
+
+            function openPwdModal(){ pwdModal.classList.add('is-open'); }
+            function closePwdModal(){ 
+                pwdModal.classList.remove('is-open');
+                document.getElementById('pwdCurrent').value = '';
+                document.getElementById('pwdNew').value = '';
+                document.getElementById('pwdConfirm').value = '';
+            }
+
+            document.getElementById('empChangePass').addEventListener('click', openPwdModal);
+            pwdModal.addEventListener('click', (e)=>{ 
+                if(e.target.hasAttribute('data-close') || e.target.classList.contains('pwd-overlay')) closePwdModal();
+            });
+            document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && pwdModal.classList.contains('is-open')) closePwdModal(); });
+            document.addEventListener('click', (e)=>{ if(pwdModal.classList.contains('is-open') && !e.target.closest('.pwd-card') && !e.target.closest('#empChangePass')) closePwdModal(); });
+            document.getElementById('pwdSubmit').addEventListener('click', ()=>{
+                const cur = document.getElementById('pwdCurrent').value.trim();
+                const nw = document.getElementById('pwdNew').value.trim();
+                const cf = document.getElementById('pwdConfirm').value.trim();
+                if(!cur || !nw || !cf){ notify('Please fill all fields'); return; }
+                if(nw !== cf){ notify('❌ New passwords do not match'); return; }
+                if(nw.length < 8){ notify('❌ Password must be at least 8 characters'); return; }
+                if(!/[A-Z]/.test(nw)){ notify('❌ Password must contain an uppercase letter'); return; }
+                if(!/[0-9]/.test(nw)){ notify('❌ Password must contain a number'); return; }
+                if(!/[^A-Za-z0-9]/.test(nw)){ notify('❌ Password must contain a special character'); return; }
+                notify('✅ Password updated successfully');
+                closePwdModal();
+            });
+
+            // Stats counters (simple animation)
+            function animateCounts(){
+                document.querySelectorAll('[data-count]').forEach(el=>{
+                    const target = Number(el.getAttribute('data-count')) || 0;
+                    let cur = 0; const step = Math.max(1, Math.round(target/30));
+                    const timer = setInterval(()=>{
+                        cur += step;
+                        if(cur >= target){ cur = target; clearInterval(timer); }
+                        if(el.tagName === 'SPAN') el.textContent = cur.toString();
+                    }, 20);
+                });
+            }
+            animateCounts();
+
+            // Notifications filter
+            const notifList = document.getElementById('notifList');
+            document.querySelectorAll('.tabs .tab').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    // Don't filter if notifications are already cleared
+                    if (notifList.querySelector('.muted')) return;
+                    
+                    document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('is-active'));
+                    btn.classList.add('is-active');
+                    const filter = btn.getAttribute('data-filter');
+                    notifList.querySelectorAll('.notif').forEach(n=>{
+                        const t = n.getAttribute('data-type');
+                        n.style.display = (filter==='all' || filter===t) ? '' : 'none';
+                    });
+                });
+            });
+            document.getElementById('viewAllNotifs').addEventListener('click', ()=> {
+                location.href = 'employee_notification.html';
+            });
+            document.getElementById('markAllRead').addEventListener('click', ()=> {
+                notifList.innerHTML = '<div class="muted" style="text-align:center; padding:20px;">No notification yet</div>';
+                notify('All notifications marked as read');
+            });
+
+            // Message send
+            document.getElementById('msgSend').addEventListener('click', ()=>{
+                const input = document.getElementById('msgInput');
+                if(!input.value.trim()){ notify('Please enter a message'); return; }
+                input.value = ''; notify('✅ Message delivered successfully!');
+            });
+        })();
+    </script>
+    <!-- Calendar Modal Root (inserted dynamically in script) -->
+</body>
+</html>
+
+

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item is-active" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Payroll</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <!-- Page Header -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title"><i class="fa-solid fa-hand-holding-dollar"></i> Payroll Management</h2>
+                        <div class="page__actions">
+                            <button class="btn" id="btnSettings"><i class="fa-solid fa-gear"></i> Payroll Settings</button>
+                            <button class="btn btn-primary" id="btnNewBatch"><i class="fa-solid fa-plus"></i> New Payroll Batch</button>
+                            <button class="btn" id="btnExportSummary"><i class="fa-regular fa-file-lines"></i> Export Payroll Summary</button>
+                        </div>
+                    </div>
+                    <p class="muted">Dashboard / Payroll Management</p>
+                </section>
+
+                <!-- Overview Cards -->
+                <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
+                    <div class="card"><div class="card__title">💼 Total Employees Processed</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="pEmp">0</div><div class="muted" id="pEmpDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">🧾 Total Gross Pay</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="pGross">₱0</div><div class="muted" id="pGrossDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">💸 Total Deductions</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="pDeduct">₱0</div><div class="muted" id="pDeductDelta">(+0%)</div></div></div>
+                    <div class="card"><div class="card__title">🏦 Net Pay Released</div><div style="display:flex;align-items:baseline;gap:8px;"><div style="font-weight:700;font-size:24px;" id="pNet">₱0</div><div class="muted" id="pNetDelta">(+0%)</div></div></div>
+                </section>
+
+                <!-- Payroll Generation -->
+                <section class="card" aria-labelledby="genTitle">
+                    <h3 class="card__title" id="genTitle">Payroll Generation</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                        <label class="field"><span>Cutoff From</span><input class="input" type="date" id="pgFrom"></label>
+                        <label class="field"><span>Cutoff To</span><input class="input" type="date" id="pgTo"></label>
+                        <label class="field"><span>Department</span>
+                            <select class="input" id="pgDept"><option value="">All</option><option>HR</option><option>IT</option><option>Finance</option></select>
+                        </label>
+                        <label class="field"><span>Payroll Type</span>
+                            <select class="input" id="pgType"><option>Regular</option><option>13th Month</option><option>Bonus</option><option>Adjustment</option></select>
+                        </label>
+                        <div style="flex:1"></div>
+                        <button class="btn btn-primary" id="btnGenerate"><i class="fa-solid fa-gears"></i> Generate Payroll</button>
+                        <button class="btn" id="btnRecompute"><i class="fa-solid fa-rotate"></i> Recompute</button>
+                        <button class="btn btn-danger" id="btnCancelBatch"><i class="fa-solid fa-ban"></i> Cancel Batch</button>
+                    </div>
+                    <div id="pgBanner" class="badge muted" style="display:none;">✅ Payroll successfully computed.</div>
+                </section>
+
+                <!-- Payroll Table -->
+                <section class="card">
+                    <table class="table" id="payTable">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Department</th>
+                                <th>Basic Pay</th>
+                                <th>OT Pay</th>
+                                <th>Deductions</th>
+                                <th>Government Contributions</th>
+                                <th>Net Pay</th>
+                                <th>Status</th>
+                                <th style="width:160px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+
+                <!-- Deductions & Contributions -->
+                <section class="card" style="margin-top:12px;">
+                    <details>
+                        <summary class="card__title" style="cursor:pointer;">View Computed Deductions & Government Contributions</summary>
+                        <table class="table" id="contribTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Formula / Source</th>
+                                    <th>Computed Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>SSS</td><td>Based on table</td><td>₱600</td></tr>
+                                <tr><td>PhilHealth</td><td>Salary bracket</td><td>₱450</td></tr>
+                                <tr><td>Pag-IBIG</td><td>Fixed or %</td><td>₱100</td></tr>
+                                <tr><td>Tax</td><td>Withholding table</td><td>₱1,200</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn" id="btnEditContrib"><i class="fa-solid fa-pen"></i> Update Contribution Settings</button>
+                        </div>
+                    </details>
+                </section>
+
+                <!-- Review and Approval -->
+                <section class="card" style="margin-top:12px;">
+                    <h3 class="card__title">Payroll Review and Approval</h3>
+                    <div style="display:flex;gap:6px;margin-bottom:8px;">
+                        <button class="btn" id="tabPending" aria-selected="true">🕓 Pending Approval</button>
+                        <button class="btn" id="tabApproved" aria-selected="false">✅ Approved Batches</button>
+                        <button class="btn" id="tabOverridden" aria-selected="false">⚠️ Overridden</button>
+                    </div>
+                    <div id="batchList" class="log"></div>
+                </section>
+
+                <!-- Special Pay -->
+                <section class="card" style="margin-top:12px;">
+                    <details>
+                        <summary class="card__title" style="cursor:pointer;">🎁 Special Pay Computation</summary>
+                        <div class="grid" style="margin-top:8px;">
+                            <label class="field"><span>Select Year</span><select class="input" id="spYear"></select></label>
+                            <label class="field"><span>Computation Type</span><select class="input" id="spType"><option>13th Month Pay</option><option>Bonus</option><option>Incentive</option></select></label>
+                            <label class="field" style="grid-column:1/-1;display:flex;gap:12px;align-items:center;">
+                                <span>Include Employees With:</span>
+                                <label><input type="checkbox" id="spTenure" checked> 6 months tenure minimum</label>
+                                <label><input type="checkbox" id="spActive" checked> Active status only</label>
+                            </label>
+                            <div class="modal__footer" style="justify-content:flex-start;grid-column:1/-1;">
+                                <button class="btn btn-primary" id="btnGenerateSpecial">💰 Generate</button>
+                            </div>
+                        </div>
+                        <table class="table" id="spPreview" style="display:none;margin-top:8px;">
+                            <thead><tr><th>Employee</th><th>Amount</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </details>
+                </section>
+
+                <!-- Export Section -->
+                <section class="card" style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button class="btn" id="btnExportBank">📊 Export Bank File (CSV)</button>
+                    <button class="btn" id="btnExportPdf">📄 Export Payroll Summary (PDF)</button>
+                    <button class="btn" id="btnExportExcel">📈 Export Full Details (Excel)</button>
+                </section>
+
+                <!-- Adjustment Modal -->
+                <dialog id="adjModal" class="modal">
+                    <form method="dialog" class="modal__body" id="adjForm">
+                        <h3 class="modal__title">Payroll Adjustment</h3>
+                        <div class="grid">
+                            <label class="field"><span>Employee</span><input class="input" list="empList" name="employee" required></label>
+                            <label class="field"><span>Type</span><select class="input" name="adjType"><option>Addition</option><option>Deduction</option></select></label>
+                            <label class="field"><span>Description</span><input class="input" name="desc" placeholder="Bonus, Adjustment, etc."></label>
+                            <label class="field"><span>Amount (₱)</span><input class="input" type="number" step="0.01" min="0" name="amount" required></label>
+                            <label class="field" style="grid-column:1/-1;"><span>Remarks</span><input class="input" name="remarks"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Save</button>
+                        </div>
+                        <datalist id="empList"></datalist>
+                    </form>
+                </dialog>
+
+                <!-- Settings Modal -->
+                <dialog id="paySettings" class="modal">
+                    <form method="dialog" class="modal__body" id="settingsForm">
+                        <h3 class="modal__title">Payroll Settings</h3>
+                        <div class="grid">
+                            <label class="field"><span>Default Rounding</span><select class="input" name="round"><option>Nearest Peso</option><option>Round Down</option><option>Round Up</option></select></label>
+                            <label class="field"><span>Auto Generate Bank File</span><select class="input" name="bank"><option>Disable</option><option>Enable</option></select></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Close</button>
+                            <button class="btn btn-primary" value="default">Save</button>
+                        </div>
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="payroll.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

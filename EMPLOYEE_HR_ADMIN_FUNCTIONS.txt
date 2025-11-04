@@ -1,0 +1,180 @@
+EMPLOYEE FUNCTIONS CONNECTED TO HR/ADMIN APPROVALS
+==================================================
+
+This document lists all functions in employee files that require HR or Admin approval or interaction.
+
+-----------------------------------------------------------------------------
+1. LEAVE MANAGEMENT (employee_leave.html)
+-----------------------------------------------------------------------------
+
+Function: btnSubmitLeave
+- Location: Line 550
+- Purpose: Submits a new leave request for HR/supervisor approval
+- Status Tracking: "Pending" → "Approved" or "Rejected"
+- HR Interaction: 
+  * Requests go to pending status awaiting HR approval
+  * Shows supervisor notes for approved/rejected requests
+  * Displays message: "Request was rejected. Please contact HR for more details."
+
+Function: btnSaveEdit
+- Location: Line 696
+- Purpose: Updates an existing pending leave request
+- HR Interaction: Updated requests require re-approval
+
+Function: btnConfirmCancel
+- Location: Line 765
+- Purpose: Cancels a pending leave request
+- Note: Can only cancel pending requests (not approved/rejected)
+
+Status Badges:
+- APPROVED (badge--approved) - Line 458 - Green badge
+- PENDING (badge--pending) - Line 459 - Yellow badge - Awaiting HR approval
+- REJECTED (badge--rejected) - Line 460 - Red badge
+
+Validation Rules:
+- Requires at least 2 days notice before start date
+- Balance check (cannot exceed available leave balance)
+- Overlap check with approved leaves
+
+
+-----------------------------------------------------------------------------
+2. OVERTIME MANAGEMENT (employee_overtime.html)
+-----------------------------------------------------------------------------
+
+Function: submitOT
+- Location: Line 532
+- Purpose: Submits a new overtime request for supervisor/HR approval
+- Status Tracking: "Pending" → "Approved" or "Rejected"
+- HR Interaction: 
+  * Alert: "Overtime request submitted for approval."
+  * Shows supervisor notes: "Request was rejected. Please contact HR for more details."
+  * Validation note: "requires supervisor approval"
+
+Function: btnSaveEditOt
+- Location: Line 686
+- Purpose: Updates an existing pending overtime request
+- HR Interaction: Updated requests require re-approval
+
+Function: btnConfirmCancelOt
+- Location: Line 764
+- Purpose: Cancels a pending overtime request
+
+Status Badges:
+- APPROVED (badge--approved) - Line 81 - Green badge
+- PENDING (badge--pending) - Line 82 - Yellow badge - Awaiting HR/supervisor approval
+- REJECTED (badge--rejected) - Line 83 - Red badge
+
+Metrics Display:
+- Total Overtime Filed
+- Approved Hours (approved by HR)
+- Pending Requests (awaiting approval)
+- Rejected Hours
+
+
+-----------------------------------------------------------------------------
+3. PROFILE MANAGEMENT (employee_profile.html)
+-----------------------------------------------------------------------------
+
+Function: submitUpdate
+- Location: Line 476
+- Purpose: Submits a request to update profile information
+- Categories:
+  * Personal Info (Name, Contact, Address, Birthday)
+  * Government IDs (SSS, PhilHealth, Pag-IBIG, TIN)
+  * Bank Account Information
+- HR Interaction: 
+  * Alert: "Update request submitted. Pending HR approval."
+  * Note in UI: "Submitted requests are marked as Pending HR Approval."
+  * Button triggers: requestUpdateBtn, updateIdBtn, reqBankUpdate
+
+Function: submitUpload
+- Location: Line 492
+- Purpose: Uploads documents (Contract, ID, Form, Certificate, etc.)
+- HR Interaction: 
+  * Alert: "Document '[name]' uploaded successfully! It will be reviewed by HR."
+  * Document status: "Pending" until HR verification
+  * Note: "Uploaded documents will be reviewed by HR and marked as Pending until verification is complete."
+
+Document Status:
+- VERIFIED (badge--ok) - Approved by HR
+- PENDING (badge--pending) - Awaiting HR review
+
+
+-----------------------------------------------------------------------------
+4. ATTENDANCE MANAGEMENT (employee_attendance.html)
+-----------------------------------------------------------------------------
+
+Potential HR Functions:
+- Time Adjustment Requests - Referenced in HR dashboard as "Time Adjustments awaiting HR validation"
+- Attendance Correction Requests - May require HR approval for discrepancies
+
+Note: The employee attendance page shows attendance records but the actual approval functions are likely in the HR/Admin side.
+
+
+-----------------------------------------------------------------------------
+5. COMMON PATTERNS ACROSS ALL FILES
+-----------------------------------------------------------------------------
+
+Status Workflow:
+1. Submitted → Employee submits request
+2. Pending → Awaiting HR/Admin approval
+3. Approved → Approved by HR/Admin
+4. Rejected → Rejected by HR/Admin (with notes)
+
+HR Contact Messages:
+- "Request was rejected. Please contact HR for more details."
+- "Update request submitted. Pending HR approval."
+- "Document uploaded successfully! It will be reviewed by HR."
+
+Approval Indicators:
+- Badge colors: Green (Approved), Yellow (Pending), Red (Rejected)
+- Status text: "Pending HR Approval", "Awaiting HR validation"
+- Supervisor notes section for approved/rejected items
+
+
+-----------------------------------------------------------------------------
+6. SUMMARY BY REQUEST TYPE
+-----------------------------------------------------------------------------
+
+Request Type              | Function ID          | File                     | Status Tracking
+------------------------- | -------------------- | ------------------------ | ------------------------------
+Leave Request             | btnSubmitLeave       | employee_leave.html      | Pending → Approved/Rejected
+Overtime Request           | submitOT             | employee_overtime.html   | Pending → Approved/Rejected
+Profile Update             | submitUpdate         | employee_profile.html    | Pending HR Approval
+Document Upload            | submitUpload         | employee_profile.html    | Pending → Verified
+Government ID Update       | updateIdBtn          | employee_profile.html    | Pending HR Approval
+Bank Info Update           | reqBankUpdate        | employee_profile.html    | Pending HR Approval
+
+
+-----------------------------------------------------------------------------
+7. JAVASCRIPT EVENT HANDLERS SUMMARY
+-----------------------------------------------------------------------------
+
+// Leave Requests
+document.getElementById('btnSubmitLeave').addEventListener('click', ...) // Submit
+document.getElementById('btnSaveEdit').addEventListener('click', ...) // Edit
+document.getElementById('btnConfirmCancel').addEventListener('click', ...) // Cancel
+
+// Overtime Requests
+document.getElementById('submitOT').addEventListener('click', ...) // Submit
+document.getElementById('btnSaveEditOt').addEventListener('click', ...) // Edit
+document.getElementById('btnConfirmCancelOt').addEventListener('click', ...) // Cancel
+
+// Profile Updates
+document.getElementById('submitUpdate').addEventListener('click', ...) // Request Update
+document.getElementById('submitUpload').addEventListener('click', ...) // Upload Document
+
+
+-----------------------------------------------------------------------------
+8. NOTES FOR INTEGRATION
+-----------------------------------------------------------------------------
+
+- All approval workflows should route to HR/Admin dashboards
+- Status changes should trigger notifications to employees
+- Rejected requests include supervisor/HR notes explaining the reason
+- Pending items should be visible in HR pending requests sections
+- Document verification is a separate HR process after upload
+
+
+END OF DOCUMENT
+

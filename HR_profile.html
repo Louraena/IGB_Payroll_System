@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Profile</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="HR_coordination.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+                    <span class="nav__label">Coordination & Communication</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Profile</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">👤 My Profile</h2>
+                    </div>
+                </section>
+
+                <!-- Top metallic header bar -->
+                <section class="prof__headerbar" aria-label="Profile header">
+                    <div class="prof__head-left">
+                        <div class="prof__title">My Profile</div>
+                        <div class="prof__subtitle muted">Manage your account information and system credentials.</div>
+                    </div>
+                    <div class="prof__head-right">
+                        <label class="btn btn--silver" for="avatarInput">🖼️ Change Avatar</label>
+                        <input id="avatarInput" type="file" accept=".png,.jpg,.jpeg" hidden>
+                        <div class="prof__updated muted">🕓 Last Updated: Oct 31, 2025</div>
+                        <div class="dropdown">
+                            <button class="btn btn--gold-outline" id="profOptions">⚙️ Profile Options</button>
+                            <div class="dropdown__menu" id="profMenu" role="menu" hidden>
+                                <button class="dropdown__item" id="optChangePassword" role="menuitem">Change Password</button>
+                                <button class="dropdown__item" id="optActivityLog" role="menuitem">Activity Log</button>
+                                <button class="dropdown__item" id="optLogout" role="menuitem">Logout</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Profile Overview -->
+                <section class="card card--metal">
+                    <div class="card__title">🧍‍♀️ Profile Overview</div>
+                    <div class="overview">
+                        <div class="overview__left">
+                            <div class="avatar__wrap">
+                                <div id="avatarPlaceholder" class="avatar__ph" aria-label="Default HR avatar">H</div>
+                                <img id="avatarImg" class="avatar__img" alt="Profile photo" hidden>
+                                <button class="btn btn--silver-outline" id="btnChangePhoto">📸 Change Photo</button>
+                            </div>
+                        </div>
+                        <div class="overview__right">
+                            <div class="grid2">
+                                <div class="kv"><span class="kv__k">👩‍💼 Full Name</span><span class="kv__v" data-field="name">Cyndilou Guillena</span></div>
+                                <div class="kv"><span class="kv__k">🏢 Position</span><span class="kv__v" data-field="position">HR & Payroll Officer</span></div>
+                                <div class="kv"><span class="kv__k">🧭 Department</span><span class="kv__v" data-field="department">Human Resources</span></div>
+                                <div class="kv"><span class="kv__k">🆔 Employee ID</span><span class="kv__v" data-field="empid">HR-0001</span></div>
+                                <div class="kv"><span class="kv__k">🗓️ Date Joined</span><span class="kv__v" data-field="joined">April 12, 2023</span></div>
+                                <div class="kv"><span class="kv__k">🧩 Access Level</span><span class="kv__v" data-field="access">HR Manager (Tier 2 Access)</span></div>
+                                <div class="kv"><span class="kv__k">🧠 Status</span><span class="kv__v status-dot">🟢 Active</span></div>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn--gold" id="btnEditInfo">✏️ Edit Information</button>
+                                <button class="btn btn--silver" id="btnSaveInfo" disabled>💾 Save Changes</button>
+                                <button class="btn btn--silver-outline" id="btnResetInfo" disabled>🧹 Reset to Default Info</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Personal Information -->
+                <section class="card card--metal">
+                    <div class="card__title">📋 Personal Information</div>
+                    <div class="grid2">
+                        <div class="form__row">
+                            <label class="form__label" for="piEmail">📧 Email Address</label>
+                            <input id="piEmail" class="form__input" type="email" value="hr.cyndi@igbsolutions.com">
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label" for="piPhone">📞 Contact Number</label>
+                            <input id="piPhone" class="form__input" type="text" value="+63 912 345 6789">
+                        </div>
+                        <div class="form__row form__row--full">
+                            <label class="form__label" for="piAddress">🏠 Address</label>
+                            <input id="piAddress" class="form__input" type="text" value="Makati City, Metro Manila">
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label" for="piBday">📅 Birthday</label>
+                            <input id="piBday" class="form__input" type="text" value="March 3, 2002">
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label" for="piGender">🩸 Gender</label>
+                            <select id="piGender" class="form__input">
+                                <option selected>Female</option>
+                                <option>Male</option>
+                                <option>Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="form__row form__row--full">
+                            <label class="form__label">🧾 Emergency Contact</label>
+                            <div class="grid3">
+                                <input id="ecName" class="form__input" type="text" placeholder="Name" value="Juan Dela Cruz">
+                                <input id="ecRel" class="form__input" type="text" placeholder="Relationship" value="Spouse">
+                                <input id="ecPhone" class="form__input" type="text" placeholder="Phone" value="+63 918 222 3344">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn--gold" id="btnSavePersonal">💾 Save Updates</button>
+                        <button class="btn btn--silver-outline" id="btnRevertPersonal">🔄 Revert Changes</button>
+                    </div>
+                </section>
+
+                <!-- Account & Security -->
+                <section class="card card--metal">
+                    <div class="card__title">🔐 Account & Security</div>
+                    <div class="grid2">
+                        <div class="sec__block">
+                            <div class="block__title">🔑 Change Password</div>
+                            <input id="oldPass" class="form__input" type="password" placeholder="Old Password">
+                            <input id="newPass" class="form__input" type="password" placeholder="New Password">
+                            <input id="confirmPass" class="form__input" type="password" placeholder="Confirm New Password">
+                            <button class="btn btn--gold" id="btnUpdatePass">Update Password</button>
+                        </div>
+                        <div class="sec__block">
+                            <div class="block__title">🧱 Two-Factor Authentication (2FA)</div>
+                            <label class="toggle"><input id="toggle2fa" type="checkbox" checked><span>Enable 2FA (Email/SMS)</span></label>
+                            <div class="muted">Status: <span id="twofaStatus">🟢 Active</span></div>
+                            <div class="block__title" style="margin-top:10px;">🧩 Login Devices</div>
+                            <div class="table__wrap">
+                                <table class="table table--metal">
+                                    <thead><tr><th>Date & Time</th><th>Device</th><th>Location</th></tr></thead>
+                                    <tbody id="devicesTbl">
+                                        <tr><td>Oct 29, 2025 09:12</td><td>Windows • Edge</td><td>Makati</td></tr>
+                                        <tr><td>Oct 28, 2025 18:33</td><td>Android • Chrome</td><td>Taguig</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn--silver" id="btnLogoutAll">Logout from All Devices</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activity Log mini -->
+                <section class="card card--metal">
+                    <div class="card__title">🧾 HR Activity Log (Mini Overview)</div>
+                    <div class="table__wrap">
+                        <table class="table table--metal">
+                            <thead><tr><th>Date & Time</th><th>Action</th><th>Module</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>Oct 30, 2025</td><td>Approved Leave</td><td>Attendance</td><td>✅ Success</td></tr>
+                                <tr><td>Oct 29, 2025</td><td>Updated Employee Record</td><td>Employee Mgmt</td><td>✅ Success</td></tr>
+                                <tr><td>Oct 29, 2025</td><td>Logged In</td><td>System</td><td>🟢 Active</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn--silver" id="btnViewFullLog">📜 View Full Log</button>
+                        <button class="btn btn--gold" id="btnExportLog">📤 Export Log</button>
+                    </div>
+                </section>
+
+                <!-- Preferences -->
+                <section class="card card--metal">
+                    <div class="card__title">🧩 Profile Preferences</div>
+                    <div class="grid3">
+                        <div class="form__row">
+                            <label class="form__label">🌓 Theme Mode</label>
+                            <label class="toggle"><input id="prefTheme" type="checkbox"><span>Dark Mode</span></label>
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label">🗓️ Date Format</label>
+                            <select id="prefDate" class="form__input"><option>DD/MM/YYYY</option><option selected>MM/DD/YYYY</option></select>
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label">💬 Default Language</label>
+                            <select id="prefLang" class="form__input"><option selected>English</option><option>Filipino</option></select>
+                        </div>
+                        <div class="form__row form__row--full">
+                            <label class="form__label">🧾 Signature on Reports</label>
+                            <input id="prefSign" class="form__input" type="file" accept=".png,.jpg,.jpeg">
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn--gold" id="btnApplyPrefs">💾 Apply Preferences</button>
+                        <button class="btn btn--silver-outline" id="btnRestorePrefs">🔄 Restore Defaults</button>
+                    </div>
+                </section>
+
+                <!-- Footer bar -->
+                <section class="prof__footerbar">
+                    <div class="footer__actions">
+                        <button class="btn btn--gold" id="btnSaveAll">💾 Save All Changes</button>
+                        <button class="btn btn--silver-outline" id="btnUndoAll">🔁 Undo All Edits</button>
+                        <button class="btn btn--silver" id="btnLockProfile">🔒 Lock Profile</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Full Log Modal -->
+    <div class="modal" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
+        <div class="modal__overlay" data-close></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="logTitle">Full Activity Log</div>
+                <button class="modal__close" data-close>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="table__wrap">
+                    <table class="table table--metal">
+                        <thead><tr><th>Date & Time</th><th>Action</th><th>Module</th><th>Status</th></tr></thead>
+                        <tbody id="fullLogBody">
+                            <tr><td>Oct 31, 2025 08:22</td><td>Viewed Payslips</td><td>Payslips</td><td>✅ Success</td></tr>
+                            <tr><td>Oct 30, 2025 17:40</td><td>Approved Leave</td><td>Attendance</td><td>✅ Success</td></tr>
+                            <tr><td>Oct 30, 2025 09:30</td><td>Updated Preferences</td><td>Settings</td><td>✅ Success</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--gold-outline" id="btnModalExportPdf">Export PDF</button>
+                <button class="btn btn--gold-outline" id="btnModalExportCsv">Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="profToast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Scoped styles -->
+    <style>
+        :root {
+            --gold-500: #D4AF37;
+            --gold-600: #b88900;
+            --silver-200: #c0c0c0;
+            --silver-150: #e9e9e9;
+            --silver-100: #f7f7f7;
+            --text: #1E1E1E;
+            --muted: #666;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        /* Header bar */
+        .prof__headerbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom: 2px solid var(--gold-500); border-radius: 10px; box-shadow: 0 2px 8px var(--shadow); padding: 12px; margin-bottom: 12px; }
+        .prof__title { font-weight: 800; color: var(--gold-600); }
+        .prof__subtitle { font-size: 12px; color: var(--muted); }
+        .prof__head-right { display: flex; align-items: center; gap: 8px; }
+        .dropdown { position: relative; }
+        .dropdown__menu { position: absolute; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--silver-200); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px; display: grid; gap: 4px; min-width: 220px; }
+        .dropdown__item { background: transparent; border: none; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+        .dropdown__item:hover { background: var(--silver-150); }
+
+        /* Cards and layout */
+        .card--metal { border: 1px solid var(--gold-500); border-radius: 14px; background: linear-gradient(180deg, #ffffff, var(--silver-100)); box-shadow: 0 2px 10px var(--shadow); padding: 12px; }
+        .card--metal:hover { box-shadow: 0 6px 18px var(--shadow); }
+        .card__title { font-weight: 700; color: var(--gold-600); margin-bottom: 8px; }
+        .overview { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+        .avatar__img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid var(--gold-500); box-shadow: 0 4px 16px var(--shadow); }
+        .avatar__wrap { display: grid; gap: 10px; justify-items: start; }
+        .avatar__ph { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 64px; color: #fff; background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); border: 4px solid var(--gold-500); box-shadow: 0 4px 16px var(--shadow); }
+        .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .form__row--full { grid-column: 1 / -1; }
+        .kv { display: grid; grid-template-columns: 200px 1fr; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: var(--silver-100); }
+        .kv__k { font-weight: 700; color: #333; }
+        .kv__v { font-weight: 600; color: var(--text); }
+        .status-dot { color: #0a8a3a; }
+
+        /* Inputs */
+        .form__row { display: grid; gap: 6px; }
+        .form__label { font-weight: 600; color: #333; }
+        .form__input { background: #fff; border: 1px solid var(--silver-200); border-radius: 10px; padding: 10px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+        .form__input:focus { outline: none; box-shadow: 0 0 0 3px rgba(212,175,55,0.25); }
+
+        /* Buttons */
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px var(--shadow); }
+        .btn--gold { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; }
+        .btn--gold-outline { background: transparent; color: var(--gold-600); border: 2px solid var(--gold-500); }
+        .btn--silver { background: linear-gradient(180deg, var(--silver-150), var(--silver-200)); color: #222; }
+        .btn--silver-outline { background: transparent; color: #222; border: 2px solid var(--silver-200); }
+        .link { background: transparent; border: none; color: var(--gold-600); font-weight: 600; cursor: pointer; }
+
+        /* Tables */
+        .table__wrap { overflow: auto; border-radius: 10px; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table thead th { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; text-align: left; padding: 10px; }
+        .table tbody td { padding: 10px; border-bottom: 1px solid var(--silver-200); background: #fff; }
+        .table tbody tr:nth-child(odd) td { background: var(--silver-100); }
+
+        /* Footer */
+        .prof__footerbar { margin-top: 16px; }
+        .footer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        /* Modal */
+        .modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; }
+        .modal[hidden] { display: none; }
+        .modal__overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
+        .modal__card { position: relative; width: min(900px, 92vw); background: #fff; border: 1px solid var(--gold-500); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); overflow: hidden; }
+        .modal__header { background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: white; padding: 12px 16px; display: flex; align-items: center; }
+        .modal__title { font-weight: 800; }
+        .modal__close { margin-left: auto; background: transparent; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .modal__body { padding: 16px; }
+        .modal__footer { padding: 12px 16px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--silver-200); }
+
+        /* Toast */
+        .toast { position: fixed; right: 16px; bottom: 16px; background: linear-gradient(180deg, var(--gold-500), var(--gold-600)); color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); font-weight: 700; }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .overview { grid-template-columns: 1fr; }
+            .grid2 { grid-template-columns: 1fr; }
+            .grid3 { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <!-- Behavior -->
+    <script>
+        (function(){
+            const toast = document.getElementById('profToast');
+            function notify(msg){ toast.textContent = msg; toast.removeAttribute('hidden'); setTimeout(()=>toast.setAttribute('hidden',''), 2000); }
+
+            // Dropdown
+            const optionsBtn = document.getElementById('profOptions');
+            const menu = document.getElementById('profMenu');
+            optionsBtn.addEventListener('click', ()=>{ const h = menu.hasAttribute('hidden'); menu.toggleAttribute('hidden', !h ? true : false); });
+            document.addEventListener('click', (e)=>{ if(!e.target.closest('.dropdown')) menu.setAttribute('hidden',''); });
+
+            // Avatar change
+            const avatarInput = document.getElementById('avatarInput');
+            const avatarImg = document.getElementById('avatarImg');
+            document.getElementById('btnChangePhoto').addEventListener('click', ()=> avatarInput.click());
+            avatarInput.addEventListener('change', ()=>{
+                const file = avatarInput.files && avatarInput.files[0];
+                if(!file) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    avatarImg.src = e.target.result;
+                    avatarImg.removeAttribute('hidden');
+                    const ph = document.getElementById('avatarPlaceholder');
+                    if (ph) ph.setAttribute('hidden','');
+                    notify('Avatar updated');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Edit/save/reset overview fields (demo toggles)
+            const btnEdit = document.getElementById('btnEditInfo');
+            const btnSave = document.getElementById('btnSaveInfo');
+            const btnReset = document.getElementById('btnResetInfo');
+            let editing = false;
+            btnEdit.addEventListener('click', ()=>{
+                editing = !editing;
+                document.querySelectorAll('.kv__v').forEach(v=>{
+                    v.contentEditable = editing ? 'true' : 'false';
+                    v.style.outline = editing ? '2px solid rgba(212,175,55,0.35)' : 'none';
+                });
+                btnSave.disabled = !editing; btnReset.disabled = !editing;
+                btnEdit.textContent = editing ? '✏️ Stop Editing' : '✏️ Edit Information';
+            });
+            btnSave.addEventListener('click', ()=>{ editing=false; document.querySelectorAll('.kv__v').forEach(v=>{ v.contentEditable='false'; v.style.outline='none'; }); btnSave.disabled=true; btnReset.disabled=true; btnEdit.textContent='✏️ Edit Information'; notify('Profile changes saved'); });
+            btnReset.addEventListener('click', ()=>{
+                // Revert to default HR placeholder avatar
+                const ph = document.getElementById('avatarPlaceholder');
+                if (ph) ph.removeAttribute('hidden');
+                avatarImg.setAttribute('hidden','');
+                avatarImg.removeAttribute('src');
+                notify('Reverted to default info');
+            });
+
+            // Personal info actions
+            document.getElementById('btnSavePersonal').addEventListener('click', ()=> notify('Personal information updated'));
+            document.getElementById('btnRevertPersonal').addEventListener('click', ()=> notify('Personal information reverted'));
+
+            // Security
+            document.getElementById('btnUpdatePass').addEventListener('click', ()=>{
+                const n = document.getElementById('newPass').value;
+                const c = document.getElementById('confirmPass').value;
+                if(!n || n!==c) { notify('Passwords do not match'); return; }
+                notify('Password updated');
+            });
+            const t2 = document.getElementById('toggle2fa');
+            const stat = document.getElementById('twofaStatus');
+            t2.addEventListener('change', ()=>{ stat.textContent = t2.checked? '🟢 Active' : '🔴 Inactive'; notify('2FA setting updated'); });
+            document.getElementById('btnLogoutAll').addEventListener('click', ()=> notify('Logged out from all devices'));
+
+            // Activity log
+            const modal = document.getElementById('logModal');
+            function openModal(){ modal.removeAttribute('hidden'); }
+            function closeModal(){ modal.setAttribute('hidden',''); }
+            document.getElementById('btnViewFullLog').addEventListener('click', openModal);
+            modal.querySelectorAll('[data-close]').forEach(el=> el.addEventListener('click', closeModal));
+            document.getElementById('btnExportLog').addEventListener('click', ()=> notify('Log exported'));
+            document.getElementById('btnModalExportPdf').addEventListener('click', ()=> notify('Exported PDF'));
+            document.getElementById('btnModalExportCsv').addEventListener('click', ()=> notify('Exported CSV'));
+
+            // Preferences
+            document.getElementById('btnApplyPrefs').addEventListener('click', ()=> notify('Preferences applied'));
+            document.getElementById('btnRestorePrefs').addEventListener('click', ()=> notify('Preferences restored'));
+
+            // Footer
+            document.getElementById('btnSaveAll').addEventListener('click', ()=> notify('All changes saved'));
+            document.getElementById('btnUndoAll').addEventListener('click', ()=> notify('All edits undone'));
+            let locked = false;
+            document.getElementById('btnLockProfile').addEventListener('click', ()=>{
+                locked = !locked;
+                const disabled = selector => document.querySelectorAll(selector).forEach(el=> el.disabled = locked);
+                disabled('.form__input, .btn');
+                document.getElementById('btnLockProfile').disabled = false; // keep lock usable
+                notify(locked? 'Profile locked' : 'Profile unlocked');
+            });
+
+            // Options shortcuts
+            document.getElementById('optChangePassword').addEventListener('click', ()=>{ notify('Jumped to Change Password'); window.scrollTo({ top: document.querySelector('.card--metal:nth-of-type(3)').offsetTop - 60, behavior:'smooth' }); });
+            document.getElementById('optActivityLog').addEventListener('click', ()=>{ notify('Opening Activity Log'); openModal(); });
+            document.getElementById('optLogout').addEventListener('click', ()=> notify('Logging out…'));
+        })();
+    </script>
+</body>
+</html>
+
+

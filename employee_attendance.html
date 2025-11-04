@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee • My Attendance</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        :root{
+            --gold:#D4AF37;
+            --gold-strong:#b99116;
+            --silver:#C0C0C0;
+            --silver-soft:#e6e6e6;
+            --charcoal:#1E1E1E;
+            --ink-soft:#4a4a4a;
+        }
+        body{ background: linear-gradient(180deg,#f7f7f7 0%, #ffffff 100%); }
+        .topbar__title{ color: var(--gold); font-weight: 800; }
+        .sidebar__nav .nav__item.is-active{ box-shadow: inset 0 -2px 0 var(--gold); }
+
+        /* Page layout */
+        .attendance-grid{ display:grid; grid-template-columns: 280px 1fr; gap:16px; align-items:start; }
+        @media(max-width: 1200px){ .attendance-grid{ grid-template-columns: 1fr; } }
+        .card{ border:1px solid var(--silver-soft); border-radius:10px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+        .card__title{ background: linear-gradient(90deg, #f1f1f1, #ffffff); border-top:3px solid var(--gold); padding:10px 12px; font-weight:800; color:var(--charcoal); }
+        .card__body{ padding:12px; }
+
+        /* Summary card */
+        .summary-header{ background: linear-gradient(90deg, #e8d690, var(--gold)); color:#fff; padding:10px 12px; font-weight:800; border-radius:8px 8px 0 0; }
+        .summary-stats{ display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px; }
+        .stat{ border:1px solid var(--silver-soft); border-radius:8px; padding:8px; background:#fafafa; }
+        .stat .label{ color:var(--ink-soft); font-size:12px; font-weight:700; }
+        .stat .value{ font-weight:900; color:var(--charcoal); font-size:18px; }
+        .ring-wrap{ display:grid; place-items:center; height:180px; margin-top:6px; }
+        .ring{ width:150px; height:150px; border-radius:999px; background:
+            conic-gradient(var(--gold) calc(var(--pct,65) * 1%), #ddd 0);
+            display:grid; place-items:center; box-shadow: inset 0 0 0 8px #f0f0f0; }
+        .ring span{ font-weight:800; color:var(--charcoal); }
+        .btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; font-weight:700; border:1px solid transparent; background:#fff; cursor:pointer; }
+        .btn--gold{ background: linear-gradient(180deg, #e2be52, var(--gold)); color:#fff; box-shadow:0 2px 8px rgba(212,175,55,0.35); }
+        .btn--gold:hover{ background: linear-gradient(180deg, #d3a82c, var(--gold-strong)); }
+        .btn--silver{ background:#fff; border:1px solid var(--silver); color:var(--charcoal); }
+
+        /* DTR section */
+        .tabs{ display:flex; gap:8px; border-bottom:1px solid var(--silver-soft); }
+        .tab{ padding:10px 12px; border:1px solid var(--silver-soft); border-bottom:none; border-radius:10px 10px 0 0; background:#fafafa; cursor:pointer; font-weight:700; }
+        .tab.is-active{ background:#fff; color:var(--gold-strong); box-shadow: 0 -2px 0 var(--gold) inset; }
+        .tab-panels{ padding-top:8px; }
+        .panel{ display:none; }
+        .panel.is-active{ display:block; }
+        .tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+        .tools .search{ flex:1 1 240px; }
+        .tools input, .tools select{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .table{ width:100%; border-collapse:collapse; }
+        .table thead th{ background:var(--gold); color:#fff; text-align:left; padding:10px; }
+        .table tbody td{ padding:10px; border-bottom:1px solid var(--silver-soft); }
+        .table tbody tr:nth-child(even){ background:#fbfbfb; }
+        .table tbody tr:hover{ box-shadow: inset 0 -2px 0 var(--gold); }
+
+        /* Right column */
+        .field{ margin-bottom:10px; }
+        .field label{ display:block; font-size:12px; font-weight:800; color:var(--charcoal); margin-bottom:6px; }
+        .field input, .field textarea, .field select{ width:100%; padding:10px 12px; border:1px solid var(--silver); border-radius:10px; }
+        .week-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+        .day{ border:1px solid var(--silver-soft); border-radius:8px; padding:8px; text-align:center; background:#fff; }
+        .day .name{ font-weight:800; color:var(--ink-soft); font-size:12px; }
+        .day .shift{ margin-top:6px; font-weight:700; color:var(--charcoal); }
+        .day.rest{ background: #f7f7fb; border-color:#e4e4ff; }
+
+        /* Calendar styles */
+        .calendar-container{ margin-top:12px; }
+        .calendar-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .calendar-nav-btn{ background:#fff; border:1px solid var(--silver); border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; color:var(--charcoal); transition:all 0.2s; }
+        .calendar-nav-btn:hover{ background:var(--silver-soft); border-color:var(--gold); }
+        .calendar-month-year{ font-weight:800; font-size:16px; color:var(--charcoal); }
+        .calendar-weekdays{ display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; margin-bottom:8px; }
+        .calendar-weekday{ text-align:center; font-weight:800; font-size:12px; color:var(--ink-soft); padding:6px; }
+        .calendar-days{ display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; }
+        .calendar-day{ position:relative; aspect-ratio:1; border:1px solid var(--silver-soft); border-radius:8px; padding:8px 4px; background:#fff; cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+        .calendar-day:hover{ border-color:var(--gold); box-shadow:0 2px 6px rgba(212,175,55,0.2); transform:translateY(-1px); }
+        .calendar-day.other-month{ opacity:0.3; background:#fafafa; cursor:default; }
+        .calendar-day.today{ border:2px solid var(--gold); background:linear-gradient(135deg, #fff9e6, #ffffff); }
+        .calendar-day-number{ font-weight:700; font-size:14px; color:var(--charcoal); margin-bottom:4px; }
+        .calendar-day-status{ font-size:10px; font-weight:700; padding:2px 4px; border-radius:4px; margin-top:auto; }
+        .calendar-day.present .calendar-day-status{ background:#e8f5e9; color:#2e7d32; }
+        .calendar-day.absent .calendar-day-status{ background:#ffebee; color:#c62828; }
+        .calendar-day.late .calendar-day-status{ background:#fff3e0; color:#e65100; }
+        .calendar-day.overtime .calendar-day-status{ background:#e3f2fd; color:#1565c0; }
+        .calendar-day.rest{ background:#f7f7fb; border-color:#e4e4ff; }
+        .calendar-legend{ display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--silver-soft); }
+        .legend-item{ display:flex; align-items:center; gap:6px; font-size:12px; }
+        .legend-color{ width:16px; height:16px; border-radius:4px; border:1px solid var(--silver-soft); }
+        .legend-color.present{ background:#e8f5e9; }
+        .legend-color.absent{ background:#ffebee; }
+        .legend-color.late{ background:#fff3e0; }
+        .legend-color.overtime{ background:#e3f2fd; }
+
+        /* Footer summary */
+        .mini-footer{ margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--silver-soft); padding:10px 0; }
+        .mini-pill{ background:#fff; border:1px solid var(--silver-soft); border-left:4px solid var(--gold); border-radius:999px; padding:6px 10px; font-weight:700; color:var(--charcoal); }
+
+        /* Modal styles */
+        .modal-overlay{ display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+        .modal-overlay.is-open{ display:flex; }
+        .modal{ background:#fff; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.2); max-width:900px; width:100%; max-height:90vh; overflow-y:auto; position:relative; }
+        .modal__header{ background:linear-gradient(90deg, #e8d690, var(--gold)); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; border-radius:12px 12px 0 0; }
+        .modal__title{ font-weight:800; font-size:18px; }
+        .modal__close{ background:none; border:none; color:#fff; font-size:24px; cursor:pointer; padding:0; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:6px; transition:background 0.2s; }
+        .modal__close:hover{ background:rgba(255,255,255,0.2); }
+        .modal__body{ padding:20px; }
+        .report-header{ display:flex; justify-content:space-between; align-items:start; margin-bottom:20px; padding-bottom:16px; border-bottom:2px solid var(--silver-soft); }
+        .report-company h3{ font-weight:800; color:var(--charcoal); margin:0 0 4px 0; font-size:18px; }
+        .report-company p{ color:var(--ink-soft); font-size:12px; margin:0; }
+        .report-info{ text-align:right; }
+        .report-info p{ margin:4px 0; font-size:12px; color:var(--ink-soft); }
+        .report-info .period{ font-weight:800; color:var(--charcoal); font-size:14px; }
+        .report-employee{ background:#fafafa; padding:12px; border-radius:8px; margin-bottom:20px; border:1px solid var(--silver-soft); }
+        .report-employee-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+        .report-employee-item .label{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; margin-bottom:4px; }
+        .report-employee-item .value{ font-size:14px; font-weight:700; color:var(--charcoal); }
+        .report-summary{ display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-bottom:20px; }
+        .report-summary-card{ background:linear-gradient(135deg, #fafafa, #fff); border:1px solid var(--silver-soft); border-radius:8px; padding:12px; text-align:center; }
+        .report-summary-card .label{ font-size:11px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; }
+        .report-summary-card .value{ font-size:20px; font-weight:900; color:var(--charcoal); }
+        .report-table-wrapper{ overflow-x:auto; margin-bottom:20px; }
+        .report-table{ width:100%; border-collapse:collapse; font-size:12px; }
+        .report-table thead{ background:var(--gold); color:#fff; }
+        .report-table thead th{ padding:10px 8px; text-align:left; font-weight:800; font-size:11px; text-transform:uppercase; }
+        .report-table tbody td{ padding:10px 8px; border-bottom:1px solid var(--silver-soft); }
+        .report-table tbody tr:nth-child(even){ background:#fafafa; }
+        .report-footer{ margin-top:20px; padding-top:16px; border-top:2px solid var(--silver-soft); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+        .report-signature{ flex:1; min-width:200px; }
+        .report-signature .line{ border-top:1px solid var(--charcoal); margin-top:40px; width:200px; }
+        .report-signature .label{ font-size:11px; color:var(--ink-soft); margin-top:4px; }
+        .report-actions{ display:flex; gap:8px; }
+        .btn--outline{ background:#fff; border:1px solid var(--silver); color:var(--charcoal); }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item is-active" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee • My Attendance</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🕓 My Attendance</h2>
+                    </div>
+                </section>
+
+                <div class="attendance-grid">
+                    <!-- Left: Summary -->
+                    <aside class="card" aria-label="Attendance Summary">
+                        <div class="summary-header">Attendance Summary</div>
+                        <div class="card__body">
+                            <div class="summary-stats">
+                                <div class="stat"><div class="label">✅ Total Days Present</div><div class="value">15</div></div>
+                                <div class="stat"><div class="label">❌ Total Absences</div><div class="value">2</div></div>
+                                <div class="stat"><div class="label">⏰ Late Count</div><div class="value">3</div></div>
+                                <div class="stat"><div class="label">🕕 Overtime Hours</div><div class="value">5.5</div></div>
+                            </div>
+                            <div class="ring-wrap">
+                                <div class="ring" style="--pct:65"><span>65% Attendance</span></div>
+                            </div>
+                            <button class="btn btn--gold" id="viewDtrBtn">View Full DTR →</button>
+                        </div>
+                    </aside>
+
+                    <!-- Center: DTR Tabs -->
+                    <section class="card" aria-label="DTR View">
+                        <div class="card__title">Daily Time Record</div>
+                        <div class="card__body">
+                            <div class="tabs" role="tablist">
+                                <button class="tab is-active" role="tab" aria-selected="true" data-tab="cal">📅 Calendar View</button>
+                                <button class="tab" role="tab" aria-selected="false" data-tab="table">📋 Table View</button>
+                            </div>
+                            <div class="tools">
+                                <div style="width:160px;"><select id="monthFilter" aria-label="Filter by Month"><option>October 2025</option><option>September 2025</option><option>August 2025</option></select></div>
+                                <div class="search"><input type="text" id="searchDate" placeholder="🔎 Search by Date (e.g., Oct 28)" aria-label="Search by date"></div>
+                                <button class="btn btn--silver" id="filterApply">Apply</button>
+                            </div>
+                            <div class="tab-panels">
+                                <div class="panel is-active" id="panel-cal">
+                                    <div class="calendar-container">
+                                        <div class="calendar-header">
+                                            <button class="calendar-nav-btn" id="prevMonth" aria-label="Previous month">← Prev</button>
+                                            <div class="calendar-month-year" id="calendarMonthYear">October 2025</div>
+                                            <button class="calendar-nav-btn" id="nextMonth" aria-label="Next month">Next →</button>
+                                        </div>
+                                        <div class="calendar-weekdays">
+                                            <div class="calendar-weekday">Sun</div>
+                                            <div class="calendar-weekday">Mon</div>
+                                            <div class="calendar-weekday">Tue</div>
+                                            <div class="calendar-weekday">Wed</div>
+                                            <div class="calendar-weekday">Thu</div>
+                                            <div class="calendar-weekday">Fri</div>
+                                            <div class="calendar-weekday">Sat</div>
+                                        </div>
+                                        <div class="calendar-days" id="calendarDays"></div>
+                                        <div class="calendar-legend">
+                                            <div class="legend-item">
+                                                <div class="legend-color present"></div>
+                                                <span>Present</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color absent"></div>
+                                                <span>Absent</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color late"></div>
+                                                <span>Late</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color overtime"></div>
+                                                <span>Overtime</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel" id="panel-table">
+                                    <table class="table" aria-label="DTR table">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Time In</th>
+                                                <th>Time Out</th>
+                                                <th>Hours Worked</th>
+                                                <th>Late (min)</th>
+                                                <th>Overtime (hrs)</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dtrBody">
+                                            <tr>
+                                                <td>Oct 28</td>
+                                                <td>8:00 AM</td>
+                                                <td>5:00 PM</td>
+                                                <td>8.0</td>
+                                                <td>10</td>
+                                                <td>1.0</td>
+                                                <td>Approved</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Request DTR Correction -->
+                <section class="card" aria-labelledby="req-title" style="margin-top:16px;">
+                    <div class="card__title" id="req-title">🧾 Request DTR Correction</div>
+                    <div class="card__body">
+                        <div class="field"><label>Select Date to Correct</label><input type="date" id="corrDate"></div>
+                        
+                        <!-- Original Record Display -->
+                        <div id="originalRecordDisplay" style="display:none; margin-bottom:12px; padding:10px; background:#fff3cd; border:1px solid #ffc107; border-radius:8px;">
+                            <div style="font-weight:700; margin-bottom:6px; color:#92400e;">📋 Original Record</div>
+                            <div id="originalRecordText" style="font-size:14px; color:#1E1E1E;"></div>
+                        </div>
+
+                        <!-- Corrected Times -->
+                        <div class="grid" id="correctedTimesSection" style="grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; display:none;">
+                            <div class="field">
+                                <label>Corrected Time In</label>
+                                <input type="time" id="corrTimeIn" placeholder="HH:MM">
+                            </div>
+                            <div class="field">
+                                <label>Corrected Time Out</label>
+                                <input type="time" id="corrTimeOut" placeholder="HH:MM">
+                            </div>
+                        </div>
+
+                        <div class="field"><label>Reason for Correction</label><textarea id="corrReason" rows="3" placeholder="Describe the correction needed and why..."></textarea></div>
+                        <div class="field"><label>Upload Supporting File (optional)</label><input type="file" id="corrFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"></div>
+                        <button class="btn btn--gold" id="submitCorr">Submit Request</button>
+                    </div>
+                </section>
+
+                <!-- Shift Schedule -->
+                <section class="card" aria-labelledby="shift-title" style="margin-top:16px;">
+                    <div class="card__title" id="shift-title">📆 Shift Schedule</div>
+                    <div class="card__body">
+                        <div class="week-grid">
+                            <div class="day"><div class="name">Mon</div><div class="shift">8:00–17:00</div></div>
+                            <div class="day"><div class="name">Tue</div><div class="shift">8:00–17:00</div></div>
+                            <div class="day"><div class="name">Wed</div><div class="shift">8:00–17:00</div></div>
+                            <div class="day"><div class="name">Thu</div><div class="shift">8:00–17:00</div></div>
+                            <div class="day"><div class="name">Fri</div><div class="shift">8:00–17:00</div></div>
+                            <div class="day rest"><div class="name">Sat</div><div class="shift">🌙 Rest</div></div>
+                            <div class="day rest"><div class="name">Sun</div><div class="shift">🌙 Rest</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="mini-footer">
+                    <div class="mini-pill">📅 Cutoff Period: Oct 16–31</div>
+                    <div class="mini-pill">⏱️ Total Hours: 120 hrs</div>
+                    <div class="mini-pill">🪪 Status: Regular Employee</div>
+                    <div style="flex:1"></div>
+                    <button class="btn btn--silver" id="downloadReport">Download Attendance Report</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Attendance Report Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal">
+            <div class="modal__header">
+                <div class="modal__title">📄 Attendance Report</div>
+                <button class="modal__close" id="closeModal" aria-label="Close modal">×</button>
+            </div>
+            <div class="modal__body">
+                <div class="report-header">
+                    <div class="report-company">
+                        <h3>IGB Accounting and Business Consultancy</h3>
+                        <p>Payroll Management System</p>
+                    </div>
+                    <div class="report-info">
+                        <p class="period">October 2025</p>
+                        <p>Generated: October 31, 2025</p>
+                        <p>Report ID: ATT-2025-10-001</p>
+                    </div>
+                </div>
+
+                <div class="report-employee">
+                    <div class="report-employee-grid">
+                        <div class="report-employee-item">
+                            <div class="label">Employee Name</div>
+                            <div class="value">John Doe</div>
+                        </div>
+                        <div class="report-employee-item">
+                            <div class="label">Employee ID</div>
+                            <div class="value">EMP-2024-0123</div>
+                        </div>
+                        <div class="report-employee-item">
+                            <div class="label">Department</div>
+                            <div class="value">Accounting</div>
+                        </div>
+                        <div class="report-employee-item">
+                            <div class="label">Position</div>
+                            <div class="value">Senior Accountant</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-summary">
+                    <div class="report-summary-card">
+                        <div class="label">Total Days Present</div>
+                        <div class="value">15</div>
+                    </div>
+                    <div class="report-summary-card">
+                        <div class="label">Total Absences</div>
+                        <div class="value">2</div>
+                    </div>
+                    <div class="report-summary-card">
+                        <div class="label">Total Hours</div>
+                        <div class="value">120</div>
+                    </div>
+                    <div class="report-summary-card">
+                        <div class="label">Attendance Rate</div>
+                        <div class="value">65%</div>
+                    </div>
+                </div>
+
+                <div class="report-table-wrapper">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Time In</th>
+                                <th>Time Out</th>
+                                <th>Hours</th>
+                                <th>Late</th>
+                                <th>Overtime</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Oct 01</td>
+                                <td>Tuesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 02</td>
+                                <td>Wednesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 03</td>
+                                <td>Thursday</td>
+                                <td>8:15 AM</td>
+                                <td>5:00 PM</td>
+                                <td>7.75</td>
+                                <td>15 min</td>
+                                <td>-</td>
+                                <td>⏰ Late</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 04</td>
+                                <td>Friday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 05</td>
+                                <td>Saturday</td>
+                                <td>8:00 AM</td>
+                                <td>7:00 PM</td>
+                                <td>11.0</td>
+                                <td>-</td>
+                                <td>3.0 hrs</td>
+                                <td>⚡ Overtime</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 07</td>
+                                <td>Monday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 08</td>
+                                <td>Tuesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 09</td>
+                                <td>Wednesday</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>❌ Absent</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 10</td>
+                                <td>Thursday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 11</td>
+                                <td>Friday</td>
+                                <td>8:10 AM</td>
+                                <td>5:00 PM</td>
+                                <td>7.83</td>
+                                <td>10 min</td>
+                                <td>-</td>
+                                <td>⏰ Late</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 14</td>
+                                <td>Monday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 15</td>
+                                <td>Tuesday</td>
+                                <td>8:00 AM</td>
+                                <td>6:00 PM</td>
+                                <td>10.0</td>
+                                <td>-</td>
+                                <td>2.0 hrs</td>
+                                <td>⚡ Overtime</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 16</td>
+                                <td>Wednesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 17</td>
+                                <td>Thursday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 18</td>
+                                <td>Friday</td>
+                                <td>8:20 AM</td>
+                                <td>5:00 PM</td>
+                                <td>7.67</td>
+                                <td>20 min</td>
+                                <td>-</td>
+                                <td>⏰ Late</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 21</td>
+                                <td>Monday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 22</td>
+                                <td>Tuesday</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>❌ Absent</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 23</td>
+                                <td>Wednesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 24</td>
+                                <td>Thursday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 25</td>
+                                <td>Friday</td>
+                                <td>8:00 AM</td>
+                                <td>6:30 PM</td>
+                                <td>10.5</td>
+                                <td>-</td>
+                                <td>2.5 hrs</td>
+                                <td>⚡ Overtime</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 28</td>
+                                <td>Monday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>10 min</td>
+                                <td>1.0 hr</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 29</td>
+                                <td>Tuesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 30</td>
+                                <td>Wednesday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 31</td>
+                                <td>Thursday</td>
+                                <td>8:00 AM</td>
+                                <td>5:00 PM</td>
+                                <td>8.0</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>✅ Present</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="report-footer">
+                    <div class="report-signature">
+                        <div class="line"></div>
+                        <div class="label">Employee Signature</div>
+                    </div>
+                    <div class="report-signature">
+                        <div class="line"></div>
+                        <div class="label">HR Manager Signature</div>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn btn--outline" id="printReport">🖨️ Print</button>
+                        <button class="btn btn--gold" id="downloadPdf">📥 Download PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // Calendar functionality
+            let currentDate = new Date(2025, 9, 1); // October 2025 (month is 0-indexed)
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            // Sample attendance data (in a real app, this would come from an API)
+            const attendanceData = {
+                '2025-10-01': { status: 'present' },
+                '2025-10-02': { status: 'present' },
+                '2025-10-03': { status: 'late' },
+                '2025-10-04': { status: 'present' },
+                '2025-10-05': { status: 'overtime' },
+                '2025-10-07': { status: 'present' },
+                '2025-10-08': { status: 'present' },
+                '2025-10-09': { status: 'absent' },
+                '2025-10-10': { status: 'present' },
+                '2025-10-11': { status: 'late' },
+                '2025-10-14': { status: 'present' },
+                '2025-10-15': { status: 'overtime' },
+                '2025-10-16': { status: 'present' },
+                '2025-10-17': { status: 'present' },
+                '2025-10-18': { status: 'late' },
+                '2025-10-21': { status: 'present' },
+                '2025-10-22': { status: 'absent' },
+                '2025-10-23': { status: 'present' },
+                '2025-10-24': { status: 'present' },
+                '2025-10-25': { status: 'overtime' },
+                '2025-10-28': { status: 'present' },
+                '2025-10-29': { status: 'present' },
+                '2025-10-30': { status: 'present' },
+                '2025-10-31': { status: 'present' }
+            };
+
+            function formatDateKey(year, month, day) {
+                return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+
+            function getDayStatus(year, month, day) {
+                const dateKey = formatDateKey(year, month, day);
+                return attendanceData[dateKey]?.status || null;
+            }
+
+            function isRestDay(dayOfWeek) {
+                // Saturday (6) and Sunday (0) are rest days
+                return dayOfWeek === 0 || dayOfWeek === 6;
+            }
+
+            function renderCalendar() {
+                const calendarDays = document.getElementById('calendarDays');
+                const calendarMonthYear = document.getElementById('calendarMonthYear');
+                
+                if (!calendarDays || !calendarMonthYear) return;
+
+                // Update month/year display
+                calendarMonthYear.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+                
+                // Clear existing days
+                calendarDays.innerHTML = '';
+                
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                
+                // First day of the month
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startingDayOfWeek = firstDay.getDay();
+                
+                // Today's date for comparison
+                const today = new Date();
+                const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < startingDayOfWeek; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'calendar-day other-month';
+                    calendarDays.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayElement = document.createElement('div');
+                    const dayOfWeek = new Date(year, month, day).getDay();
+                    const status = getDayStatus(year, month, day);
+                    
+                    dayElement.className = 'calendar-day';
+                    
+                    // Check if it's today
+                    if (isCurrentMonth && day === today.getDate()) {
+                        dayElement.classList.add('today');
+                    }
+                    
+                    // Add rest day class for weekends
+                    if (isRestDay(dayOfWeek)) {
+                        dayElement.classList.add('rest');
+                    }
+                    
+                    // Add status class if attendance data exists
+                    if (status) {
+                        dayElement.classList.add(status);
+                    }
+                    
+                    // Day number
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'calendar-day-number';
+                    dayNumber.textContent = day;
+                    dayElement.appendChild(dayNumber);
+                    
+                    // Status indicator
+                    if (status && !isRestDay(dayOfWeek)) {
+                        const statusEl = document.createElement('div');
+                        statusEl.className = 'calendar-day-status';
+                        statusEl.textContent = status === 'present' ? '✓' : status === 'absent' ? '✗' : status === 'late' ? '⏰' : '⚡';
+                        dayElement.appendChild(statusEl);
+                    } else if (isRestDay(dayOfWeek)) {
+                        const statusEl = document.createElement('div');
+                        statusEl.className = 'calendar-day-status';
+                        statusEl.textContent = '🌙';
+                        dayElement.appendChild(statusEl);
+                    }
+                    
+                    // Click handler to show details (could open modal or highlight in table)
+                    dayElement.addEventListener('click', () => {
+                        const dateKey = formatDateKey(year, month, day);
+                        console.log('Selected date:', dateKey, 'Status:', status || 'No data');
+                        // You could add more functionality here, like showing details in a modal
+                    });
+                    
+                    calendarDays.appendChild(dayElement);
+                }
+            }
+
+            // Calendar navigation
+            const prevMonthBtn = document.getElementById('prevMonth');
+            const nextMonthBtn = document.getElementById('nextMonth');
+            const monthFilter = document.getElementById('monthFilter');
+            
+            if (prevMonthBtn) {
+                prevMonthBtn.addEventListener('click', () => {
+                    currentDate.setMonth(currentDate.getMonth() - 1);
+                    renderCalendar();
+                    // Update dropdown if needed
+                    updateMonthFilter();
+                });
+            }
+            
+            if (nextMonthBtn) {
+                nextMonthBtn.addEventListener('click', () => {
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                    renderCalendar();
+                    updateMonthFilter();
+                });
+            }
+            
+            function updateMonthFilter() {
+                if (monthFilter) {
+                    const monthYear = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+                    monthFilter.value = monthYear;
+                    // If option doesn't exist, add it
+                    if (!Array.from(monthFilter.options).some(opt => opt.value === monthYear)) {
+                        const option = document.createElement('option');
+                        option.value = monthYear;
+                        option.textContent = monthYear;
+                        monthFilter.appendChild(option);
+                    }
+                    monthFilter.value = monthYear;
+                }
+            }
+            
+            if (monthFilter) {
+                monthFilter.addEventListener('change', () => {
+                    const selected = monthFilter.value;
+                    const [monthName, yearStr] = selected.split(' ');
+                    const year = parseInt(yearStr);
+                    const monthIndex = monthNames.indexOf(monthName);
+                    if (monthIndex !== -1) {
+                        currentDate = new Date(year, monthIndex, 1);
+                        renderCalendar();
+                    }
+                });
+            }
+
+            // Initial render
+            renderCalendar();
+
+            // Tabs
+            const tabs = document.querySelectorAll('.tab');
+            const panelCal = document.getElementById('panel-cal');
+            const panelTable = document.getElementById('panel-table');
+            tabs.forEach(t=>t.addEventListener('click', ()=>{
+                tabs.forEach(x=>x.classList.remove('is-active'));
+                t.classList.add('is-active');
+                const key = t.getAttribute('data-tab');
+                panelCal.classList.toggle('is-active', key==='cal');
+                panelTable.classList.toggle('is-active', key==='table');
+            }));
+
+            // Simple tools actions
+            const filterApply = document.getElementById('filterApply');
+            if (filterApply) filterApply.addEventListener('click', ()=> {
+                // Trigger calendar update based on filter
+                const selected = monthFilter.value;
+                if (selected) {
+                    const [monthName, yearStr] = selected.split(' ');
+                    const year = parseInt(yearStr);
+                    const monthIndex = monthNames.indexOf(monthName);
+                    if (monthIndex !== -1) {
+                        currentDate = new Date(year, monthIndex, 1);
+                        renderCalendar();
+                    }
+                }
+            });
+            
+            const viewDtrBtn = document.getElementById('viewDtrBtn');
+            if (viewDtrBtn) viewDtrBtn.addEventListener('click', ()=>{
+                tabs.forEach(x=>x.classList.remove('is-active'));
+                document.querySelector('.tab[data-tab="table"]').classList.add('is-active');
+                panelCal.classList.remove('is-active');
+                panelTable.classList.add('is-active');
+            });
+
+            // DTR Correction Form Functionality
+            const corrDate = document.getElementById('corrDate');
+            const originalRecordDisplay = document.getElementById('originalRecordDisplay');
+            const originalRecordText = document.getElementById('originalRecordText');
+            const correctedTimesSection = document.getElementById('correctedTimesSection');
+            const corrTimeIn = document.getElementById('corrTimeIn');
+            const corrTimeOut = document.getElementById('corrTimeOut');
+            const corrReason = document.getElementById('corrReason');
+            const corrFile = document.getElementById('corrFile');
+            const submitCorr = document.getElementById('submitCorr');
+
+            // Mock attendance data for the current employee (in real app, this would come from API)
+            const employeeAttendanceData = {
+                '2025-10-28': { timeIn: '8:05 AM', timeOut: '5:00 PM' },
+                '2025-10-27': { timeIn: '8:30 AM', timeOut: '5:30 PM' },
+                '2025-10-26': { timeIn: '8:00 AM', timeOut: '4:45 PM' },
+                '2025-10-25': { timeIn: '9:15 AM', timeOut: '5:15 PM' },
+                '2025-10-24': { timeIn: '8:00 AM', timeOut: '4:50 PM' },
+                '2025-10-23': { timeIn: '—', timeOut: '—' }
+            };
+
+            // When date is selected, show original record
+            if (corrDate) {
+                corrDate.addEventListener('change', () => {
+                    const selectedDate = corrDate.value;
+                    if (selectedDate && employeeAttendanceData[selectedDate]) {
+                        const record = employeeAttendanceData[selectedDate];
+                        originalRecordText.textContent = `Time In: ${record.timeIn}, Time Out: ${record.timeOut}`;
+                        originalRecordDisplay.style.display = 'block';
+                        correctedTimesSection.style.display = 'grid';
+                    } else if (selectedDate) {
+                        originalRecordText.textContent = 'Time In: —, Time Out: —';
+                        originalRecordDisplay.style.display = 'block';
+                        correctedTimesSection.style.display = 'grid';
+                    } else {
+                        originalRecordDisplay.style.display = 'none';
+                        correctedTimesSection.style.display = 'none';
+                    }
+                });
+            }
+
+            // Submit correction request
+            if (submitCorr) {
+                submitCorr.addEventListener('click', () => {
+                    const selectedDate = corrDate?.value;
+                    const reason = corrReason?.value.trim();
+                    const correctedIn = corrTimeIn?.value;
+                    const correctedOut = corrTimeOut?.value;
+
+                    if (!selectedDate) {
+                        alert('Please select a date to correct.');
+                        return;
+                    }
+
+                    if (!reason) {
+                        alert('Please provide a reason for the correction.');
+                        corrReason?.focus();
+                        return;
+                    }
+
+                    // Build the correction request data
+                    const originalRecord = employeeAttendanceData[selectedDate] || { timeIn: '—', timeOut: '—' };
+                    const originalRecordString = `Time In: ${originalRecord.timeIn}, Time Out: ${originalRecord.timeOut}`;
+                    
+                    let correctedRecord = '';
+                    if (correctedIn || correctedOut) {
+                        const inTime = correctedIn ? formatTime12Hour(correctedIn) : originalRecord.timeIn;
+                        const outTime = correctedOut ? formatTime12Hour(correctedOut) : originalRecord.timeOut;
+                        correctedRecord = `Time In: ${inTime}, Time Out: ${outTime}`;
+                    }
+
+                    const requestData = {
+                        date: selectedDate,
+                        originalRecord: originalRecordString,
+                        correctedRecord: correctedRecord || originalRecordString,
+                        reason: reason,
+                        supportingFile: corrFile?.files[0]?.name || '',
+                        requestDate: new Date().toISOString().split('T')[0]
+                    };
+
+                    // In a real app, this would send to API
+                    console.log('DTR Correction Request:', requestData);
+                    
+                    // Show success message
+                    alert('✅ DTR correction request submitted successfully!\n\n' +
+                          `Date: ${selectedDate}\n` +
+                          `Original: ${originalRecordString}\n` +
+                          `Reason: ${reason}\n\n` +
+                          'Your request will be reviewed by HR.');
+                    
+                    // Reset form
+                    if (corrDate) corrDate.value = '';
+                    if (corrReason) corrReason.value = '';
+                    if (corrTimeIn) corrTimeIn.value = '';
+                    if (corrTimeOut) corrTimeOut.value = '';
+                    if (corrFile) corrFile.value = '';
+                    originalRecordDisplay.style.display = 'none';
+                    correctedTimesSection.style.display = 'none';
+                });
+            }
+
+            // Helper function to convert 24-hour time to 12-hour format
+            function formatTime12Hour(time24) {
+                if (!time24) return '—';
+                const [hours, minutes] = time24.split(':');
+                const hour12 = parseInt(hours);
+                const period = hour12 >= 12 ? 'PM' : 'AM';
+                const displayHour = hour12 > 12 ? hour12 - 12 : (hour12 === 0 ? 12 : hour12);
+                return `${displayHour}:${minutes} ${period}`;
+            }
+
+            // Modal functionality
+            const downloadReport = document.getElementById('downloadReport');
+            const reportModal = document.getElementById('reportModal');
+            const closeModal = document.getElementById('closeModal');
+            const printReport = document.getElementById('printReport');
+            const downloadPdf = document.getElementById('downloadPdf');
+
+            function openModal() {
+                if (reportModal) {
+                    reportModal.classList.add('is-open');
+                    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+                }
+            }
+
+            function closeModalFunc() {
+                if (reportModal) {
+                    reportModal.classList.remove('is-open');
+                    document.body.style.overflow = ''; // Restore scrolling
+                }
+            }
+
+            // Open modal when download button is clicked
+            if (downloadReport) {
+                downloadReport.addEventListener('click', openModal);
+            }
+
+            // Close modal when close button is clicked
+            if (closeModal) {
+                closeModal.addEventListener('click', closeModalFunc);
+            }
+
+            // Close modal when clicking outside the modal
+            if (reportModal) {
+                reportModal.addEventListener('click', (e) => {
+                    if (e.target === reportModal) {
+                        closeModalFunc();
+                    }
+                });
+            }
+
+            // Close modal on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && reportModal && reportModal.classList.contains('is-open')) {
+                    closeModalFunc();
+                }
+            });
+
+            // Print functionality
+            if (printReport) {
+                printReport.addEventListener('click', () => {
+                    window.print();
+                });
+            }
+
+            // Download PDF functionality (mock)
+            if (downloadPdf) {
+                downloadPdf.addEventListener('click', () => {
+                    alert('PDF download would be initiated here. In production, this would generate and download a PDF file.');
+                    // In production, you could use a library like jsPDF or window.print() for PDF generation
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
+
+

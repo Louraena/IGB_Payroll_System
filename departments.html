@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item is-active" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Departments</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <section class="page config-page">
+                    <div class="page__header">
+                        <h2 class="page__title"><i class="fa-solid fa-building"></i> System Configuration</h2>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card__title">Department & Position</h3>
+                        <p class="muted">Set up departments and job positions with salary rates.</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-manage="depPos"><i class="fa-solid fa-gear"></i> Manage</button>
+                        </div>
+                        <table class="table" id="depPosSummary">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Description</th>
+                                    <th style="width:160px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <h3 class="card__title">Shift & Schedule</h3>
+                        <p class="muted">Create shift templates, rest days, grace periods.</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-manage="shifts"><i class="fa-solid fa-gear"></i> Manage</button>
+                        </div>
+                        <table class="table" id="shiftsSummary">
+                            <thead>
+                                <tr>
+                                    <th>Shift Name</th>
+                                    <th>Time In</th>
+                                    <th>Time Out</th>
+                                    <th>Rest Day</th>
+                                    <th>Grace Period</th>
+                                    <th style="width:120px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <h3 class="card__title">Payroll Setup</h3>
+                        <p class="muted">Define pay period type, cutoffs, frequency and rounding rules.</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-manage="payroll"><i class="fa-solid fa-gear"></i> Manage</button>
+                        </div>
+                        <div id="payrollSummary" class="summary-inline"></div>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <h3 class="card__title">Tax & Government Tables</h3>
+                        <p class="muted">Configure SSS, PhilHealth, Pag-IBIG and Tax tables.</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-manage="tax"><i class="fa-solid fa-gear"></i> Manage</button>
+                        </div>
+                        <table class="table" id="taxSummary">
+                            <thead>
+                                <tr>
+                                    <th>Salary From</th>
+                                    <th>Salary To</th>
+                                    <th>Tax Rate (%)</th>
+                                    <th>Additional Tax</th>
+                                    <th style="width:120px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <h3 class="card__title">Allowance & Deduction</h3>
+                        <p class="muted">Create allowances and deductions, set taxable flags.</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-manage="benefits"><i class="fa-solid fa-gear"></i> Manage</button>
+                        </div>
+                        <table class="table" id="benefitsSummary">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Taxable</th>
+                                    <th style="width:120px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Department & Position Modal -->
+                <dialog id="depPosModal" class="modal">
+                    <form method="dialog" class="modal__body" id="depPosForm">
+                        <h3 class="modal__title">Department & Position</h3>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-add="depPos"><i class="fa-solid fa-plus"></i> Add New</button>
+                            <input class="input" type="search" placeholder="Search…" data-search="depPos" style="flex:1;">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Description</th>
+                                    <th>Salary Rate</th>
+                                    <th style="width:160px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="depPosTable"></tbody>
+                        </table>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Dep/Pos Add/Edit Modal -->
+                <dialog id="depPosEditModal" class="modal">
+                    <form method="dialog" class="modal__body" id="depPosEditForm">
+                        <h3 class="modal__title" data-title>Add Department & Position</h3>
+                        <div class="grid">
+                            <label class="field"><span>Department Name</span><input class="input" name="department" required></label>
+                            <label class="field"><span>Position Title</span><input class="input" name="position" required></label>
+                            <label class="field" style="grid-column:1/-1;"><span>Description</span><textarea class="input" name="description" rows="3"></textarea></label>
+                            <label class="field"><span>Salary Rate (₱)</span><input class="input" name="salary" type="number" step="0.01" min="0" required></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-save>Save</button>
+                        </div>
+                        <input type="hidden" name="id">
+                    </form>
+                </dialog>
+
+                <!-- Shifts Modal -->
+                <dialog id="shiftsModal" class="modal">
+                    <form method="dialog" class="modal__body" id="shiftsForm">
+                        <h3 class="modal__title">Shift Templates</h3>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;">
+                            <button class="btn btn-primary" data-add="shift"><i class="fa-solid fa-plus"></i> Add New</button>
+                            <input class="input" type="search" placeholder="Search…" data-search="shift" style="flex:1;">
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Shift Name</th>
+                                    <th>Time In</th>
+                                    <th>Time Out</th>
+                                    <th>Rest Day(s)</th>
+                                    <th>Grace Period</th>
+                                    <th style="width:140px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shiftsTable"></tbody>
+                        </table>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Shift Add/Edit Modal -->
+                <dialog id="shiftEditModal" class="modal">
+                    <form method="dialog" class="modal__body" id="shiftEditForm">
+                        <h3 class="modal__title" data-title>Add Shift Template</h3>
+                        <div class="grid">
+                            <label class="field"><span>Shift Name</span><input class="input" name="name" required></label>
+                            <label class="field"><span>Time In</span><input class="input" type="time" name="timeIn" required></label>
+                            <label class="field"><span>Time Out</span><input class="input" type="time" name="timeOut" required></label>
+                            <label class="field"><span>Rest Days</span>
+                                <select class="input" name="restDays" multiple size="4">
+                                    <option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option>
+                                </select>
+                            </label>
+                            <label class="field"><span>Grace Period (mins)</span><input class="input" type="number" name="grace" min="0" value="0"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-save>Save Shift</button>
+                        </div>
+                        <input type="hidden" name="id">
+                    </form>
+                </dialog>
+
+                <!-- Payroll Setup Modal -->
+                <dialog id="payrollModal" class="modal">
+                    <form method="dialog" class="modal__body" id="payrollForm">
+                        <h3 class="modal__title">Edit Payroll Setup</h3>
+                        <div class="grid">
+                            <label class="field"><span>Pay Type</span>
+                                <select class="input" name="payType">
+                                    <option>Monthly</option>
+                                    <option>Semi-Monthly</option>
+                                    <option>Weekly</option>
+                                    <option>Daily</option>
+                                </select>
+                            </label>
+                            <label class="field"><span>Cutoff Start Date</span><input class="input" type="date" name="cutoffStart"></label>
+                            <label class="field"><span>Cutoff End Date</span><input class="input" type="date" name="cutoffEnd"></label>
+                            <label class="field"><span>Frequency</span>
+                                <select class="input" name="frequency">
+                                    <option>1st & 15th</option>
+                                    <option>Every Friday</option>
+                                    <option>Every Other Friday</option>
+                                </select>
+                            </label>
+                            <label class="field"><span>Rounding Rule</span>
+                                <select class="input" name="rounding">
+                                    <option>Nearest Peso</option>
+                                    <option>Round Down</option>
+                                    <option>Round Up</option>
+                                </select>
+                            </label>
+                            <label class="field"><span>Auto-Generate Payroll</span>
+                                <input type="checkbox" name="autoGen">
+                            </label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-save>Update Setup</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Tax Tables Modal (Tax tab implemented) -->
+                <dialog id="taxModal" class="modal">
+                    <form method="dialog" class="modal__body" id="taxForm">
+                        <h3 class="modal__title">Tax & Government Tables</h3>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;">
+                            <div class="btn btn-ghost" data-tab="tax">Tax Table</div>
+                            <div class="btn btn-ghost" data-tab="sss">SSS</div>
+                            <div class="btn btn-ghost" data-tab="phil">PhilHealth</div>
+                            <div class="btn btn-ghost" data-tab="pagibig">Pag-IBIG</div>
+                            <div style="flex:1"></div>
+                            <button class="btn btn-primary" data-add="tax"><i class="fa-solid fa-plus"></i> Add New</button>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Salary From</th>
+                                    <th>Salary To</th>
+                                    <th>Tax Rate (%)</th>
+                                    <th>Additional Tax</th>
+                                    <th style="width:140px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taxTable"></tbody>
+                        </table>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Tax Add/Edit Modal -->
+                <dialog id="taxEditModal" class="modal">
+                    <form method="dialog" class="modal__body" id="taxEditForm">
+                        <h3 class="modal__title" data-title>Add Tax Rule</h3>
+                        <div class="grid">
+                            <label class="field"><span>Salary Range From</span><input class="input" type="number" name="from" min="0" required></label>
+                            <label class="field"><span>Salary Range To</span><input class="input" type="number" name="to" min="0" required></label>
+                            <label class="field"><span>Tax Rate (%)</span><input class="input" type="number" step="0.01" name="rate" min="0" required></label>
+                            <label class="field"><span>Additional Tax (₱)</span><input class="input" type="number" step="0.01" name="additional" min="0" required></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-save>Save</button>
+                        </div>
+                        <input type="hidden" name="id">
+                    </form>
+                </dialog>
+
+                <!-- Allowance & Deduction Modal -->
+                <dialog id="benefitsModal" class="modal">
+                    <form method="dialog" class="modal__body" id="benefitsForm">
+                        <h3 class="modal__title">Allowance & Deduction</h3>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;">
+                            <div class="btn btn-ghost" data-tab="allowance">Allowance</div>
+                            <div class="btn btn-ghost" data-tab="deduction">Deductions</div>
+                            <div style="flex:1"></div>
+                            <button class="btn btn-primary" data-add="benefit"><i class="fa-solid fa-plus"></i> Add New</button>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Taxable</th>
+                                    <th style="width:140px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="benefitsTable"></tbody>
+                        </table>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <!-- Benefits Add/Edit Modal -->
+                <dialog id="benefitEditModal" class="modal">
+                    <form method="dialog" class="modal__body" id="benefitEditForm">
+                        <h3 class="modal__title" data-title>Add Allowance/Deduction</h3>
+                        <div class="grid">
+                            <label class="field"><span>Type</span>
+                                <select class="input" name="type">
+                                    <option>Allowance</option>
+                                    <option>Deduction</option>
+                                </select>
+                            </label>
+                            <label class="field"><span>Category</span><input class="input" name="category" required></label>
+                            <label class="field"><span>Amount (₱)</span><input class="input" type="number" name="amount" min="0" step="0.01" required></label>
+                            <label class="field"><span>Taxable</span><input type="checkbox" name="taxable"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default" data-save>Save</button>
+                        </div>
+                        <input type="hidden" name="id">
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="departments.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

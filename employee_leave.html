@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee • Leave Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index_employee.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employee_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <span class="nav__label">My Attendance</span>
+                </a>
+                <a class="nav__item is-active" href="employee_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Leave Management</span>
+                </a>
+                <a class="nav__item" href="employee_overtime.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
+                    <span class="nav__label">Overtime Management</span>
+                </a>
+                <a class="nav__item" href="employee_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll & Payslips</span>
+                </a>
+                <a class="nav__item" href="employee_profile.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    <span class="nav__label">My Profile</span>
+                </a>
+                <a class="nav__item" href="employee_announcements.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="nav__label">Announcements & Policies</span>
+                </a>
+                <a class="nav__item" href="employee_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Account Settings</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Employee • Leave Management</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" aria-label="Notifications" href="employee_notification.html"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="employee_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">E</div>
+                    <span class="username">Employee</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🗓️ Leave Management</h2>
+                    </div>
+                </section>
+
+                <!-- Top Bar with breadcrumb and actions -->
+                <section class="elv__headerbar" aria-label="Leave header">
+                    <div class="elv__left">
+                    </div>
+                    <div class="elv__right">
+                        <div class="elv__search">
+                            <input id="elvSearch" type="text" class="form__input" placeholder="Search by leave type, status, or date…" aria-label="Search leaves">
+                        </div>
+                        <button class="btn btn--gold" id="btnFileLeave">➕ File New Leave</button>
+                    </div>
+                </section>
+
+                <!-- Summary Cards -->
+                <section class="elv__cards">
+                    <div class="elvcard card--metal">
+                        <div class="elvcard__icon">🏖️</div>
+                        <div class="elvcard__meta">
+                            <div class="elvcard__label">Available Leave</div>
+                            <div class="elvcard__value"><span data-count="8">8</span> / 15 days</div>
+                        </div>
+                    </div>
+                    <div class="elvcard card--metal">
+                        <div class="elvcard__icon">⚡</div>
+                        <div class="elvcard__meta">
+                            <div class="elvcard__label">Pending Requests</div>
+                            <div class="elvcard__value"><span data-count="2">2</span> requests</div>
+                        </div>
+                    </div>
+                    <div class="elvcard card--metal">
+                        <div class="elvcard__icon">✅</div>
+                        <div class="elvcard__meta">
+                            <div class="elvcard__label">Approved Leaves</div>
+                            <div class="elvcard__value"><span data-count="12">12</span> total</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Main grid: table + balances/policy -->
+                <section class="elv__grid">
+                    <div class="elv__main">
+                        <!-- Filters above table -->
+                        <div class="elv__filters">
+                            <select id="fType" class="form__input">
+                                <option value="">All Types</option>
+                                <option>Vacation</option>
+                                <option>Sick</option>
+                                <option>Emergency</option>
+                            </select>
+                            <select id="fStatus" class="form__input">
+                                <option value="">All Status</option>
+                                <option value="approved">Approved</option>
+                                <option value="pending">Pending</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                            <input id="fFrom" type="date" class="form__input" aria-label="From">
+                            <input id="fTo" type="date" class="form__input" aria-label="To">
+                            <button class="btn btn--silver-outline" id="btnApplyFilters">Apply</button>
+                            <button class="btn btn--silver" id="btnClearFilters">Clear</button>
+                        </div>
+
+                        <!-- Leave History Table -->
+                        <div class="table__wrap">
+                            <table class="table table--metal" id="leaveTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date Filed</th>
+                                        <th>Leave Type</th>
+                                        <th>Date Range</th>
+                                        <th>Total Days</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-type="Sick" data-status="approved" data-id="1" data-filed="Oct 20, 2025" data-range="Oct 21–22, 2025" data-days="2" data-reason="Medical appointment and recovery">
+                                        <td>Oct 20, 2025</td>
+                                        <td>Sick</td>
+                                        <td>Oct 21–22, 2025</td>
+                                        <td>2</td>
+                                        <td><span class="badge badge--approved">🟢 Approved</span></td>
+                                        <td><button class="link btn-view" data-id="1">View</button></td>
+                                    </tr>
+                                    <tr data-type="Vacation" data-status="pending" data-id="2" data-filed="Oct 10, 2025" data-range="Oct 15–17, 2025" data-days="3" data-reason="Family vacation">
+                                        <td>Oct 10, 2025</td>
+                                        <td>Vacation</td>
+                                        <td>Oct 15–17, 2025</td>
+                                        <td>3</td>
+                                        <td><span class="badge badge--pending">🟡 Pending</span></td>
+                                        <td><button class="link btn-edit" data-id="2">Edit</button> / <button class="link btn-cancel" data-id="2">Cancel</button></td>
+                                    </tr>
+                                    <tr data-type="Emergency" data-status="rejected" data-id="3" data-filed="Sep 01, 2025" data-range="Sep 1, 2025" data-days="1" data-reason="Personal emergency">
+                                        <td>Sep 01, 2025</td>
+                                        <td>Emergency</td>
+                                        <td>Sep 1, 2025</td>
+                                        <td>1</td>
+                                        <td><span class="badge badge--rejected">🔴 Rejected</span></td>
+                                        <td><button class="link btn-view" data-id="3">View</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <aside class="elv__side">
+                        <!-- Leave Balances -->
+                        <div class="card card--metal">
+                            <div class="card__title">⚖️ Leave Balances</div>
+                            <div class="balances">
+                                <div class="bal">
+                                    <div class="bal__type">Vacation</div>
+                                    <div class="bal__row"><span>Entitled</span><span>15</span></div>
+                                    <div class="bal__row"><span>Used</span><span>8</span></div>
+                                    <div class="bal__row"><span>Remaining</span><span class="gold">7</span></div>
+                                </div>
+                                <div class="bal">
+                                    <div class="bal__type">Sick</div>
+                                    <div class="bal__row"><span>Entitled</span><span>10</span></div>
+                                    <div class="bal__row"><span>Used</span><span>5</span></div>
+                                    <div class="bal__row"><span>Remaining</span><span class="gold">5</span></div>
+                                </div>
+                                <div class="bal">
+                                    <div class="bal__type">Emergency</div>
+                                    <div class="bal__row"><span>Entitled</span><span>5</span></div>
+                                    <div class="bal__row"><span>Used</span><span>2</span></div>
+                                    <div class="bal__row"><span>Remaining</span><span class="gold">3</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Policy Info -->
+                        <div class="card card--metal">
+                            <div class="card__title">📘 Leave Policy Information</div>
+                            <ul class="policy">
+                                <li><strong>Vacation Leave</strong> – Max 15 days/year, convertible if unused</li>
+                                <li><strong>Sick Leave</strong> – Max 10 days/year, medical certificate if > 2 days</li>
+                                <li><strong>Emergency Leave</strong> – Max 5 days/year, subject to approval</li>
+                                <li><strong>Carry-over Rule</strong> – Up to 5 days may be carried to next year</li>
+                            </ul>
+                        </div>
+                    </aside>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- File Leave Modal -->
+    <div class="modal" id="leaveModal" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle" hidden>
+        <div class="modal__overlay" data-close></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="leaveModalTitle">📤 File a Leave Request</div>
+                <button class="modal__close" data-close>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="grid2">
+                    <div class="form__row">
+                        <label class="form__label" for="lvType">Leave Type</label>
+                        <select id="lvType" class="form__input">
+                            <option value="Vacation">Vacation</option>
+                            <option value="Sick">Sick</option>
+                            <option value="Emergency">Emergency</option>
+                        </select>
+                    </div>
+                    <div class="form__row"></div>
+                    <div class="form__row">
+                        <label class="form__label" for="lvFrom">Date From</label>
+                        <input id="lvFrom" class="form__input" type="date">
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label" for="lvTo">Date To</label>
+                        <input id="lvTo" class="form__input" type="date">
+                    </div>
+                    <div class="form__row form__row--full">
+                        <label class="form__label" for="lvReason">Reason / Remarks</label>
+                        <textarea id="lvReason" class="form__input" rows="4" placeholder="Provide details…"></textarea>
+                    </div>
+                    <div class="form__row form__row--full">
+                        <label class="form__label" for="lvFile">Attachment (optional)</label>
+                        <input id="lvFile" class="form__input" type="file" accept=".png,.jpg,.jpeg,.pdf">
+                    </div>
+                </div>
+                <div class="muted">Validation rules: within balance, no overlap with approved leave, at least 2 days notice.</div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--gold" id="btnSubmitLeave">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Leave Details Modal -->
+    <div class="modal" id="viewLeaveModal" role="dialog" aria-modal="true" aria-labelledby="viewLeaveModalTitle" hidden>
+        <div class="modal__overlay" data-close-view></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="viewLeaveModalTitle">👁️ View Leave Details</div>
+                <button class="modal__close" data-close-view>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="grid2">
+                    <div class="form__row">
+                        <label class="form__label">Date Filed</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewFiledDate">-</div>
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label">Leave Type</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewLeaveType">-</div>
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label">Date From</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewDateFrom">-</div>
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label">Date To</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewDateTo">-</div>
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label">Total Days</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewTotalDays">-</div>
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label">Status</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default;" id="viewStatus">-</div>
+                    </div>
+                    <div class="form__row form__row--full">
+                        <label class="form__label">Reason / Remarks</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default; min-height:60px; padding:10px 12px;" id="viewReason">-</div>
+                    </div>
+                    <div class="form__row form__row--full" id="viewNotesSection" style="display:none;">
+                        <label class="form__label">Supervisor Notes</label>
+                        <div class="form__input" style="background:#f7f7f7; cursor:default; min-height:60px; padding:10px 12px;" id="viewNotes">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-view>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Leave Modal -->
+    <div class="modal" id="editLeaveModal" role="dialog" aria-modal="true" aria-labelledby="editLeaveModalTitle" hidden>
+        <div class="modal__overlay" data-close-edit></div>
+        <div class="modal__card">
+            <div class="modal__header">
+                <div class="modal__title" id="editLeaveModalTitle">✏️ Edit Leave Request</div>
+                <button class="modal__close" data-close-edit>✕</button>
+            </div>
+            <div class="modal__body">
+                <div class="grid2">
+                    <div class="form__row">
+                        <label class="form__label" for="editType">Leave Type</label>
+                        <select id="editType" class="form__input">
+                            <option value="Vacation">Vacation</option>
+                            <option value="Sick">Sick</option>
+                            <option value="Emergency">Emergency</option>
+                        </select>
+                    </div>
+                    <div class="form__row"></div>
+                    <div class="form__row">
+                        <label class="form__label" for="editFrom">Date From</label>
+                        <input id="editFrom" class="form__input" type="date">
+                    </div>
+                    <div class="form__row">
+                        <label class="form__label" for="editTo">Date To</label>
+                        <input id="editTo" class="form__input" type="date">
+                    </div>
+                    <div class="form__row form__row--full">
+                        <label class="form__label" for="editReason">Reason / Remarks</label>
+                        <textarea id="editReason" class="form__input" rows="4" placeholder="Provide details…"></textarea>
+                    </div>
+                    <div class="form__row form__row--full">
+                        <label class="form__label" for="editFile">Attachment (optional)</label>
+                        <input id="editFile" class="form__input" type="file" accept=".png,.jpg,.jpeg,.pdf">
+                    </div>
+                </div>
+                <input type="hidden" id="editLeaveId">
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-edit>Cancel</button>
+                <button class="btn btn--gold" id="btnSaveEdit">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Leave Confirmation Modal -->
+    <div class="modal" id="cancelLeaveModal" role="dialog" aria-modal="true" aria-labelledby="cancelLeaveModalTitle" hidden>
+        <div class="modal__overlay" data-close-cancel></div>
+        <div class="modal__card" style="max-width:500px;">
+            <div class="modal__header">
+                <div class="modal__title" id="cancelLeaveModalTitle">❌ Cancel Leave Request</div>
+                <button class="modal__close" data-close-cancel>✕</button>
+            </div>
+            <div class="modal__body">
+                <p style="margin-bottom:12px;">Are you sure you want to cancel this leave request?</p>
+                <div style="background:#f7f7f7; border:1px solid var(--silver-200); border-radius:8px; padding:12px; margin-bottom:12px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px;">
+                        <div><strong>Leave Type:</strong></div>
+                        <div id="cancelLeaveType">-</div>
+                        <div><strong>Date Range:</strong></div>
+                        <div id="cancelDateRange">-</div>
+                        <div><strong>Total Days:</strong></div>
+                        <div id="cancelTotalDays">-</div>
+                    </div>
+                </div>
+                <p style="color:var(--muted); font-size:13px;">This action cannot be undone. The leave request will be permanently cancelled.</p>
+                <input type="hidden" id="cancelLeaveId">
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--silver" data-close-cancel>No, Keep It</button>
+                <button class="btn btn--gold" id="btnConfirmCancel" style="background:linear-gradient(180deg, #d14, #b23b3b);">Yes, Cancel Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="elvToast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Scoped styles -->
+    <style>
+        :root {
+            --gold-500: #D4AF37;
+            --gold-600: #b88900;
+            --silver-200: #c0c0c0;
+            --silver-150: #e9e9e9;
+            --silver-100: #f7f7f7;
+            --text: #1E1E1E;
+            --muted: #666;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        .gold { color: var(--gold-600); }
+
+        /* Header bar */
+        .elv__headerbar { display:flex; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(180deg, var(--silver-150), var(--silver-100)); border-bottom:2px solid var(--gold-500); border-radius:10px; box-shadow:0 2px 8px var(--shadow); padding:12px; margin-bottom:12px; }
+        .elv__right { display:flex; align-items:center; gap:8px; }
+        .form__input { background:#fff; border:1px solid var(--silver-200); border-radius:10px; padding:10px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+        .form__input:focus { outline:none; box-shadow:0 0 0 3px rgba(212,175,55,0.25); }
+        .form__label { display:block; font-weight:600; color:#333; margin-bottom:6px; }
+        input[type="checkbox"] { width:18px; height:18px; cursor:pointer; accent-color:var(--gold-500); }
+
+        /* Cards */
+        .card--metal { border:1px solid var(--gold-500); border-radius:14px; background:linear-gradient(180deg, #ffffff, var(--silver-100)); box-shadow:0 2px 10px var(--shadow); padding:12px; }
+        .card__title { font-weight:700; color:var(--gold-600); margin-bottom:8px; }
+        .elv__cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+        .elvcard { display:flex; align-items:center; gap:12px; padding:12px; }
+        .elvcard__icon { font-size:26px; color:var(--gold-600); }
+        .elvcard__label { font-weight:700; color:#333; }
+        .elvcard__value { font-weight:900; color:var(--gold-600); }
+        .elvcard:hover { box-shadow:0 6px 18px var(--shadow); }
+
+        /* Grid */
+        .elv__grid { display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; }
+
+        /* Filters */
+        .elv__filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+
+        /* Table */
+        .table__wrap { overflow:auto; border-radius:10px; }
+        .table { width:100%; border-collapse:collapse; }
+        .table thead th { background:linear-gradient(180deg, var(--silver-150), var(--silver-200)); color:#222; text-align:left; padding:10px; }
+        .table tbody td { padding:10px; border-bottom:1px solid var(--silver-150); background:#fff; }
+        .table tbody tr:nth-child(odd) td { background:var(--silver-100); }
+        .badge { padding:4px 8px; border-radius:999px; font-weight:700; font-size:12px; }
+        .badge--approved { border:1px solid var(--gold-500); color:#333; background:#faf9f0; }
+        .badge--pending { color:#a67800; background:#fff6d6; border:1px solid #f3d27a; }
+        .badge--rejected { color:#b23b3b; background:#fff0f0; border:1px solid #f1b5b5; }
+        .badge--cancelled { color:#666; background:#e8e8e8; border:1px solid #c0c0c0; text-decoration:line-through; }
+        .link { background:transparent; border:none; color:var(--gold-600); font-weight:600; cursor:pointer; }
+
+        /* Balances */
+        .balances { display:grid; gap:10px; }
+        .bal { background:#fff; border:1px solid var(--silver-200); border-radius:12px; padding:10px; }
+        .bal__type { font-weight:700; color:var(--gold-600); margin-bottom:6px; }
+        .bal__row { display:flex; justify-content:space-between; padding:4px 0; }
+
+        /* Policy */
+        .policy { display:grid; gap:10px; margin:0; padding:12px 0 0 0; list-style:none; }
+        .policy li { padding:10px 12px; background:#fff; border-left:3px solid var(--gold-500); border-radius:6px; line-height:1.6; }
+        .policy li strong { color:var(--gold-600); font-weight:700; display:inline-block; margin-right:6px; }
+        .policy li:not(:last-child) { margin-bottom:0; }
+
+        /* Buttons */
+        .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px var(--shadow); }
+        .btn--gold { background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; }
+        .btn--silver { background:linear-gradient(180deg, var(--silver-150), var(--silver-200)); color:#222; }
+        .btn--silver-outline { background:transparent; color:#222; border:2px solid var(--silver-200); }
+
+        /* Modal */
+        .modal { position:fixed; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+        .modal[hidden] { display:none; }
+        .modal__overlay { position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.35); }
+        .modal__card { position:relative; width:100%; max-width:760px; margin:auto; background:#fff; border:1px solid var(--gold-500); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column; }
+        .modal__header { background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; padding:12px 16px; display:flex; align-items:center; flex-shrink:0; }
+        .modal__title { font-weight:800; font-size:clamp(16px, 2vw, 18px); }
+        .modal__close { margin-left:auto; background:transparent; border:none; color:#fff; font-size:20px; cursor:pointer; padding:4px 8px; line-height:1; }
+        .modal__body { padding:16px; overflow-y:auto; flex:1; }
+        .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+        .form__row--full { grid-column:1 / -1; }
+        .modal__footer { padding:12px 16px; display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--silver-200); flex-shrink:0; }
+
+        /* Toast */
+        .toast { position:fixed; right:16px; bottom:16px; background:linear-gradient(180deg, var(--gold-500), var(--gold-600)); color:#fff; padding:10px 14px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); font-weight:700; }
+
+        /* Responsive */
+        @media (max-width: 1100px){
+            .elv__cards { grid-template-columns:1fr; }
+            .elv__grid { grid-template-columns:1fr; }
+            .grid2 { grid-template-columns:1fr; }
+        }
+
+        @media (max-width: 768px){
+            .modal { padding:12px; }
+            .modal__card { max-width:100%; max-height:95vh; border-radius:12px; }
+            .modal__header { padding:10px 12px; }
+            .modal__body { padding:12px; }
+            .modal__footer { padding:10px 12px; flex-direction:column; }
+            .modal__footer .btn { width:100%; }
+            .grid2 { gap:8px; }
+            .form__label { font-size:14px; }
+            .form__input { padding:8px 10px; font-size:14px; }
+        }
+
+        @media (max-width: 480px){
+            .modal { padding:8px; }
+            .modal__card { max-height:98vh; border-radius:10px; }
+            .modal__header { padding:8px 10px; }
+            .modal__title { font-size:16px; }
+            .modal__body { padding:10px; }
+            .modal__footer { padding:8px 10px; }
+        }
+    </style>
+
+    <!-- Page behavior -->
+    <script>
+        (function(){
+            const toast = document.getElementById('elvToast');
+            function notify(msg){ toast.textContent = msg; toast.removeAttribute('hidden'); setTimeout(()=>toast.setAttribute('hidden',''), 2000); }
+
+            // Counters
+            function animateCounts(){
+                document.querySelectorAll('[data-count]').forEach(el=>{
+                    const target = Number(el.getAttribute('data-count')) || 0;
+                    let cur = 0; const step = Math.max(1, Math.round(target/30));
+                    const timer = setInterval(()=>{
+                        cur += step; if(cur >= target){ cur = target; clearInterval(timer); }
+                        el.textContent = cur.toString();
+                    }, 20);
+                });
+            }
+            animateCounts();
+
+            // Open/close modal
+            const modal = document.getElementById('leaveModal');
+            document.getElementById('btnFileLeave').addEventListener('click', ()=> modal.removeAttribute('hidden'));
+            modal.querySelectorAll('[data-close]').forEach(el=> el.addEventListener('click', ()=> modal.setAttribute('hidden','')));
+            modal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) modal.setAttribute('hidden',''); });
+
+            // Submit with simple validation rules
+            function dateDiffInDays(a,b){ const ms = 24*60*60*1000; return Math.floor((b-a)/ms)+1; }
+            document.getElementById('btnSubmitLeave').addEventListener('click', ()=>{
+                const type = document.getElementById('lvType').value;
+                const from = document.getElementById('lvFrom').valueAsDate;
+                const to = document.getElementById('lvTo').valueAsDate;
+                const reason = document.getElementById('lvReason').value.trim();
+                if(!from || !to || !reason){ notify('Please complete the form'); return; }
+                if(to < from){ notify('End date cannot be before start date'); return; }
+                const days = dateDiffInDays(from, to);
+                // Balance check (demo): Available is 8
+                if(days > 8 && type !== 'Sick'){ notify('Requested days exceed available balance'); return; }
+                // Notice period: at least 2 days ahead
+                const today = new Date(); today.setHours(0,0,0,0);
+                const noticeDays = dateDiffInDays(today, from) - 1; // days ahead
+                if(noticeDays < 2){ notify('Please file at least 2 days before start date'); return; }
+                // Overlap check (demo only)
+                const overlaps = false;
+                if(overlaps){ notify('Request overlaps an approved leave'); return; }
+                notify('Leave request submitted');
+                modal.setAttribute('hidden','');
+            });
+
+            // Filters
+            const table = document.getElementById('leaveTable').querySelector('tbody');
+            function applyFilters(){
+                const t = document.getElementById('fType').value.toLowerCase();
+                const s = document.getElementById('fStatus').value;
+                const df = document.getElementById('fFrom').value;
+                const dt = document.getElementById('fTo').value;
+                const q = document.getElementById('elvSearch').value.toLowerCase();
+                [...table.rows].forEach(row=>{
+                    const type = row.getAttribute('data-type').toLowerCase();
+                    const status = row.getAttribute('data-status');
+                    const filed = row.cells[0].textContent;
+                    const range = row.cells[2].textContent;
+                    let keep = true;
+                    if(t && type !== t) keep = false;
+                    if(s && status !== s) keep = false;
+                    if(df && !range.toLowerCase().includes(df)) keep = keep && true; // simple contains check
+                    if(dt && !range.toLowerCase().includes(dt)) keep = keep && true;
+                    if(q && !(type.includes(q) || status.includes(q) || filed.toLowerCase().includes(q) || range.toLowerCase().includes(q))) keep = false;
+                    row.style.display = keep ? '' : 'none';
+                });
+            }
+            document.getElementById('btnApplyFilters').addEventListener('click', applyFilters);
+            document.getElementById('btnClearFilters').addEventListener('click', ()=>{
+                document.getElementById('fType').value='';
+                document.getElementById('fStatus').value='';
+                document.getElementById('fFrom').value='';
+                document.getElementById('fTo').value='';
+                document.getElementById('elvSearch').value='';
+                applyFilters();
+                notify('Filters cleared');
+            });
+            document.getElementById('elvSearch').addEventListener('keydown', (e)=>{ if(e.key==='Enter') applyFilters(); });
+
+            // View Leave Modal
+            const viewModal = document.getElementById('viewLeaveModal');
+            function openViewModal(row){
+                const type = row.getAttribute('data-type');
+                const status = row.getAttribute('data-status');
+                const filed = row.cells[0].textContent.trim();
+                const range = row.cells[2].textContent.trim();
+                const days = row.cells[3].textContent.trim();
+                const reason = row.getAttribute('data-reason') || 'No reason provided';
+                const statusBadge = row.cells[4].querySelector('.badge').textContent.trim();
+                
+                document.getElementById('viewFiledDate').textContent = filed;
+                document.getElementById('viewLeaveType').textContent = type;
+                
+                // Parse date range
+                const dateParts = range.split('–');
+                document.getElementById('viewDateFrom').textContent = dateParts[0].trim();
+                document.getElementById('viewDateTo').textContent = dateParts.length > 1 ? dateParts[1].trim() : dateParts[0].trim();
+                document.getElementById('viewTotalDays').textContent = days + (days === '1' ? ' day' : ' days');
+                document.getElementById('viewStatus').innerHTML = statusBadge;
+                document.getElementById('viewReason').textContent = reason;
+                
+                // Show notes section for rejected/approved
+                const notesSection = document.getElementById('viewNotesSection');
+                if(status === 'rejected' || status === 'approved'){
+                    notesSection.style.display = 'block';
+                    document.getElementById('viewNotes').textContent = status === 'rejected' 
+                        ? 'Request was rejected. Please contact HR for more details.' 
+                        : 'Request approved by supervisor.';
+                } else {
+                    notesSection.style.display = 'none';
+                }
+                
+                viewModal.removeAttribute('hidden');
+            }
+            viewModal.querySelectorAll('[data-close-view]').forEach(el=> el.addEventListener('click', ()=> viewModal.setAttribute('hidden','')));
+            viewModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) viewModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-view').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openViewModal(row);
+                });
+            });
+
+            // Edit Leave Modal
+            const editModal = document.getElementById('editLeaveModal');
+            function openEditModal(row){
+                const rowId = row.getAttribute('data-id');
+                const type = row.getAttribute('data-type');
+                const range = row.cells[2].textContent.trim();
+                const reason = row.getAttribute('data-reason') || '';
+                
+                document.getElementById('editLeaveId').value = rowId;
+                document.getElementById('editType').value = type;
+                document.getElementById('editReason').value = reason;
+                
+                // Parse and set date range
+                const dateParts = range.split('–');
+                const fromDate = dateParts[0].trim();
+                const toDate = dateParts.length > 1 ? dateParts[1].trim() : fromDate;
+                
+                // Convert date format (Oct 15, 2025 -> 2025-10-15)
+                function convertToInputDate(dateStr){
+                    const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+                    const parts = dateStr.trim().split(' ');
+                    if(parts.length >= 3){
+                        const month = months[parts[0]] || '01';
+                        const day = parts[1].replace(',','').padStart(2,'0');
+                        const year = parts[2];
+                        return `${year}-${month}-${day}`;
+                    }
+                    return '';
+                }
+                
+                document.getElementById('editFrom').value = convertToInputDate(fromDate);
+                document.getElementById('editTo').value = convertToInputDate(toDate);
+                
+                editModal.removeAttribute('hidden');
+            }
+            editModal.querySelectorAll('[data-close-edit]').forEach(el=> el.addEventListener('click', ()=> editModal.setAttribute('hidden','')));
+            editModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) editModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-edit').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openEditModal(row);
+                });
+            });
+            
+            // Save edited leave
+            document.getElementById('btnSaveEdit').addEventListener('click', ()=>{
+                const rowId = document.getElementById('editLeaveId').value;
+                const type = document.getElementById('editType').value;
+                const from = document.getElementById('editFrom').valueAsDate;
+                const to = document.getElementById('editTo').valueAsDate;
+                const reason = document.getElementById('editReason').value.trim();
+                
+                if(!from || !to || !reason){
+                    notify('Please complete all required fields');
+                    return;
+                }
+                if(to < from){
+                    notify('End date cannot be before start date');
+                    return;
+                }
+                
+                // Update table row (simulate save)
+                const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                if(row){
+                    const currentStatus = row.getAttribute('data-status') || 'pending';
+                    
+                    row.setAttribute('data-type', type);
+                    row.cells[1].textContent = type;
+                    
+                    function formatDate(date){
+                        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                        return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+                    }
+                    
+                    const fromStr = formatDate(from);
+                    const toStr = formatDate(to);
+                    const rangeStr = fromStr === toStr ? fromStr : `${fromStr}–${toStr}`;
+                    row.cells[2].textContent = rangeStr;
+                    row.setAttribute('data-range', rangeStr);
+                    
+                    const days = dateDiffInDays(from, to);
+                    row.cells[3].textContent = days;
+                    row.setAttribute('data-days', days);
+                    row.setAttribute('data-reason', reason);
+                    
+                    // If request was returned, update status to pending (resubmission)
+                    if(currentStatus === 'returned'){
+                        row.setAttribute('data-status', 'pending');
+                        const statusCell = row.cells[4];
+                        if(statusCell){
+                            statusCell.innerHTML = '<span class="badge badge--pending">🟡 Pending</span>';
+                        }
+                        notify('Leave request updated and resubmitted for HR review');
+                        
+                        // Update HR table if function exists (when HR page is open)
+                        if(window.updateLeaveRequest){
+                            try {
+                                window.updateLeaveRequest(rowId, {
+                                    type: type,
+                                    dateRange: rangeStr,
+                                    reason: reason
+                                });
+                            } catch(e) {
+                                console.log('HR update function not available');
+                            }
+                        }
+                        
+                        // Store notification for HR (optional)
+                        if(window.storeNotification){
+                            window.storeNotification({
+                                type: 'leave_resubmitted',
+                                requestId: rowId,
+                                message: `Leave request ${rowId} has been updated and resubmitted`,
+                                employeeId: 'current' // Would be actual employee ID in real system
+                            });
+                        }
+                    } else {
+                        notify('Leave request updated successfully');
+                    }
+                    
+                    editModal.setAttribute('hidden','');
+                }
+            });
+
+            // Cancel Leave Modal
+            const cancelModal = document.getElementById('cancelLeaveModal');
+            function openCancelModal(row){
+                const rowId = row.getAttribute('data-id');
+                const type = row.getAttribute('data-type');
+                const range = row.cells[2].textContent.trim();
+                const days = row.cells[3].textContent.trim();
+                
+                document.getElementById('cancelLeaveId').value = rowId;
+                document.getElementById('cancelLeaveType').textContent = type;
+                document.getElementById('cancelDateRange').textContent = range;
+                document.getElementById('cancelTotalDays').textContent = days + (days === '1' ? ' day' : ' days');
+                
+                cancelModal.removeAttribute('hidden');
+            }
+            cancelModal.querySelectorAll('[data-close-cancel]').forEach(el=> el.addEventListener('click', ()=> cancelModal.setAttribute('hidden','')));
+            cancelModal.addEventListener('click', (e)=>{ if(e.target.matches('.modal__overlay')) cancelModal.setAttribute('hidden',''); });
+            document.querySelectorAll('.btn-cancel').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const rowId = e.target.getAttribute('data-id');
+                    const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                    if(row) openCancelModal(row);
+                });
+            });
+            
+            // Confirm cancellation
+            document.getElementById('btnConfirmCancel').addEventListener('click', ()=>{
+                const rowId = document.getElementById('cancelLeaveId').value;
+                const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                if(row){
+                    const currentStatus = row.getAttribute('data-status') || 'pending';
+                    
+                    // Only allow cancellation of pending or returned requests
+                    if(currentStatus !== 'pending' && currentStatus !== 'returned'){
+                        notify('Only pending or returned requests can be cancelled');
+                        cancelModal.setAttribute('hidden','');
+                        return;
+                    }
+                    
+                    // Update status to cancelled instead of removing
+                    row.setAttribute('data-status', 'cancelled');
+                    
+                    // Update status badge
+                    const statusCell = row.cells[4];
+                    if(statusCell){
+                        statusCell.innerHTML = '<span class="badge badge--cancelled">🚫 Cancelled</span>';
+                    }
+                    
+                    // Remove edit and cancel buttons (only show view)
+                    const actionCell = row.cells[5];
+                    if(actionCell){
+                        actionCell.innerHTML = '<button class="link btn-view" data-id="' + rowId + '">View</button>';
+                    }
+                    
+                    // Update HR table if function exists (when HR page is open)
+                    if(window.cancelLeaveRequest){
+                        try {
+                            window.cancelLeaveRequest(rowId);
+                        } catch(e) {
+                            console.log('HR cancel function not available');
+                        }
+                    }
+                    
+                    // Store notification for HR (optional)
+                    if(window.storeNotification){
+                        window.storeNotification({
+                            type: 'leave_cancelled',
+                            requestId: rowId,
+                            message: `Leave request ${rowId} has been cancelled by employee`,
+                            employeeId: 'current' // Would be actual employee ID in real system
+                        });
+                    }
+                    
+                    notify('Leave request cancelled successfully');
+                    cancelModal.setAttribute('hidden','');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+
+

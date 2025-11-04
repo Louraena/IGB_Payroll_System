@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGB accounting and business consultancy payroll system</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item is-active" href="index.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employees</span>
+                </a>
+                <a class="nav__item" href="departments.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+                    <span class="nav__label">Departments</span>
+                </a>
+                <a class="nav__item" href="attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance</span>
+                </a>
+                <a class="nav__item" href="payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll</span>
+                </a>
+                <a class="nav__item" href="payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips</span>
+                </a>
+                <a class="nav__item" href="reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item" href="usermanagement.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                    <span class="nav__label">User Management</span>
+                </a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Dashboard</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">A</div>
+                    <span class="username">Admin</span>
+                </a>
+            </header>
+
+            <main class="content" id="content" aria-live="polite" aria-busy="false">
+                <!-- 🧭 Page Overview -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">🏠 Dashboard – Main Content Layout</h2>
+                    </div>
+                </section>
+
+                <!-- 📊 System Overview -->
+                <section class="card" aria-labelledby="sysOverviewTitle">
+                    <h3 class="card__title" id="sysOverviewTitle">📊 System Overview</h3>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                        <a class="card" href="employees.html" style="text-decoration:none;">
+                            <div class="card__title">👥 Total Employees</div>
+                            <div style="display:flex;align-items:baseline;gap:8px;">
+                                <div style="font-weight:700;font-size:26px;">0</div>
+                                <div class="muted">Active</div>
+                            </div>
+                        </a>
+                        <a class="card" href="departments.html" style="text-decoration:none;">
+                            <div class="card__title">🏢 Departments</div>
+                            <div style="display:flex;align-items:baseline;gap:8px;">
+                                <div style="font-weight:700;font-size:26px;">0</div>
+                                <div class="muted">Registered</div>
+                            </div>
+                        </a>
+                        <a class="card" href="attendance.html" style="text-decoration:none;">
+                            <div class="card__title">🕓 Pending Requests</div>
+                            <div style="display:flex;align-items:baseline;gap:8px;">
+                                <div style="font-weight:700;font-size:26px;color:#b91c1c;">0</div>
+                                <div class="muted">Leave / OT</div>
+                            </div>
+                        </a>
+                        <a class="card" href="payroll.html" style="text-decoration:none;">
+                            <div class="card__title">💼 Active Payroll Period</div>
+                            <div class="muted">Example: October 16–31, 2025</div>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 💰 Current Payroll Period Summary -->
+                <section class="card" aria-labelledby="payrollSummaryTitle" style="border-color:#ef4444; box-shadow: 0 0 0 1px rgba(239,68,68,0.15) inset;">
+                    <h3 class="card__title" id="payrollSummaryTitle">💰 Current Payroll Period Summary</h3>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+                        <div class="card">
+                            <div class="card__title">Cutoff Period</div>
+                            <div>Oct 16–31, 2025</div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">Total Gross Pay</div>
+                            <div style="font-weight:700;">₱1,200,000.00</div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">Total Deductions</div>
+                            <div style="font-weight:700;">₱230,000.00</div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">Net Pay (Projected)</div>
+                            <div style="font-weight:700;">₱970,000.00</div>
+                        </div>
+                        <div class="card">
+                            <div class="card__title">Status</div>
+                            <div class="badge" style="color:#b91c1c;">Pending Approval</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 📈 Quick Stats -->
+                <section class="card" aria-labelledby="quickStatsTitle">
+                    <h3 class="card__title" id="quickStatsTitle">📈 Quick Stats</h3>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+                        <div class="card"><div class="card__title">🧑‍💼 On Duty Today</div><div style="font-weight:700;font-size:22px;">124</div></div>
+                        <div class="card"><div class="card__title">🏖️ On Leave</div><div style="font-weight:700;font-size:22px;">8</div></div>
+                        <div class="card"><div class="card__title">⏰ Late / Undertime</div><div style="font-weight:700;font-size:22px;color:#b45309;">12</div></div>
+                        <div class="card"><div class="card__title">🚫 Absent</div><div style="font-weight:700;font-size:22px;color:#b91c1c;">5</div></div>
+                        <div class="card"><div class="card__title">📅 Birthdays / Events</div><div style="font-weight:700;font-size:22px;">2</div></div>
+                    </div>
+                </section>
+
+                <!-- 🔔 Notifications & Alerts -->
+                <section class="card" aria-labelledby="notifTitle">
+                    <h3 class="card__title" id="notifTitle">🔔 Notifications & Alerts</h3>
+                    <ul class="log">
+                        <li>📝 Pending Leave Requests: 3 awaiting approval <span style="float:right;display:flex;gap:6px;"><a class="btn" href="attendance.html">View</a><button class="btn">Dismiss</button></span></li>
+                        <li>⏱️ Overtime Requests: 5 awaiting review <span style="float:right;display:flex;gap:6px;"><a class="btn" href="attendance.html">View</a><button class="btn">Dismiss</button></span></li>
+                        <li>💵 Unapproved Payrolls: 1 pending finalization <span style="float:right;display:flex;gap:6px;"><a class="btn btn-primary" href="payroll.html">View</a><button class="btn">Dismiss</button></span></li>
+                        <li>🧍 New Employee Registered: “John Dela Cruz – Finance Dept.” <span style="float:right;display:flex;gap:6px;"><a class="btn" href="employees.html">View</a><button class="btn">Dismiss</button></span></li>
+                        <li>📢 System Announcement: “Maintenance scheduled for Nov 5, 2025.” <span style="float:right;display:flex;gap:6px;"><a class="btn" href="settings.html">View</a><button class="btn">Dismiss</button></span></li>
+                    </ul>
+                </section>
+
+                <!-- 🚀 Shortcut Buttons / Quick Actions -->
+                <section class="card" aria-labelledby="shortcutsTitle" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                    <a class="btn" href="payroll.html" style="text-decoration:none;">💰 View Payroll</a>
+                    <a class="btn" href="employees.html" style="text-decoration:none;">👥 Manage Users</a>
+                    <a class="btn" href="reports.html" style="text-decoration:none;">🧾 Generate Reports</a>
+                    <a class="btn" href="attendance.html" style="text-decoration:none;">🗓️ View Attendance</a>
+                    <a class="btn" href="settings.html" style="text-decoration:none;">⚙️ System Settings</a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslips • IGB</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.html"><span class="nav__icon"><i class="fa-solid fa-house"></i></span><span class="nav__label">Dashboard</span></a>
+                <a class="nav__item" href="employees.html"><span class="nav__icon"><i class="fa-solid fa-user-group"></i></span><span class="nav__label">Employees</span></a>
+                <a class="nav__item" href="departments.html"><span class="nav__icon"><i class="fa-solid fa-building"></i></span><span class="nav__label">Departments</span></a>
+                <a class="nav__item" href="attendance.html"><span class="nav__icon"><i class="fa-solid fa-calendar-check"></i></span><span class="nav__label">Attendance</span></a>
+                <a class="nav__item" href="payroll.html"><span class="nav__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="nav__label">Payroll</span></a>
+                <a class="nav__item is-active" href="payslips.html"><span class="nav__icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav__label">Payslips</span></a>
+                <a class="nav__item" href="reports.html"><span class="nav__icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav__label">Reports</span></a>
+                <a class="nav__item" href="usermanagement.html"><span class="nav__icon"><i class="fa-solid fa-users"></i></span><span class="nav__label">User Management</span></a>
+                <div class="nav__divider" role="separator" aria-label="divider"></div>
+                <a class="nav__item" href="settings.html"><span class="nav__icon"><i class="fa-solid fa-gear"></i></span><span class="nav__label">Settings</span></a>
+                <a class="nav__item" href="login.html"><span class="nav__icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav__label">Logout</span></a>
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">Import / Export & Security</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search"><input type="text" placeholder="Search…" aria-label="Search"></div>
+                <a class="topbar__icon" href="admin_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="admin.profile.html" aria-label="Account"><div class="avatar">A</div><span class="username">Admin</span></a>
+            </header>
+            <main class="content">
+                <!-- Page Header -->
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">Import / Export & Security Management</h2>
+                        <div class="page__actions">
+                            <button class="btn" id="btnBackupNow">💾 Backup Now</button>
+                            <button class="btn" id="btnRestore">🔁 Restore Backup</button>
+                            <button class="btn" id="btnSystemSettings">⚙️ System Settings</button>
+                        </div>
+                    </div>
+                    <p class="muted">Dashboard / System / Import & Security</p>
+                </section>
+
+                <!-- Import / Export Section -->
+                <section class="card">
+                    <h3 class="card__title">📤 Data Import & Export Utilities</h3>
+                    <p class="muted">Manage employee data, attendance logs, and payroll files seamlessly.</p>
+                    <div style="display:flex;gap:6px;border-bottom:1px solid var(--border);padding:8px 0;margin-bottom:8px;">
+                        <button class="btn" id="tabEmp" aria-selected="true">Employee Data</button>
+                        <button class="btn" id="tabLogs" aria-selected="false">Attendance Logs</button>
+                        <button class="btn" id="tabPayroll" aria-selected="false">Payroll Data</button>
+                    </div>
+                    <!-- Employee Import -->
+                    <div id="panelEmp">
+                        <div class="upload-area" style="margin-bottom:8px;">
+                            <p>Upload .xlsx or .csv</p>
+                            <input type="file" id="empFile" accept=".csv,.xlsx">
+                            <div style="margin-top:8px;"><a href="#" id="empTpl">Download Employee Template</a></div>
+                        </div>
+                        <table class="table" id="empPreview" style="display:none;">
+                            <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Status</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn" id="empImport">📤 Import Employees</button>
+                            <button class="btn btn-danger" id="empCancel">🚫 Cancel</button>
+                        </div>
+                    </div>
+                    <!-- Logs Import -->
+                    <div id="panelLogs" style="display:none;">
+                        <div class="grid">
+                            <label class="field"><span>File (.csv or machine export)</span><input class="input" type="file" id="logsFile" accept=".csv"></label>
+                            <label class="field"><span>Mapping</span>
+                                <select class="input" id="logsMap"><option>EmployeeID → ID, TimeIn → IN, TimeOut → OUT</option></select>
+                            </label>
+                        </div>
+                        <table class="table" id="logsPreview" style="margin-top:8px;">
+                            <thead><tr><th>Employee ID</th><th>Date</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn btn-primary" id="logsImport">📤 Import Logs</button>
+                            <button class="btn" id="logsDraft">📄 Save as Draft</button>
+                        </div>
+                    </div>
+                    <!-- Payroll Import -->
+                    <div id="panelPayroll" style="display:none;">
+                        <div class="grid">
+                            <label class="field"><span>Period From</span><input class="input" type="date" id="pyFrom"></label>
+                            <label class="field"><span>Period To</span><input class="input" type="date" id="pyTo"></label>
+                            <label class="field"><span>Upload File</span><input class="input" type="file" id="pyFile" accept=".csv,.xlsx"></label>
+                            <label class="field"><span>Merge With Existing</span><select class="input" id="pyMerge"><option>Yes</option><option>No</option></select></label>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn btn-primary" id="pyImport">📤 Import Payroll History</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Export Tools -->
+                <section class="card" style="margin-top:12px;">
+                    <h3 class="card__title">📦 Data Export Options</h3>
+                    <table class="table">
+                        <thead><tr><th>Export Type</th><th>Description</th><th>File Type</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr><td>Payroll Summary</td><td>Cutoff-based payroll report</td><td>PDF / Excel</td><td><button class="btn" id="exPayroll">📄 Export</button></td></tr>
+                            <tr><td>Bank Remittance</td><td>Salary credit file</td><td>CSV</td><td><button class="btn" id="exBank">🏦 Generate</button></td></tr>
+                            <tr><td>Government Reports</td><td>SSS / PhilHealth / Pag-IBIG / Tax</td><td>Excel</td><td><button class="btn" id="exGov">🧾 Download</button></td></tr>
+                            <tr><td>Attendance Logs</td><td>Filter by date or department</td><td>CSV</td><td><button class="btn" id="exLogs">⏱️ Export</button></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Backup & Restore -->
+                <section class="card" style="margin-top:12px;">
+                    <details open>
+                        <summary class="card__title" style="cursor:pointer;">💾 Data Backup and Restore</summary>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button class="btn btn-primary" id="bkNow">Backup Now</button>
+                            <button class="btn" id="bkRestore">Restore Backup</button>
+                            <button class="btn" id="bkFolder">View Backup Folder</button>
+                            <label style="display:inline-flex;gap:6px;align-items:center;">Auto Backup <input type="checkbox" id="bkAuto" checked> <span class="muted">Daily at 11:59 PM</span></label>
+                        </div>
+                        <ul class="log" id="bkList">
+                            <li>2025-10-31_0930AM.zip — ✅ Successful</li>
+                            <li>2025-10-28_0520PM.zip — ⚠️ Partial</li>
+                        </ul>
+                    </details>
+                </section>
+
+                <!-- Security & Audit Center -->
+                <section class="card" style="margin-top:12px;">
+                    <h3 class="card__title">🔐 Security & Audit Center</h3>
+                    <p class="muted">Monitor all user activities, maintain data integrity, and enforce privacy compliance.</p>
+                    <div class="card" style="margin-top:8px;">
+                        <h4 class="card__title">🧾 Audit Trail</h4>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <label class="field"><span>Date From</span><input class="input" type="date" id="auFrom"></label>
+                            <label class="field"><span>Date To</span><input class="input" type="date" id="auTo"></label>
+                            <label class="field"><span>User Role</span><select class="input" id="auRole"><option>All</option><option>Administrator</option><option>HR Officer</option><option>Employee</option></select></label>
+                            <label class="field"><span>Action Type</span><select class="input" id="auAction"><option>All</option><option>Updated Payroll</option><option>Approved Leave</option></select></label>
+                            <input class="input" id="auSearch" placeholder="Search by user or keyword" style="flex:1;min-width:220px;">
+                            <button class="btn" id="auExport">📄 Export Audit Log</button>
+                        </div>
+                        <table class="table" id="auditTable">
+                            <thead><tr><th>Date & Time</th><th>User</th><th>Role</th><th>Action</th><th>Module</th><th>Details</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card" style="margin-top:8px;">
+                        <h4 class="card__title">🧍‍♂️ Login History</h4>
+                        <table class="table" id="loginTable">
+                            <thead><tr><th>Username</th><th>IP Address</th><th>Device</th><th>Login Time</th><th>Logout Time</th><th>Status</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn" id="btnLoginReport">🔍 View Detailed Report</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:8px;">
+                        <h4 class="card__title">🧰 Data Backup & Restore Tools</h4>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <button class="btn" id="bkNow2">💾 Backup Now</button>
+                            <button class="btn" id="bkRestore2">🔁 Restore Backup</button>
+                            <button class="btn" id="bkFolder2">📁 View Backup Folder</button>
+                            <div style="flex:1"></div>
+                            <div style="min-width:220px;">
+                                <div class="muted" id="bkProgressText">Backup Status</div>
+                                <div style="height:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:999px;overflow:hidden;">
+                                    <div id="bkProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:8px;">
+                        <h4 class="card__title">⏱️ Session & Timeout Settings</h4>
+                        <div class="grid">
+                            <label class="field"><span>Auto Logout After (minutes)</span><select class="input" id="sessLogout"><option>15</option><option>30</option><option>60</option></select></label>
+                            <label class="field"><span>Multiple Login Restriction</span><select class="input" id="sessMulti"><option>On</option><option>Off</option></select></label>
+                            <label class="field"><span>Two-Factor Authentication</span><select class="input" id="sess2FA"><option>On</option><option>Off</option></select></label>
+                        </div>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn btn-primary" id="sessSave">💾 Apply Settings</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:8px;">
+                        <h4 class="card__title">🧩 Data Privacy Compliance Checklist</h4>
+                        <table class="table" id="dpChecklist">
+                            <thead><tr><th>Requirement</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>Employee consent forms filed</td><td>☑️ Yes</td></tr>
+                                <tr><td>Data encryption in transit</td><td>☑️ Enabled</td></tr>
+                                <tr><td>Regular backups performed</td><td>☑️ Automated</td></tr>
+                                <tr><td>Access logs reviewed monthly</td><td>☐ Pending</td></tr>
+                                <tr><td>Data retention policy applied</td><td>☑️ Yes</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="modal__footer" style="justify-content:flex-start;">
+                            <button class="btn" id="dpExport">📋 Download Compliance Report (PDF)</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Restore Modal -->
+                <dialog id="restoreModal" class="modal">
+                    <form method="dialog" class="modal__body" id="restoreForm">
+                        <h3 class="modal__title">Restore Backup</h3>
+                        <div class="grid">
+                            <label class="field"><span>Upload .zip</span><input class="input" type="file" id="restoreFile" accept=".zip"></label>
+                        </div>
+                        <div class="modal__footer">
+                            <button class="btn" value="cancel">Cancel</button>
+                            <button class="btn btn-primary" value="default">Restore</button>
+                        </div>
+                    </form>
+                </dialog>
+            </main>
+        </div>
+    </div>
+    <script src="payslips.js"></script>
+    <script src="shell.js"></script>
+</body>
+</html>
+

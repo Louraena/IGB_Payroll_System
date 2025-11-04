@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR • Settings</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="shell.js"></script>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-strong: #b99116;
+            --silver: #C0C0C0;
+            --silver-soft: #e6e6e6;
+            --charcoal: #1E1E1E;
+            --ink-soft: #4a4a4a;
+            --card-bg: #ffffff;
+        }
+        body { background: linear-gradient(180deg, #f6f6f6 0%, #ffffff 100%); }
+        .sidebar__nav .nav__item.is-active { box-shadow: inset 0 -2px 0 var(--gold); }
+
+        /* Top header extension */
+        .page__header { border-bottom: 1px solid var(--silver-soft); padding-bottom: 8px; }
+        .page__title { display: flex; align-items: center; gap: 8px; }
+        .subtext { color: var(--ink-soft); margin-top: 2px; }
+        .top-info { margin-top: 8px; background: linear-gradient(180deg, #f2f2f2, #fafafa); border: 1px solid var(--silver-soft); border-top: 3px solid var(--gold); border-radius: 10px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 2px 10px rgba(212,175,55,0.06); }
+        .top-info .search { flex: 1 1 280px; }
+        .top-info input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--silver); border-radius: 10px; }
+        .top-info .meta { color: var(--ink-soft); font-weight: 600; }
+        .dropdown { position: relative; }
+        .dropdown-menu { position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid var(--silver-soft); border-radius: 10px; box-shadow: 0 8px 18px rgba(0,0,0,0.08); padding: 6px; display: none; min-width: 220px; z-index: 10; }
+        .dropdown-menu button { width: 100%; justify-content: flex-start; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 10px 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: #fff; color: var(--charcoal); }
+        .btn--gold { background: linear-gradient(180deg, #e2be52, var(--gold)); color: #fff; box-shadow: 0 2px 8px rgba(212,175,55,0.35); }
+        .btn--gold:hover { background: linear-gradient(180deg, #d3a82c, var(--gold-strong)); }
+        .btn--silver { background: #fff; border: 1px solid var(--silver); color: var(--charcoal); }
+        .btn--outline-gold { background: transparent; border: 1px solid var(--gold); color: var(--gold-strong); }
+
+        /* Layout */
+        .settings-layout { margin-top: 12px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+        @media (max-width: 1100px) { .settings-layout { grid-template-columns: 1fr; } }
+        .section-card { border: 1px solid var(--silver-soft); border-radius: 12px; overflow: hidden; background: #fff; }
+        .section-card__title { background: linear-gradient(90deg, #f1f1f1, #ffffff); border-top: 3px solid var(--gold); padding: 10px 12px; font-weight: 800; color: var(--charcoal); }
+        .section-card__body { padding: 12px; }
+
+        /* Profile */
+        .profile-wrap { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
+        .avatar-ring { width: 110px; height: 110px; border-radius: 999px; border: 3px solid var(--gold); overflow: hidden; display: grid; place-items: center; background: #fff; }
+        .avatar-ring .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-soft); background: #f8f8f8; font-weight: 800; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } .profile-wrap { grid-template-columns: 1fr; } }
+        .field { margin-bottom: 10px; }
+        .field label { display: block; font-size: 12px; font-weight: 800; color: var(--charcoal); margin-bottom: 6px; }
+        .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--silver); border-radius: 10px; }
+        .muted { color: var(--ink-soft); }
+        .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* Preferences */
+        .pref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 900px) { .pref-grid { grid-template-columns: 1fr; } }
+        .toggleline { display: flex; align-items: center; gap: 10px; }
+
+        /* Sticky footer bar */
+        .footer-bar { position: sticky; bottom: 0; margin-top: 16px; background: linear-gradient(180deg, #ffffff, #f7f7f7); border-top: 2px solid var(--silver-soft); padding: 10px 12px; display: flex; justify-content: flex-end; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">
+                <div class="brand__logo" aria-hidden="true">IGB</div>
+                <div class="brand__text">
+                    <div class="brand__title">IGB accounting and business consultancy</div>
+                    <div class="brand__subtitle">Payroll system</div>
+                </div>
+            </div>
+            <nav class="sidebar__nav" aria-label="Primary">
+                <a class="nav__item" href="index.HR.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                    <span class="nav__label">Dashboard</span>
+                </a>
+                <a class="nav__item" href="HR_employees.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="nav__label">Employee Management</span>
+                </a>
+                <a class="nav__item" href="HR_attendance.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+                    <span class="nav__label">Attendance Management</span>
+                </a>
+                <a class="nav__item" href="HR_shift.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="nav__label">Shift & Schedule Management</span>
+                </a>
+                <a class="nav__item" href="HR_leave.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="nav__label">Leave & Overtime Requests</span>
+                </a>
+                <a class="nav__item" href="HR_payroll.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span class="nav__label">Payroll Processing</span>
+                </a>
+                <a class="nav__item" href="HR_payslips.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="nav__label">Payslips & Remittances</span>
+                </a>
+                <a class="nav__item" href="HR_reports.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="nav__label">Reports</span>
+                </a>
+                <a class="nav__item is-active" href="HR_settings.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+                    <span class="nav__label">Settings</span>
+                </a>
+                <a class="nav__item" href="login.html">
+                    <span class="nav__icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                    <span class="nav__label">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="topbar__menu" id="menuToggle" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar__title">HR • Settings</div>
+                <div class="topbar__spacer"></div>
+                <div class="topbar__search">
+                    <input type="text" placeholder="Search…" aria-label="Search">
+                </div>
+                <a class="topbar__icon" href="HR_notification.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+                <a class="topbar__user" href="HR_profile.html" aria-label="Account">
+                    <div class="avatar" aria-hidden="true">H</div>
+                    <span class="username">HR</span>
+                </a>
+            </header>
+
+            <main class="content">
+                <section class="page">
+                    <div class="page__header">
+                        <h2 class="page__title">⚙️ System Settings</h2>
+                        <div class="subtext">Manage your personal preferences and HR configurations.</div>
+                        <div class="top-info" aria-label="Header quick tools">
+                            <div class="search"><input id="settingsSearch" type="text" placeholder="Search Settings" aria-label="Search settings"></div>
+                            <div class="meta">🕓 Last Updated: Oct 31, 2025, 03:42 PM</div>
+                            <div class="dropdown" id="quickTools">
+                                <button class="btn btn--silver" id="qtToggle"><i class="fa-solid fa-screwdriver-wrench"></i> Quick Tools</button>
+                                <div class="dropdown-menu" id="qtMenu">
+                                    <button class="btn" data-tool="reset_password">Reset Password</button>
+                                    <button class="btn" data-tool="test_notifications">Test Notifications</button>
+                                    <button class="btn" data-tool="system_info">Check System Info</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="settings-layout">
+                    <!-- Left column -->
+                    <div>
+                        <!-- Personal Profile & Access -->
+                        <section class="section-card" aria-labelledby="profile-title">
+                            <div class="section-card__title" id="profile-title">🧍‍♀️ Personal Profile & Access Settings</div>
+                            <div class="section-card__body">
+                                <div class="muted" style="margin-bottom:8px;">Manage HR account details and secure your login credentials.</div>
+                                <div class="profile-wrap">
+                                    <div class="avatar-ring"><div class="ph">HR</div></div>
+                                    <div class="form-grid">
+                                        <div class="field"><label>👤 Full Name</label><input type="text" id="fullName" value="HR Staff"></div>
+                                        <div class="field"><label>🏢 Position</label>
+                                            <select id="position"><option>HR Staff</option><option>Payroll Officer</option></select>
+                                        </div>
+                                        <div class="field" style="grid-column: 1 / -1;"><label>📧 Email Address</label><input type="email" id="email" value="hr@example.com"></div>
+                                    </div>
+                                </div>
+                                <div class="section-divider" style="height:10px;"></div>
+                                <div class="form-grid">
+                                    <div class="field"><label>🔒 Old Password</label><input type="password" id="oldPwd"></div>
+                                    <div class="field"><label>🔒 New Password</label><input type="password" id="newPwd"></div>
+                                    <div class="field"><label>🔒 Confirm Password</label><input type="password" id="confirmPwd"></div>
+                                </div>
+                                <div class="row-actions" style="margin-top:8px;">
+                                    <label class="toggleline"><input type="checkbox" id="enable2FA"> <span>2FA Security (Email/SMS)</span></label>
+                                    <button class="btn btn--gold" id="updatePwdBtn">Update Password</button>
+                                    <button class="btn btn--silver" id="saveProfileBtn">💾 Save Profile</button>
+                                    <button class="btn btn--outline-gold" id="resetProfileBtn">🧹 Reset Changes</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- System Preferences -->
+                        <section class="section-card" aria-labelledby="prefs-title" style="margin-top:12px;">
+                            <div class="section-card__title" id="prefs-title">⚙️ System Preferences (HR-Scope Only)</div>
+                            <div class="section-card__body">
+                                <div class="pref-grid">
+                                    <div class="field"><label>🗓️ Date Format</label>
+                                        <select id="dateFormat"><option>MM/DD/YYYY</option><option>DD/MM/YYYY</option></select>
+                                    </div>
+                                    <div class="field"><label>💰 Currency Symbol</label>
+                                        <select id="currency"><option>₱</option><option>$</option><option>€</option></select>
+                                    </div>
+                                    <div class="field"><label>🌍 Time Zone</label>
+                                        <select id="timezone"><option>GMT+8 (Philippine Standard Time)</option><option>GMT+9</option><option>GMT+7</option></select>
+                                    </div>
+                                    <div class="field"><label>🎨 Theme Mode</label>
+                                        <label class="toggleline"><input type="checkbox" id="themeToggle"> <span>Light / Dark</span></label>
+                                    </div>
+                                    <div class="field" style="grid-column: 1 / -1;"><label>🧾 Default Report Footer Note</label>
+                                        <textarea id="reportFooter" rows="2">Generated by IGB Payroll HR System.</textarea>
+                                    </div>
+                                </div>
+                                <div class="row-actions" style="margin-top:8px;">
+                                    <button class="btn btn--gold" id="applyPrefsBtn">✅ Apply Changes</button>
+                                    <button class="btn btn--outline-gold" id="restorePrefsBtn">🔄 Restore Defaults</button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right column -->
+                    <div>
+                        <!-- Notification Preferences -->
+                        <section class="section-card" aria-labelledby="notif-title">
+                            <div class="section-card__title" id="notif-title">🔔 Notification Preferences</div>
+                            <div class="section-card__body">
+                                <div class="muted" style="margin-bottom:8px;">Manage how HR receives system alerts and reminders.</div>
+                                <div class="field"><label>📧 Email Notifications</label>
+                                    <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                                        <label class="toggleline"><input type="checkbox" checked> Payroll Finalized</label>
+                                        <label class="toggleline"><input type="checkbox" checked> Leave Approved/Rejected</label>
+                                        <label class="toggleline"><input type="checkbox"> Overtime Request Updates</label>
+                                    </div>
+                                </div>
+                                <div class="field"><label>📱 SMS Notifications</label>
+                                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                        <label class="toggleline"><input type="checkbox"> Payslip Released</label>
+                                        <label class="toggleline"><input type="checkbox"> Important System Announcements</label>
+                                    </div>
+                                </div>
+                                <div class="field"><label>🧠 Dashboard Alerts</label>
+                                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                        <label class="toggleline"><input type="checkbox" checked> Real-time pop-up reminders</label>
+                                        <label class="toggleline"><input type="checkbox" checked> Approval countdowns</label>
+                                    </div>
+                                </div>
+                                <div class="row-actions" style="margin-top:8px;">
+                                    <button class="btn btn--silver" id="testEmailBtn">✉️ Test Email</button>
+                                    <button class="btn btn--silver" id="testSmsBtn">📱 Test SMS</button>
+                                    <button class="btn btn--gold" id="saveNotifBtn">💾 Save Notification Settings</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- HR Tools & Utilities -->
+                        <section class="section-card" aria-labelledby="tools-title" style="margin-top:12px;">
+                            <div class="section-card__title" id="tools-title">🧩 HR Tools & Utilities</div>
+                            <div class="section-card__body">
+                                <div class="field"><label>📤 Export My Data</label>
+                                    <div class="row-actions"><button class="btn btn--silver" id="exportDataExcel">Excel</button><button class="btn btn--silver" id="exportDataPdf">PDF</button></div>
+                                </div>
+                                <div class="field"><label>🧾 View Activity History</label>
+                                    <button class="btn btn--outline-gold" id="viewActivity">Open History</button>
+                                </div>
+                                <div class="field"><label>🔒 Logout All Devices</label>
+                                    <button class="btn btn--outline-gold" id="logoutAll">Logout Sessions</button>
+                                </div>
+                                <div class="field"><label>⚠️ System Maintenance Info</label>
+                                    <div class="muted">Current Status: Normal Operations. Next window: Nov 15, 2025 01:00–03:00 AM</div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="footer-bar" role="toolbar" aria-label="Footer Control Bar">
+                    <button class="btn btn--silver" id="runCheck">🧰 Run System Check</button>
+                    <div style="flex:1"></div>
+                    <button class="btn btn--outline-gold" id="resetAll">🔄 Reset to Default</button>
+                    <button class="btn btn--gold" id="saveAll">💾 Save All Settings</button>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script>
+        (function(){
+            // Quick tools dropdown
+            const qtToggle = document.getElementById('qtToggle');
+            const qtMenu = document.getElementById('qtMenu');
+            const quickTools = document.getElementById('quickTools');
+            if (qtToggle && qtMenu && quickTools) {
+                qtToggle.addEventListener('click', ()=>{
+                    qtMenu.style.display = qtMenu.style.display === 'block' ? 'none' : 'block';
+                });
+                document.addEventListener('click', (e)=>{ if (!quickTools.contains(e.target)) qtMenu.style.display = 'none'; });
+                qtMenu.querySelectorAll('button[data-tool]').forEach(btn=>btn.addEventListener('click',(e)=>{
+                    const t = e.currentTarget.getAttribute('data-tool');
+                    if (t === 'reset_password') alert('Password reset link sent to your email.');
+                    if (t === 'test_notifications') alert('Test notification sent (email + SMS).');
+                    if (t === 'system_info') alert('System Info: Version 1.0.0 • Uptime: 99.98% • Region: PH');
+                    qtMenu.style.display = 'none';
+                }));
+            }
+
+            // Profile actions
+            const updatePwdBtn = document.getElementById('updatePwdBtn');
+            if (updatePwdBtn) updatePwdBtn.addEventListener('click', ()=> alert('Password updated successfully.'));
+            const saveProfileBtn = document.getElementById('saveProfileBtn');
+            if (saveProfileBtn) saveProfileBtn.addEventListener('click', ()=> alert('Profile saved.'));
+            const resetProfileBtn = document.getElementById('resetProfileBtn');
+            if (resetProfileBtn) resetProfileBtn.addEventListener('click', ()=> {
+                ['fullName','email'].forEach(id=>{ const el=document.getElementById(id); if (el) el.value=''; });
+                alert('Profile fields reset.');
+            });
+
+            // Preferences actions
+            const applyPrefsBtn = document.getElementById('applyPrefsBtn');
+            if (applyPrefsBtn) applyPrefsBtn.addEventListener('click', ()=> alert('Preferences applied.'));
+            const restorePrefsBtn = document.getElementById('restorePrefsBtn');
+            if (restorePrefsBtn) restorePrefsBtn.addEventListener('click', ()=> alert('Preferences restored to defaults.'));
+
+            // Notification tests
+            const testEmailBtn = document.getElementById('testEmailBtn');
+            const testSmsBtn = document.getElementById('testSmsBtn');
+            if (testEmailBtn) testEmailBtn.addEventListener('click', ()=> alert('Test email sent.'));
+            if (testSmsBtn) testSmsBtn.addEventListener('click', ()=> alert('Test SMS sent.'));
+            const saveNotifBtn = document.getElementById('saveNotifBtn');
+            if (saveNotifBtn) saveNotifBtn.addEventListener('click', ()=> alert('Notification preferences saved.'));
+
+            // Tools
+            const exportDataExcel = document.getElementById('exportDataExcel');
+            if (exportDataExcel) exportDataExcel.addEventListener('click', ()=> alert('Preparing Excel backup of personal HR data…'));
+            const exportDataPdf = document.getElementById('exportDataPdf');
+            if (exportDataPdf) exportDataPdf.addEventListener('click', ()=> alert('Preparing PDF backup of personal HR data…'));
+            const viewActivity = document.getElementById('viewActivity');
+            if (viewActivity) viewActivity.addEventListener('click', ()=> alert('Opening activity history…'));
+            const logoutAll = document.getElementById('logoutAll');
+            if (logoutAll) logoutAll.addEventListener('click', ()=> alert('All sessions have been logged out.'));
+
+            // Footer bar
+            const runCheck = document.getElementById('runCheck');
+            if (runCheck) runCheck.addEventListener('click', ()=> alert('System Check: OK • DB Connected • API Latency 120ms • Email/SMS Gateways Online'));
+            const resetAll = document.getElementById('resetAll');
+            if (resetAll) resetAll.addEventListener('click', ()=> alert('All settings restored to default (preview).'));
+            const saveAll = document.getElementById('saveAll');
+            if (saveAll) saveAll.addEventListener('click', ()=> alert('All settings saved successfully.'));
+        })();
+    </script>
+</body>
+</html>
+
+
